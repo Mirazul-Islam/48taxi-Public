@@ -115,8 +115,9 @@ npm run preview    # serves dist/ like Netlify (gzip, pretty URLs, 404) on :4173
    | `WEB_BOOKING_SECRET` | **Needed with `ADMIN_URL`.** A long random value; set the exact same value on the admin site. |
    | `VITE_GOOGLE_MAPS_KEY` | **Needed for automatic prices.** The Google Maps browser key (the same one the WordPress booking form uses). It powers address suggestions and the distance-based fare in the booking form, the fare calculator and the homepage search. In Google Cloud, enable Maps JavaScript API, Places API, Distance Matrix API and Directions API, and add this site's domains (e.g. `48taxi.co/*`, `*.netlify.app/*`) to the key's website restrictions. Redeploy after adding it. |
    | `GOOGLE_MAPS_API_KEY` | Optional backup: a server key restricted to the Routes API, used only if the browser lookup fails. |
-   | `RESEND_API_KEY`, `NOTIFY_EMAIL`, `FROM_EMAIL` | Email every submission to your inbox via Resend. `FROM_EMAIL` must be on a domain you verified in Resend. |
-   | `SEND_CONFIRMATION=true` | Also email the customer a copy. |
+   | `RESEND_API_KEY`, `NOTIFY_EMAIL`, `FROM_EMAIL` | Optional: email the other forms (contact, affiliate…) to your inbox via Resend. `FROM_EMAIL` must be on a domain you verified in Resend. Booking emails (to the customer and the office) are sent by the admin app. |
+   | `SEND_CONFIRMATION=true` | Also email the customer a copy of those other forms. |
+   **Bookings are prepaid.** A "Book now" request with an exact price goes straight to the admin app's card payment page and then back to `/book-now/?paid=REF`. Other requests are confirmed by the office, which emails a payment link. Payments run in demo mode (test cards only) until the admin site gets a Stripe key.
 4. Test on the `*.netlify.app` URL first: book a test ride and check it appears in the admin app's bookings list (and under Forms).
 5. **Domain:** Domain management → add `48taxi.co` and `www.48taxi.co` (www redirects to the bare domain), update DNS at your registrar, and let Netlify issue HTTPS.
 
