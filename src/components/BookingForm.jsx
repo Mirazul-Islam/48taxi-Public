@@ -9,7 +9,7 @@ import { VEHICLES, DEFAULT_VEHICLE, ADDONS, PRICING, WAITING_TERMS, quote } from
 import { QuoteBreakdown, useRoute, displayLines } from './Pricing.jsx';
 import { money } from '../data/fares.js';
 import { Cutout, ItemCounter } from './Visuals.jsx';
-import CardStep from './CardStep.jsx';
+import CardStep, { InlineCard } from './CardStep.jsx';
 import { scrollToY } from '../lib/motion.js';
 
 const SERVICE = [['airport', 'Airport pickup / drop-off'], ['p2p', 'Point A → Point B'], ['hourly', 'Hourly / charter'], ['tours', 'Tours (Nova Scotia)']];
@@ -31,6 +31,8 @@ function AirportLock({ label }) {
 
 export default function BookingForm() {
   const payRef = useRef(null);
+  const cardRef = useRef(null);
+  const [payError, setPayError] = useState('');
   const f = useForm('booking', { serviceType: '', tripType: 'One-way', vehicle: DEFAULT_VEHICLE, passengers: '1', requestType: 'Book now', contactPreference: 'Either', assistBags: '' });
   // Back from the card payment page: ?paid=<booking ref>. Read after hydration (pages are pre-rendered).
   const [paidRef, setPaidRef] = useState('');
@@ -109,7 +111,22 @@ export default function BookingForm() {
   // Website bookings are prepaid: with an exact price the customer pays by card straight away;
   // "from" prices are confirmed first and then paid by a link we email (quotes aren't paid yet).
   const isBooking = v.requestType === 'Book now';
-  const payNow = isBooking && q.exact && q.total > 0;
+  // Rides priced by distance are paid when booked, card box right in the form: the exact fare, or
+  // the "from" price if the route couldn't be measured (the office charges any difference later).
+  const payNow = isBooking && byDistance && q.total > 0;
+  const paid = (ref) => {
+    setPaidRef(ref || 'received');
+    if (ref) window.history.replaceState(null, '', `${window.location.pathname}?paid=${encodeURIComponent(ref)}`);
+  };
+  const card = {
+    check: async () => (cardRef.current ? cardRef.current.check() : true),
+    charge: async (url) => {
+      const r = await cardRef.current?.charge(url);
+      if (r?.ok) { paid(r.ref); return true; }
+      setPayError(r && !r.skipped && !r.validation ? r.message : '');
+      return false;
+    },
+  };
 
   const submit = (e) =>
     f.onSubmit(e, {
@@ -124,7 +141,7 @@ export default function BookingForm() {
       assistBags: { door: `Yes, to the door ($${ADDONS.assistBags})`, heavy: `Yes, stairs or 4+ heavy bags ($${ADDONS.assistBagsHeavy})` }[v.assistBags] || '',
       returnPickupAddress: roundTrip ? addrText(diffReturn ? addr.retPickup : dropoff) : '',
       returnDropoffAddress: roundTrip ? addrText(diffReturn ? addr.retDropoff : pickup) : '',
-    });
+    }, payNow ? card : null);
 
   if (paidRef) {
     return (
@@ -138,7 +155,7 @@ export default function BookingForm() {
   if (f.status === 'pay') {
     return (
       <div ref={payRef}>
-        <CardStep payUrl={f.payUrl} onPaid={(ref) => { setPaidRef(ref || 'received'); if (ref) window.history.replaceState(null, '', `${window.location.pathname}?paid=${encodeURIComponent(ref)}`); }} />
+        <CardStep payUrl={f.payUrl} onPaid={paid} initialError={payError} />
       </div>
     );
   }
@@ -303,20 +320,27 @@ export default function BookingForm() {
             vehicle={byDistance ? v.vehicle : undefined}
             roundTrip={roundTrip}
             minutes={route.status === 'ok' ? route.minutes : null}
-            note={!byDistance ? `${v.serviceType === 'hourly' ? 'Hourly' : 'Tour'} prices are confirmed by our team; these extras are added.` : route.status === 'unavailable' ? 'We couldn’t measure this route automatically, so we’ll confirm the exact fare with you.' : roundTrip && diffReturn ? 'The return leg is priced as the same distance; we’ll adjust if your return addresses differ.' : undefined}
+            note={!byDistance ? `${v.serviceType === 'hourly' ? 'Hourly' : 'Tour'} prices are confirmed by our team; these extras are added.` : route.status === 'unavailable' ? (isBooking ? 'We couldn’t measure this route automatically. You pay the price shown now; if the exact fare is higher, we add the difference to your card after the ride.' : 'We couldn’t measure this route automatically, so we’ll confirm the exact fare with you.') : roundTrip && diffReturn ? 'The return leg is priced as the same distance; we’ll adjust if your return addresses differ.' : undefined}
           />
         ) : (
           <p className="text-[15px] text-ink-3">Hourly and tour prices are confirmed by our team. Any extras you add will appear here.</p>
         )}
-        {isBooking && (
+        {payNow && (
+          <InlineCard
+            ref={cardRef}
+            amount={Math.round(q.total * 100)}
+            fallback={
+              <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm">
+                <span aria-hidden="true">🔒</span>
+                <span><b>Prepaid booking.</b> You’ll pay {money(q.total)} by card on the next step. Your card is kept on file for extras like waiting time, and we always email you a receipt.</span>
+              </p>
+            }
+          />
+        )}
+        {isBooking && !payNow && (
           <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm">
             <span aria-hidden="true">🔒</span>
-            <span>
-              <b>Prepaid booking.</b>{' '}
-              {payNow
-                ? `You’ll pay ${money(q.total)} by card on the next step. Your card is kept on file for extras like waiting time, and we always email you a receipt.`
-                : 'We’ll confirm the price, then email you a secure link to pay by card.'}
-            </span>
+            <span><b>Prepaid booking.</b> We’ll confirm the price, then email you a secure link to pay by card.</span>
           </p>
         )}
         <p className="mt-3 text-xs text-ink-3">{WAITING_TERMS} Gratuity not included. See <Link to="/schedule/">all prices</Link>.</p>
@@ -328,7 +352,7 @@ export default function BookingForm() {
       </div>
 
       <Check f={f} name="agreeTerms" required>
-        I agree to the <Link to="/refund-policy/">Terms of Service and Refund Policy</Link>, and that waiting time beyond the free waiting period ({PRICING.waiting.freeAirportMin} minutes after landing for airport pickups, {PRICING.waiting.freeOtherMin} minutes for other pickups) is billed at ${PRICING.waiting.perMinute.toFixed(2)} per minute and added to my fare, along with any additional services used during the ride.
+        I agree to the <Link to="/refund-policy/">Terms of Service and Refund Policy</Link>, and that waiting time beyond the free waiting period ({PRICING.waiting.freeAirportMin} minutes after landing for airport pickups, {PRICING.waiting.freeOtherMin} minutes for other pickups) is billed at ${PRICING.waiting.perMinute.toFixed(2)} per minute and {payNow ? 'charged to the card I pay with' : 'added to my fare'}, along with any additional services used during the ride.
       </Check>
 
       <FormStatus f={f} />

@@ -4,7 +4,7 @@ import { business, telHref, whatsappHref } from '../data/site.js';
 
 export function useForm(formName, initial = {}) {
   const [values, setValues] = useState(initial);
-  const [status, setStatus] = useState('idle'); // idle | sending | pay | done | error
+  const [status, setStatus] = useState('idle'); // idle | sending | paying | pay | done | error
   const [payUrl, setPayUrl] = useState('');
   // One id per filled-in form: pressing send again after an error can't create a second booking.
   const [submissionId] = useState(newSubmissionId);
@@ -14,15 +14,22 @@ export function useForm(formName, initial = {}) {
     setValues((s) => ({ ...s, [k]: v }));
   };
   const put = (k, v) => setValues((s) => ({ ...s, [k]: v }));
-  const onSubmit = async (e, extra = {}) => {
+  // `pay` (booking form): { check() before sending, charge(payUrl) once the booking is saved → true if paid }.
+  const onSubmit = async (e, extra = {}, pay = null) => {
     e.preventDefault();
     if (!e.currentTarget.reportValidity()) return;
+    if (status === 'sending' || status === 'paying') return;
+    if (pay && !(await pay.check())) return;
     setStatus('sending');
     try {
       const sent = await submitForm(formName, { ...values, ...extra, submissionId });
       if (sent?.payUrl) {
-        // Booked: on to paying by card (the form shows the card box).
         setPayUrl(sent.payUrl);
+        if (pay) {
+          setStatus('paying');
+          if (await pay.charge(sent.payUrl)) return;
+        }
+        // Saved but not paid yet: the form shows the card step for this booking.
         setStatus('pay');
         return;
       }
@@ -119,8 +126,8 @@ export function FormStatus({ f, done = 'We received your request and will contac
 
 export function SubmitButton({ f, children = 'Send request' }) {
   return (
-    <button type="submit" disabled={f.status === 'sending'} className="btn-primary w-full disabled:opacity-60 sm:w-auto">
-      {f.status === 'sending' ? 'Sending…' : children}
+    <button type="submit" disabled={f.status === 'sending' || f.status === 'paying'} className="btn-primary w-full disabled:opacity-60 sm:w-auto">
+      {f.status === 'sending' ? 'Sending…' : f.status === 'paying' ? 'Paying…' : children}
     </button>
   );
 }

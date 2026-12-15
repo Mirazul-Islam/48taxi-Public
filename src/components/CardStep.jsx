@@ -1,15 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { telHref, business } from '../data/site.js';
 
 /* ==========================================================================
-   The card box on the booking form (Stripe's Payment Element), styled like the site.
-   The booking is already saved in the admin app; this pays for it. Card details go straight to
-   Stripe in its own secure frame. The admin app's pay routes answer this page (CORS), the token
-   in the pay link is the only key.
-   Demo mode, or no card box set up in the admin app: the customer goes to the pay page instead.
+   Paying by card on the booking form (Stripe's Payment Element), styled like the site.
+   Card details go straight to Stripe in its own secure frame.
+
+   InlineCard: the card box inside the form, before the booking exists. One button books and
+     pays: the card is checked, the booking is saved in the admin app, then the card is charged.
+   CardStep: the booking is saved but not paid yet (the charge failed, or the card box wasn't
+     available in the form). Pays for that booking.
+
+   The admin app's /api/pay/<token> routes answer these calls (CORS); the token in the pay link
+   is the only key. Demo mode, or no publishable key in the admin app: the customer goes to the
+   admin app's payment page instead.
    ========================================================================== */
 
-const fmt = (cents, currency = 'cad') =>
+export const fmt = (cents, currency = 'cad') =>
   new Intl.NumberFormat('en-CA', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
 
 async function call(url, method = 'GET') {
@@ -19,28 +25,185 @@ async function call(url, method = 'GET') {
   return data;
 }
 
-export default function CardStep({ payUrl, onPaid }) {
+/** The admin app's pay routes for a pay link. */
+function payApi(payUrl) {
+  try {
+    const u = new URL(payUrl);
+    return `${u.origin}/api/pay/${encodeURIComponent(u.pathname.split('/pay/')[1] || '')}`;
+  } catch {
+    return '';
+  }
+}
+
+const APPEARANCE = {
+  theme: 'night',
+  variables: {
+    colorPrimary: '#FD9800',
+    colorBackground: '#1B0F08',
+    colorText: '#F3EEE9',
+    colorTextSecondary: '#BCAEA2',
+    colorTextPlaceholder: '#9C8E83',
+    colorDanger: '#FCA5A5',
+    colorIcon: '#BCAEA2',
+    fontFamily: '"Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+    fontSizeBase: '16px',
+    borderRadius: '12px',
+    spacingUnit: '4px',
+  },
+  rules: {
+    '.Input': { border: '1px solid rgba(255, 255, 255, 0.15)', boxShadow: 'none', padding: '13px 16px' },
+    '.Input:focus': { borderColor: '#FD9800', boxShadow: '0 0 0 4px rgba(253, 152, 0, 0.15)' },
+    '.Input--invalid': { borderColor: '#FCA5A5', boxShadow: 'none' },
+    '.Label': { fontWeight: '600', color: '#DCCFC3' },
+    '.Tab': { border: '1px solid rgba(255, 255, 255, 0.15)', backgroundColor: '#1B0F08', boxShadow: 'none' },
+    '.Tab:hover': { borderColor: 'rgba(255, 255, 255, 0.3)' },
+    '.Tab--selected, .Tab--selected:hover': { borderColor: '#FD9800', boxShadow: '0 0 0 1px #FD9800' },
+  },
+};
+// Must match the admin app's payment intents (allowed_payment_method_types). Cards include Apple Pay and Google Pay.
+const METHODS = ['card'];
+
+async function mountBox(publishableKey, node, options, onReady, onBroken) {
+  const { loadStripe } = await import('@stripe/stripe-js/pure');
+  const stripe = await loadStripe(publishableKey);
+  if (!stripe || !node) throw new Error('The secure card box couldn’t load.');
+  const elements = stripe.elements({ loader: 'never', appearance: APPEARANCE, ...options });
+  const el = elements.create('payment', { layout: { type: 'tabs', defaultCollapsed: false } });
+  el.on('ready', onReady);
+  el.on('loaderror', (e) => onBroken(e.error?.message || 'The secure card box couldn’t load.'));
+  el.mount(node);
+  return { stripe, elements, destroy: () => el.destroy() };
+}
+
+/** Charges the booking behind a pay link with the card in the box. */
+async function chargeBooking({ stripe, elements }, api) {
+  const { clientSecret } = await call(`${api}/intent`, 'POST');
+  const r = await stripe.confirmPayment({
+    elements,
+    clientSecret,
+    redirect: 'if_required',
+    confirmParams: { return_url: `${api}/return` },
+  });
+  if (r.error) return { ok: false, validation: r.error.type === 'validation_error', message: r.error.message || 'The payment didn’t go through.' };
+  const p = await call(`${api}/confirm`, 'POST').catch(() => null);
+  return { ok: true, ref: p?.ref || '' };
+}
+
+function TestNote() {
+  return (
+    <p className="rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
+      <b>Test mode:</b> no real money moves. Use card 4242 4242 4242 4242, any future date and any CVC.
+    </p>
+  );
+}
+
+function BoxSlot({ ready, slot }) {
+  return (
+    <div className={`relative ${ready ? '' : 'min-h-[13rem]'}`}>
+      {!ready && <div className="absolute inset-0 animate-pulse rounded-xl bg-white/5" aria-hidden="true" />}
+      <div ref={slot} className={ready ? '' : 'opacity-0'} />
+    </div>
+  );
+}
+
+/* ---------- the card box inside the booking form ---------- */
+
+let configPromise = null;
+const payConfig = () =>
+  (configPromise ??= fetch('/api/pay-config').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+
+/**
+ * Card box for the form. `amount` is in cents. Through the ref the form calls:
+ *  - active(): the box is shown and ready;
+ *  - check(): checks the card fields (and opens Apple Pay / Google Pay); false if something's missing;
+ *  - charge(payUrl): pays the saved booking → { ok, ref } or { ok: false, message }.
+ * When the box can't be used (demo mode, no key, admin unreachable) it shows `fallback` instead.
+ */
+export const InlineCard = forwardRef(function InlineCard({ amount, fallback }, ref) {
+  const slot = useRef(null);
+  const box = useRef(null);
+  const [mode, setMode] = useState(null);
+  const [state, setState] = useState('loading'); // loading | ready | off
+  const cents = Math.round(amount);
+
+  useEffect(() => {
+    let gone = false;
+    (async () => {
+      const cfg = await payConfig();
+      if (gone) return;
+      if (!cfg.publishableKey || cfg.mode === 'demo' || !cfg.mode) return setState('off');
+      setMode(cfg.mode);
+      try {
+        const b = await mountBox(
+          cfg.publishableKey,
+          slot.current,
+          { mode: 'payment', amount: cents, currency: 'cad', setupFutureUsage: 'off_session', allowedPaymentMethodTypes: METHODS },
+          () => { if (!gone) setState('ready'); },
+          () => { if (!gone) setState('off'); },
+        );
+        if (gone) return b.destroy();
+        box.current = b;
+      } catch {
+        if (!gone) setState('off');
+      }
+    })();
+    return () => { gone = true; box.current?.destroy(); box.current = null; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (box.current && cents > 0) box.current.elements.update({ amount: cents });
+  }, [cents]);
+
+  useImperativeHandle(ref, () => ({
+    active: () => state === 'ready' && !!box.current,
+    async check() {
+      if (state !== 'ready' || !box.current) return true;
+      const { error } = await box.current.elements.submit();
+      return !error;
+    },
+    async charge(payUrl) {
+      if (state !== 'ready' || !box.current) return { ok: false, skipped: true };
+      try {
+        return await chargeBooking(box.current, payApi(payUrl));
+      } catch (e) {
+        return { ok: false, message: e.message || 'The payment didn’t go through.' };
+      }
+    },
+  }), [state]);
+
+  if (state === 'off') return fallback;
+  return (
+    <div className="mt-4 border-t border-line pt-4">
+      <p className="flex items-center gap-2 font-semibold text-ink">
+        <span aria-hidden="true">🔒</span> Pay by card
+      </p>
+      <p className="mt-1 text-sm text-ink-3">
+        Prepaid booking: {fmt(cents)} is charged when you book. Your card is kept on file, so waiting time, extra stops or a
+        longer route can be added after the ride (we email you each time).
+      </p>
+      {mode === 'test' && <div className="mt-3"><TestNote /></div>}
+      <div className="mt-4">
+        <BoxSlot ready={state === 'ready'} slot={slot} />
+      </div>
+      <p className="mt-3 text-xs text-ink-3">Secure payment by Stripe. We never see your full card number.</p>
+    </div>
+  );
+});
+
+/* ---------- paying for a booking that's already saved ---------- */
+
+export default function CardStep({ payUrl, onPaid, initialError = '' }) {
+  const slot = useRef(null);
   const box = useRef(null);
   const [pay, setPay] = useState(null); // payment details from the admin app
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initialError);
   const [broken, setBroken] = useState('');
-  const stripeRef = useRef(null);
-
-  const { origin, token } = (() => {
-    try {
-      const u = new URL(payUrl);
-      return { origin: u.origin, token: u.pathname.split('/pay/')[1] || '' };
-    } catch {
-      return { origin: '', token: '' };
-    }
-  })();
-  const api = `${origin}/api/pay/${encodeURIComponent(token)}`;
+  const api = payApi(payUrl);
 
   useEffect(() => {
     let gone = false;
-    let unmount = () => {};
     (async () => {
       try {
         const p = await call(api);
@@ -50,45 +213,10 @@ export default function CardStep({ payUrl, onPaid }) {
         if (p.mode === 'demo' || !p.card_box) return window.location.assign(payUrl);
         setPay(p);
         const { clientSecret, publishableKey } = await call(`${api}/intent`, 'POST');
-        const { loadStripe } = await import('@stripe/stripe-js/pure');
-        const stripe = await loadStripe(publishableKey);
         if (gone) return;
-        if (!stripe || !box.current) throw new Error('The secure card box couldn’t load.');
-        const elements = stripe.elements({
-          clientSecret,
-          loader: 'never',
-          appearance: {
-            theme: 'night',
-            variables: {
-              colorPrimary: '#FD9800',
-              colorBackground: '#1B0F08',
-              colorText: '#F3EEE9',
-              colorTextSecondary: '#BCAEA2',
-              colorTextPlaceholder: '#9C8E83',
-              colorDanger: '#FCA5A5',
-              colorIcon: '#BCAEA2',
-              fontFamily: '"Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-              fontSizeBase: '16px',
-              borderRadius: '12px',
-              spacingUnit: '4px',
-            },
-            rules: {
-              '.Input': { border: '1px solid rgba(255, 255, 255, 0.15)', boxShadow: 'none', padding: '13px 16px' },
-              '.Input:focus': { borderColor: '#FD9800', boxShadow: '0 0 0 4px rgba(253, 152, 0, 0.15)' },
-              '.Input--invalid': { borderColor: '#FCA5A5', boxShadow: 'none' },
-              '.Label': { fontWeight: '600', color: '#DCCFC3' },
-              '.Tab': { border: '1px solid rgba(255, 255, 255, 0.15)', backgroundColor: '#1B0F08', boxShadow: 'none' },
-              '.Tab:hover': { borderColor: 'rgba(255, 255, 255, 0.3)' },
-              '.Tab--selected, .Tab--selected:hover': { borderColor: '#FD9800', boxShadow: '0 0 0 1px #FD9800' },
-            },
-          },
-        });
-        const el = elements.create('payment', { layout: { type: 'tabs', defaultCollapsed: false } });
-        el.on('ready', () => { if (!gone) setReady(true); });
-        el.on('loaderror', (e) => { if (!gone) setBroken(e.error?.message || 'The secure card box couldn’t load.'); });
-        el.mount(box.current);
-        unmount = () => el.destroy();
-        stripeRef.current = { stripe, elements };
+        const b = await mountBox(publishableKey, slot.current, { clientSecret }, () => { if (!gone) setReady(true); }, (m) => { if (!gone) setBroken(m); });
+        if (gone) return b.destroy();
+        box.current = b;
       } catch (e) {
         if (gone) return;
         if (e.status === 409) {
@@ -99,28 +227,19 @@ export default function CardStep({ payUrl, onPaid }) {
         setBroken(e.message || 'The secure card box couldn’t load.');
       }
     })();
-    return () => { gone = true; unmount(); };
+    return () => { gone = true; box.current?.destroy(); box.current = null; };
   }, [payUrl]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = async (e) => {
     e.preventDefault();
-    const s = stripeRef.current;
-    if (!s || busy) return;
+    if (!box.current || busy) return;
     setBusy(true);
     setError('');
-    const r = await s.stripe.confirmPayment({
-      elements: s.elements,
-      redirect: 'if_required',
-      confirmParams: { return_url: `${api}/return` },
-    });
-    if (r.error) {
-      // Mistakes in the card fields are shown in the box itself.
-      if (r.error.type !== 'validation_error') setError(r.error.message || 'The payment didn’t go through. Please try again.');
-      setBusy(false);
-      return;
-    }
-    const p = await call(`${api}/confirm`, 'POST').catch(() => null);
-    onPaid(p?.ref || pay?.ref || '');
+    const r = await chargeBooking(box.current, api).catch((err) => ({ ok: false, message: err.message }));
+    if (r.ok) return onPaid(r.ref || pay?.ref || '');
+    // Mistakes in the card fields are shown in the box itself.
+    if (!r.validation) setError(r.message);
+    setBusy(false);
   };
 
   if (broken) {
@@ -141,18 +260,13 @@ export default function CardStep({ payUrl, onPaid }) {
       <p className="mt-1 text-sm text-ink-3">
         {pay ? <>Booking <b className="text-ink-2">{pay.ref}</b> is saved. It’s confirmed as soon as it’s paid.</> : 'Getting the secure card box ready…'}
       </p>
-      {pay && pay.mode === 'test' && (
-        <p className="mt-3 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
-          <b>Test mode:</b> no real money moves. Use card 4242 4242 4242 4242, any future date and any CVC.
-        </p>
-      )}
-
-      <div className={`relative mt-5 ${ready ? '' : 'min-h-[13rem]'}`}>
-        {!ready && <div className="absolute inset-0 animate-pulse rounded-xl bg-white/5" aria-hidden="true" />}
-        <div ref={box} className={ready ? '' : 'opacity-0'} />
-      </div>
+      {pay && pay.mode === 'test' && <div className="mt-3"><TestNote /></div>}
 
       {error && <p role="alert" className="mt-4 rounded-xl border border-red-700/50 bg-red-950/60 px-4 py-3 text-sm text-red-100">{error}</p>}
+
+      <div className="mt-5">
+        <BoxSlot ready={ready} slot={slot} />
+      </div>
 
       <button type="submit" disabled={!ready || busy} className="btn-primary mt-5 w-full disabled:opacity-60">
         {busy ? 'Paying…' : pay ? `Pay ${fmt(pay.amount_cents, pay.currency)}` : 'Pay'}
