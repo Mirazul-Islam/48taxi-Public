@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm, Input, Select, Textarea, Check, Honeypot, FormStatus, SubmitButton, Field } from './form-kit.jsx';
 import AddressInput, { addrText } from './AddressInput.jsx';
@@ -9,6 +9,8 @@ import { VEHICLES, DEFAULT_VEHICLE, ADDONS, PRICING, WAITING_TERMS, quote } from
 import { QuoteBreakdown, useRoute, displayLines } from './Pricing.jsx';
 import { money } from '../data/fares.js';
 import { Cutout, ItemCounter } from './Visuals.jsx';
+import CardStep from './CardStep.jsx';
+import { scrollToY } from '../lib/motion.js';
 
 const SERVICE = [['airport', 'Airport pickup / drop-off'], ['p2p', 'Point A → Point B'], ['hourly', 'Hourly / charter'], ['tours', 'Tours (Nova Scotia)']];
 const SEATS = [['highback', 'Highback booster', ADDONS.seat], ['backless', 'Backless booster', ADDONS.seat], ['infant', 'Infant rear-facing seat', ADDONS.infantSeat]];
@@ -28,10 +30,17 @@ function AirportLock({ label }) {
 }
 
 export default function BookingForm() {
+  const payRef = useRef(null);
   const f = useForm('booking', { serviceType: '', tripType: 'One-way', vehicle: DEFAULT_VEHICLE, passengers: '1', requestType: 'Book now', contactPreference: 'Either', assistBags: '' });
   // Back from the card payment page: ?paid=<booking ref>. Read after hydration (pages are pre-rendered).
   const [paidRef, setPaidRef] = useState('');
   useEffect(() => { setPaidRef((new URLSearchParams(window.location.search).get('paid') || '').replace(/[^\w-]/g, '').slice(0, 20)); }, []);
+  // The card box (and then the paid message) replaces the long form: bring it into view.
+  useEffect(() => {
+    if (f.status !== 'pay' && !paidRef) return;
+    const el = payRef.current;
+    if (el) scrollToY(Math.max(0, el.getBoundingClientRect().top + window.scrollY - 110));
+  }, [f.status, paidRef]);
   const v = f.values;
   const [stops, setStops] = useState([]); // address objects
   const [addr, setAddr] = useState({ pickup: null, dropoff: null, retPickup: null, retDropoff: null });
@@ -119,10 +128,17 @@ export default function BookingForm() {
 
   if (paidRef) {
     return (
-      <div role="status" className="rounded-xl border border-green-700/50 bg-green-950/60 p-5">
+      <div ref={payRef} role="status" className="rounded-xl border border-green-700/50 bg-green-950/60 p-5">
         <p className="font-semibold text-green-100">Booked and paid. Thank you!</p>
         <p className="mt-1 text-green-100">Your booking number is <b>{paidRef}</b>. We’ll confirm your ride by your preferred contact method shortly.</p>
-        <button type="button" className="mt-3 text-sm font-semibold text-green-100 underline" onClick={() => { setPaidRef(''); window.history.replaceState(null, '', window.location.pathname); }}>Book another ride</button>
+        <button type="button" className="mt-3 text-sm font-semibold text-green-100 underline" onClick={() => window.location.assign(window.location.pathname)}>Book another ride</button>
+      </div>
+    );
+  }
+  if (f.status === 'pay') {
+    return (
+      <div ref={payRef}>
+        <CardStep payUrl={f.payUrl} onPaid={(ref) => { setPaidRef(ref || 'received'); if (ref) window.history.replaceState(null, '', `${window.location.pathname}?paid=${encodeURIComponent(ref)}`); }} />
       </div>
     );
   }

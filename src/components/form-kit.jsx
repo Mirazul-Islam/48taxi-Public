@@ -4,7 +4,8 @@ import { business, telHref, whatsappHref } from '../data/site.js';
 
 export function useForm(formName, initial = {}) {
   const [values, setValues] = useState(initial);
-  const [status, setStatus] = useState('idle'); // idle | sending | paying | done | error
+  const [status, setStatus] = useState('idle'); // idle | sending | pay | done | error
+  const [payUrl, setPayUrl] = useState('');
   // One id per filled-in form: pressing send again after an error can't create a second booking.
   const [submissionId] = useState(newSubmissionId);
   const set = (k) => (e) => {
@@ -20,9 +21,9 @@ export function useForm(formName, initial = {}) {
     try {
       const sent = await submitForm(formName, { ...values, ...extra, submissionId });
       if (sent?.payUrl) {
-        // Booked: on to the card payment page.
-        setStatus('paying');
-        window.location.assign(sent.payUrl);
+        // Booked: on to paying by card (the form shows the card box).
+        setPayUrl(sent.payUrl);
+        setStatus('pay');
         return;
       }
       setStatus('done');
@@ -30,7 +31,7 @@ export function useForm(formName, initial = {}) {
       setStatus('error');
     }
   };
-  return { values, set, put, status, setStatus, onSubmit };
+  return { values, set, put, status, setStatus, onSubmit, payUrl };
 }
 
 export function Field({ label, hint, required, children, className = '' }) {
@@ -118,8 +119,8 @@ export function FormStatus({ f, done = 'We received your request and will contac
 
 export function SubmitButton({ f, children = 'Send request' }) {
   return (
-    <button type="submit" disabled={f.status === 'sending' || f.status === 'paying'} className="btn-primary w-full disabled:opacity-60 sm:w-auto">
-      {f.status === 'sending' ? 'Sending…' : f.status === 'paying' ? 'Opening secure payment…' : children}
+    <button type="submit" disabled={f.status === 'sending'} className="btn-primary w-full disabled:opacity-60 sm:w-auto">
+      {f.status === 'sending' ? 'Sending…' : children}
     </button>
   );
 }

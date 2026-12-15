@@ -117,7 +117,7 @@ npm run preview    # serves dist/ like Netlify (gzip, pretty URLs, 404) on :4173
    | `GOOGLE_MAPS_API_KEY` | Optional backup: a server key restricted to the Routes API, used only if the browser lookup fails. |
    | `RESEND_API_KEY`, `NOTIFY_EMAIL`, `FROM_EMAIL` | Optional: email the other forms (contact, affiliate…) to your inbox via Resend. `FROM_EMAIL` must be on a domain you verified in Resend. Booking emails (to the customer and the office) are sent by the admin app. |
    | `SEND_CONFIRMATION=true` | Also email the customer a copy of those other forms. |
-   **Bookings are prepaid.** A "Book now" request with an exact price goes straight to the admin app's card payment page and then back to `/book-now/?paid=REF`. Other requests are confirmed by the office, which emails a payment link. Payments run in demo mode (test cards only) until the admin site gets a Stripe key.
+   **Bookings are prepaid.** A "Book now" request with an exact price shows a card box right in the form (Stripe's Payment Element, from the admin app; it needs `STRIPE_PUBLISHABLE_KEY` there) and then "Booked and paid". Without the card box (demo mode, or no publishable key) the customer goes to the admin app's payment page and back to `/book-now/?paid=REF`. Other requests are confirmed by the office, which emails a payment link. Payments run in demo mode (test cards only) until the admin site gets a Stripe key.
 4. Test on the `*.netlify.app` URL first: book a test ride and check it appears in the admin app's bookings list (and under Forms).
 5. **Domain:** Domain management → add `48taxi.co` and `www.48taxi.co` (www redirects to the bare domain), update DNS at your registrar, and let Netlify issue HTTPS.
 
@@ -139,7 +139,7 @@ These are taken from the current site, but they conflict or are unclear:
 3. **Main phone:** (902) 789-7777 is primary, with (902) 488-8882 and 1 (866) 482-9090 shown as secondary numbers.
 4. **Pricing** follows the November 2026 pricing guide and lives in one file, `src/lib/pricing.js`: the higher of $48 or $2/km plus the vehicle surcharge, extras, and waiting time. The old flat fare tables (by area, by zone, and long distance) were removed. Not covered by the guide, so kept as they were: hourly rates ($70 sedan / $95 SUV), the 15% minimum gratuity on prepaid and billed trips, and the 20% group discount outside HRM. Taxes aren't mentioned in the guide, so the site doesn't say whether HST is included.
 5. **Per-person fares** ($20 / $30 / $60) were removed: no longer offered.
-6. **Charging extras after the ride (Stripe)** from the pricing guide isn't built yet. Until it is, the booking form's consent says waiting time and extras are "added to my fare"; switch to the guide's "charged to my card on file" wording once cards are saved at booking.
+6. **Charging extras after the ride** works: the card used at booking is saved, and the office charges waiting time and extras from the admin app (the customer gets an email each time). The booking form's consent still says extras are "added to my fare"; the pricing guide's "charged to my card on file" wording now fits too.
 7. **Hotel list** on the homepage and Corporate page: confirm each is a current partner.
 8. **Refund policy contact** lists `48taxii@gmail.com`; everywhere else uses `info@48taxi.co`.
 9. **Address:** the footer and schema still use 344 Sackville Drive (the former Park & Fly yard). Confirm the business address to show now that Park & Fly is gone.
