@@ -37,8 +37,13 @@ export default async (req) => {
 
   if (!adminConfigured()) return json(503, { error: 'Admin link not configured' });
   try {
-    const { ref } = await sendToAdmin(fields);
-    return json(200, { ok: true, ref });
+    // Where the payment page sends the customer back to when they've paid.
+    const returnUrl = `${new URL(req.url).origin}/book-now/`;
+    const { ref, payUrl } = await sendToAdmin({ ...fields, returnUrl });
+    const admin = new URL(process.env.ADMIN_URL).origin;
+    // Only ever send the customer on to the admin app's own payment page.
+    const safePay = typeof payUrl === 'string' && payUrl.startsWith(`${admin}/pay/`) ? payUrl : null;
+    return json(200, { ok: true, ref, payUrl: safePay });
   } catch (e) {
     console.error('Could not reach the admin app:', e.message);
     return json(502, { error: 'Could not reach the booking system' });

@@ -10,6 +10,9 @@ import { QuoteBreakdown, useRoute, displayLines } from './Pricing.jsx';
 import { money } from '../data/fares.js';
 import { Cutout, ItemCounter } from './Visuals.jsx';
 
+const PAY_NOW = 'Pay now by card';
+const PAY_LATER = 'Pay the driver';
+
 const SERVICE = [['airport', 'Airport pickup / drop-off'], ['p2p', 'Point A → Point B'], ['hourly', 'Hourly / charter'], ['tours', 'Tours (Nova Scotia)']];
 const SEATS = [['highback', 'Highback booster', ADDONS.seat], ['backless', 'Backless booster', ADDONS.seat], ['infant', 'Infant rear-facing seat', ADDONS.infantSeat]];
 // Luggage that costs extra; everything else (personal item, carry-on, check-in, stroller, garment) is free.
@@ -28,7 +31,10 @@ function AirportLock({ label }) {
 }
 
 export default function BookingForm() {
-  const f = useForm('booking', { serviceType: '', tripType: 'One-way', vehicle: DEFAULT_VEHICLE, passengers: '1', requestType: 'Book now', contactPreference: 'Either', assistBags: '' });
+  const f = useForm('booking', { serviceType: '', tripType: 'One-way', vehicle: DEFAULT_VEHICLE, passengers: '1', requestType: 'Book now', contactPreference: 'Either', assistBags: '', payment: PAY_NOW });
+  // Back from the card payment page: ?paid=<booking ref>. Read after hydration (pages are pre-rendered).
+  const [paidRef, setPaidRef] = useState('');
+  useEffect(() => { setPaidRef((new URLSearchParams(window.location.search).get('paid') || '').replace(/[^\w-]/g, '').slice(0, 20)); }, []);
   const v = f.values;
   const [stops, setStops] = useState([]); // address objects
   const [addr, setAddr] = useState({ pickup: null, dropoff: null, retPickup: null, retDropoff: null });
@@ -94,8 +100,13 @@ export default function BookingForm() {
   });
   const estimateText = `${q.exact ? 'Estimated total' : 'From'} ${money(q.total)} CAD${q.km ? ` (${q.km} km)` : ''}: ${displayLines(q, v.vehicle, roundTrip).map((l) => `${l.label} ${money(l.amount)}`).join('; ')}`;
 
+  // Card payment up front, for exact prices on real bookings (quotes and "from" prices are confirmed first).
+  const canPay = v.requestType === 'Book now' && q.exact && q.total > 0;
+  const payNow = canPay && v.payment === PAY_NOW;
+
   const submit = (e) =>
     f.onSubmit(e, {
+      payment: canPay ? v.payment : '',
       pickupAddress: addrText(pickup),
       dropoffAddress: addrText(dropoff),
       stops: stopList.map(addrText),
@@ -109,6 +120,15 @@ export default function BookingForm() {
       returnDropoffAddress: roundTrip ? addrText(diffReturn ? addr.retDropoff : pickup) : '',
     });
 
+  if (paidRef) {
+    return (
+      <div role="status" className="rounded-xl border border-green-700/50 bg-green-950/60 p-5">
+        <p className="font-semibold text-green-100">Booked and paid. Thank you!</p>
+        <p className="mt-1 text-green-100">Your booking number is <b>{paidRef}</b>. We’ll confirm your ride by your preferred contact method shortly.</p>
+        <button type="button" className="mt-3 text-sm font-semibold text-green-100 underline" onClick={() => { setPaidRef(''); window.history.replaceState(null, '', window.location.pathname); }}>Book another ride</button>
+      </div>
+    );
+  }
   if (f.status === 'done') return <FormStatus f={f} title="Booking request received" done="Thanks! We’ll confirm your ride by your preferred contact method shortly. Nothing has been charged." />;
 
   return (
@@ -271,6 +291,20 @@ export default function BookingForm() {
         ) : (
           <p className="text-[15px] text-ink-3">Hourly and tour prices are confirmed by our team. Any extras you add will appear here.</p>
         )}
+        {canPay && (
+          <fieldset className="mt-5 border-t border-line pt-4">
+            <legend className="sr-only">How would you like to pay?</legend>
+            <p className="mb-2 font-semibold">How would you like to pay?</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {[[PAY_NOW, `Pay ${money(q.total)} now`, 'Secure card payment. Your card is kept on file for extras like waiting time.'], [PAY_LATER, 'Pay the driver', 'Card or cash at the end of your ride.']].map(([value, title, sub]) => (
+                <label key={value} className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition-colors ${v.payment === value ? 'border-brand-700 bg-brand-700/10' : 'border-line hover:border-ink-3'}`}>
+                  <input type="radio" name="payment" value={value} checked={v.payment === value} onChange={f.set('payment')} className="mt-1 accent-brand-700" />
+                  <span className="min-w-0"><span className="block font-semibold">{title}</span><span className="block text-sm text-ink-3">{sub}</span></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <p className="mt-3 text-xs text-ink-3">{WAITING_TERMS} Gratuity not included. See <Link to="/schedule/">all prices</Link>.</p>
       </div>
 
@@ -285,7 +319,7 @@ export default function BookingForm() {
 
       <FormStatus f={f} />
       <div className="flex flex-wrap items-center gap-4">
-        <SubmitButton f={f}>{v.requestType === 'Request a quote' ? 'Request a quote' : 'Send booking request'}</SubmitButton>
+        <SubmitButton f={f}>{v.requestType === 'Request a quote' ? 'Request a quote' : payNow ? `Book and pay ${money(q.total)}` : 'Send booking request'}</SubmitButton>
         <p className="text-sm text-ink-3">By submitting, you agree we may contact you about this request.</p>
       </div>
     </form>

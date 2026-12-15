@@ -4,7 +4,7 @@ import { business, telHref, whatsappHref } from '../data/site.js';
 
 export function useForm(formName, initial = {}) {
   const [values, setValues] = useState(initial);
-  const [status, setStatus] = useState('idle'); // idle | sending | done | error
+  const [status, setStatus] = useState('idle'); // idle | sending | paying | done | error
   // One id per filled-in form: pressing send again after an error can't create a second booking.
   const [submissionId] = useState(newSubmissionId);
   const set = (k) => (e) => {
@@ -18,7 +18,13 @@ export function useForm(formName, initial = {}) {
     if (!e.currentTarget.reportValidity()) return;
     setStatus('sending');
     try {
-      await submitForm(formName, { ...values, ...extra, submissionId });
+      const sent = await submitForm(formName, { ...values, ...extra, submissionId });
+      if (sent?.payUrl) {
+        // Booked: on to the card payment page.
+        setStatus('paying');
+        window.location.assign(sent.payUrl);
+        return;
+      }
       setStatus('done');
     } catch {
       setStatus('error');
@@ -112,8 +118,8 @@ export function FormStatus({ f, done = 'We received your request and will contac
 
 export function SubmitButton({ f, children = 'Send request' }) {
   return (
-    <button type="submit" disabled={f.status === 'sending'} className="btn-primary w-full disabled:opacity-60 sm:w-auto">
-      {f.status === 'sending' ? 'Sending…' : children}
+    <button type="submit" disabled={f.status === 'sending' || f.status === 'paying'} className="btn-primary w-full disabled:opacity-60 sm:w-auto">
+      {f.status === 'sending' ? 'Sending…' : f.status === 'paying' ? 'Opening secure payment…' : children}
     </button>
   );
 }

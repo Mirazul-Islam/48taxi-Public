@@ -9,7 +9,7 @@ export const FORMS = {
     'tripType', 'pickupDate', 'pickupTime', 'pickupAddress', 'dropoffAddress', 'stops', 'airline', 'otherAirline', 'flightNumber',
     'returnDate', 'returnTime', 'returnPickupAddress', 'returnDropoffAddress', 'returnAirline', 'returnFlightNumber',
     'vehicle', 'passengers', 'luggage', 'meetGreet', 'childSeats', 'wakeUpCall', 'assistBags', 'requestType',
-    'estimate', 'notes', 'coupon', 'agreeTerms', 'submissionId',
+    'estimate', 'payment', 'notes', 'coupon', 'agreeTerms', 'submissionId',
   ],
   contact: ['name', 'email', 'phone', 'message'],
   affiliate: ['company', 'phone', 'tollFree', 'fax', 'mailingAddress', 'suite', 'city', 'province', 'postalCode', 'website', 'email', 'contactPerson', 'yearsInBusiness'],
@@ -63,12 +63,13 @@ async function postToAdmin(values) {
  * Sends a form. Bookings go to the admin app and to Netlify Forms at the same time; the request
  * counts as sent if either one gets it (the Netlify copy also forwards to the admin app, and the
  * admin app drops the duplicate). Other forms go to Netlify Forms only.
+ * For "Pay now by card" bookings the answer carries payUrl, the card payment page.
  */
 export async function submitForm(formName, values) {
   if (formName !== 'booking') return postNetlifyForm(formName, values);
   const sent = await Promise.allSettled([postToAdmin(values), postNetlifyForm(formName, values)]);
   if (sent.every((r) => r.status === 'rejected')) throw sent[0].reason;
-  return true;
+  return sent[0].status === 'fulfilled' ? sent[0].value : {};
 }
 
 export function formsHtml() {
