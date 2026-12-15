@@ -154,9 +154,10 @@ html.js .fade-up { opacity: 0; transform: translateY(18px); animation: fadeUp 1s
 /* fly-through: the frame fills with warm light, then settles to espresso for the CTA */
 .door-flood { background: radial-gradient(60% 55% at 50% 50%, rgba(253, 152, 0, 0.22), transparent 70%), #1D1009; }
 .door-cap { will-change: opacity, transform; }
-/* Every layer that fades while scrubbing gets its own GPU layer, so a fade never repaints the
-   full-screen photo (and its blur/clip-path) underneath it: scrolling stays at full frame rate. */
-.door-inside, .door-shade, .door-spill, .door-flood, .door-veil { will-change: opacity; }
+/* Layers that fade while scrubbing get their own GPU layer, so a fade never repaints the
+   full-screen photo underneath: scrolling stays at full frame rate. Not .door-inside: as its own
+   layer, its clip-path can paint outside the scene (a stripe over the hero in some browsers). */
+.door-shade, .door-spill, .door-flood, .door-veil { will-change: opacity; }
 html.js .door-cap { opacity: 0; visibility: hidden; }
 html.js .door-cap:first-child { opacity: 1; visibility: visible; }
 .door-hint::after { content: ''; display: block; width: 1px; height: 34px; margin: 10px auto 0; background: linear-gradient(to bottom, #FD9800, transparent); animation: hintDrop 1.8s ease-in-out infinite; transform-origin: top; }

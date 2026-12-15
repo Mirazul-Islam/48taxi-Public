@@ -82,10 +82,13 @@ function Badge() {
 function Hero() {
   return (
     <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden">
-      <div className="absolute inset-0 -z-10">
-        <Pic name="chauffeur-door" alt="" priority sizes="100vw" className="block h-full w-full" imgClass="kenburns h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-paper/20" />
-        <div className="absolute inset-0 bg-gradient-to-r from-paper/90 via-paper/40 to-transparent" />
+      {/* A chauffeur meeting a guest at Halifax Stanfield. (The chauffeur-door photo is saved for the
+          door scene just below, so the page doesn't show the same picture twice.) On wide screens the
+          photo sits on the right so the headline doesn't cover the chauffeur. */}
+      <div className="absolute inset-0 -z-10 overflow-hidden [clip-path:inset(0)] lg:left-auto lg:w-[62%]">
+        <Pic name="airport-meet-greet" alt="" priority sizes="(min-width: 1024px) 62vw, 100vw" className="absolute inset-0 block lg:left-0.5" imgClass="kenburns h-full w-full object-cover object-[30%_40%] lg:origin-left" />
+        <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/60 to-paper/10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-paper/80 via-paper/30 to-transparent lg:from-paper lg:via-paper/50 lg:via-25% lg:to-transparent lg:to-60%" />
       </div>
       <div className="wrap pb-10 pt-36 sm:pb-14">
         <div className="flex items-end justify-between gap-10">
