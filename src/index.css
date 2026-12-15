@@ -147,7 +147,7 @@ html.js .fade-up { opacity: 0; transform: translateY(18px); animation: fadeUp 1s
 .door-panel { transform-origin: 100% 55%; backface-visibility: hidden; will-change: transform; }
 /* the cabin seen through the opening: dimmed, warm-lit interior */
 .door-inside { background: #120906; }
-.door-cabin { filter: brightness(0.5) sepia(0.6) saturate(1.4) blur(1.5px); transform: scale(1.15); }
+.door-cabin { transform: scale(1.15); } /* colour and blur are baked into the door-cabin image */
 .door-glow { background: radial-gradient(55% 45% at 70% 52%, rgba(255, 190, 110, 0.55), rgba(253, 152, 0, 0.18) 45%, transparent 70%), linear-gradient(to right, rgba(18, 9, 6, 0.85), transparent 45%); mix-blend-mode: normal; }
 /* light spilling out of the open door onto the bodywork */
 .door-spill { background: radial-gradient(34% 40% at 58% 60%, rgba(253, 160, 40, 0.38), transparent 70%); }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pic, BookButton, CallButton, WhatsAppButton } from './ui.jsx';
 import sequence from '../data/door-sequence.json';
+import { scrollToY } from '../lib/motion.js';
 
 /* ==========================================================================
    Scroll-driven "chauffeur opens the door" scene.
@@ -60,12 +61,16 @@ export default function DoorScene() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setMode('still'); return undefined; }
     const e = els.current;
     const sec = root.current;
+    const html = document.documentElement;
     let vw = 0;
     let vh = 0;
     let box = null;
     let running = false;
     let raf = 0;
     let last = -1;
+    let shown = -1; // eased progress: follows the scroll position a touch behind so wheel steps glide
+    let then = 0;
+    let insideOn = false;
 
     /* ---------- optional frame sequence ---------- */
     const imgs = [];
@@ -106,9 +111,13 @@ export default function DoorScene() {
       if (im === imgs[i]) drawn = i;
     };
 
-    const layout = () => {
-      vw = window.innerWidth;
-      vh = e.sticky.clientHeight || window.innerHeight;
+    const layout = (force) => {
+      const w = window.innerWidth;
+      const h = e.sticky.clientHeight || window.innerHeight;
+      // Phones fire resize when the address bar slides in and out; the pinned screen (100svh) doesn't change, so skip.
+      if (!force && w === vw && h === vh) return;
+      vw = w;
+      vh = h;
       box = coverBox(vw, vh, AR, FOCUS_X);
       if (e.stage) Object.assign(e.stage.style, { width: `${box.w}px`, height: `${box.h}px`, left: `${box.left}px`, top: `${box.top}px` });
       if (frames && e.canvas) {
@@ -125,12 +134,13 @@ export default function DoorScene() {
       /* camera: slow push on the handle, then a fast dolly through the open door */
       const push = ease(seg(p, 0, 0.42));
       const fly = easeIn(seg(p, 0.62, 0.95));
-      const scale = mix(1, 1.14, push) * mix(1, 4.2, fly);
+      const scale = mix(1, 1.12, push) * mix(1, 2.6, fly);
       if (e.cam && box) {
+        // Zoom about a moving point, written as one transform (no per-frame transform-origin change).
         const ox = box.left + box.w * mix(FOCUS_X, OPENING.x, seg(p, 0.3, 0.7));
         const oy = box.top + box.h * mix(0.52, OPENING.y, seg(p, 0.3, 0.7));
-        e.cam.style.transformOrigin = `${ox}px ${oy}px`;
-        e.cam.style.transform = `scale(${scale.toFixed(4)})`;
+        const k = 1 - scale;
+        e.cam.style.transform = `translate3d(${(ox * k).toFixed(1)}px, ${(oy * k).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
       }
 
       if (frames) {
@@ -142,7 +152,8 @@ export default function DoorScene() {
           e.door.style.transform = `rotateY(${(open * 58).toFixed(2)}deg)`;
           e.shade.style.opacity = (open * 0.75).toFixed(3);
         }
-        if (e.inside) e.inside.style.opacity = Math.min(1, open * 3).toFixed(3);
+        // The cabin sits exactly behind the closed door: switch it on once (one repaint), never fade it per frame.
+        if (e.inside && (open > 0.004) !== insideOn) { insideOn = !insideOn; e.inside.style.visibility = insideOn ? 'visible' : 'hidden'; }
         if (e.spill) e.spill.style.opacity = (open * 0.85).toFixed(3);
       }
 
@@ -161,32 +172,54 @@ export default function DoorScene() {
       });
       if (e.bar) e.bar.style.transform = `scaleX(${p.toFixed(4)})`;
       if (e.hint) e.hint.style.opacity = (1 - seg(p, 0.02, 0.1)).toFixed(3);
+      if (e.skip) {
+        const off = p > 0.78;
+        e.skip.style.opacity = off ? '0' : '1';
+        e.skip.style.visibility = off ? 'hidden' : 'visible';
+      }
     };
 
     const progress = () => {
       const r = sec.getBoundingClientRect();
       return clamp(-r.top / Math.max(1, r.height - vh));
     };
-    const tick = () => {
-      const p = progress();
-      if (Math.abs(p - last) > 0.0004) { render(p); last = p; }
+    const tick = (now) => {
+      const target = progress();
+      const dt = then ? Math.min(0.05, (now - then) / 1000) : 0.016;
+      then = now;
+      // Ease towards the scroll position (~60 ms behind) so touch and notched wheels glide. Not when Lenis
+      // already smooths the scroll (desktop), and big jumps (links, refresh mid-page) snap.
+      if (shown < 0 || Math.abs(target - shown) > 0.3 || html.classList.contains('lenis')) shown = target;
+      else shown += (target - shown) * (1 - Math.exp(-dt / 0.06));
+      if (Math.abs(target - shown) < 0.0003) shown = target;
+      if (Math.abs(shown - last) > 0.0002) { render(shown); last = shown; }
       raf = running ? requestAnimationFrame(tick) : 0;
     };
-    const start = () => { if (!running) { running = true; raf = requestAnimationFrame(tick); } };
+    const start = () => { if (!running) { running = true; then = 0; raf = requestAnimationFrame(tick); } };
     const stop = () => { running = false; cancelAnimationFrame(raf); };
 
-    layout();
-    render(progress());
+    e.cam.style.transformOrigin = '0 0';
+    layout(true);
+    shown = progress();
+    render(shown);
     sec.classList.add('door-live');
     // Only animate (and only download frames) while the scene is on or near the screen.
     const io = new IntersectionObserver(([en]) => {
       if (en.isIntersecting) { loadFrames(); start(); } else stop();
     }, { rootMargin: '50% 0px 50% 0px' });
     io.observe(sec);
-    const onResize = () => { layout(); render(progress()); };
+    const onResize = () => { layout(); last = -1; };
     window.addEventListener('resize', onResize);
     return () => { io.disconnect(); stop(); window.removeEventListener('resize', onResize); };
   }, [frames]);
+
+  // Jump straight to the end of the scene, where the booking buttons are.
+  const skip = () => {
+    const sec = root.current;
+    if (!sec) return;
+    const end = sec.getBoundingClientRect().top + window.scrollY + sec.offsetHeight - (els.current.sticky?.clientHeight || window.innerHeight);
+    scrollToY(end);
+  };
 
   if (mode === 'still') {
     return (
@@ -203,7 +236,7 @@ export default function DoorScene() {
   }
 
   return (
-    <section ref={root} className="door-scene relative h-[420vh]" aria-labelledby="door-title">
+    <section ref={root} className="door-scene relative h-[250vh] sm:h-[290vh]" aria-labelledby="door-title">
       <div ref={$('sticky')} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
         {/* camera */}
         <div ref={$('cam')} className="absolute inset-0 will-change-transform">
@@ -213,8 +246,8 @@ export default function DoorScene() {
             <div ref={$('stage')} className="door-stage absolute" aria-hidden="true">
               <Pic name="chauffeur-door" alt="" sizes="100vw" className="absolute inset-0 block h-full w-full" imgClass="h-full w-full object-cover" />
               {/* what you see through the opening: warm cabin light */}
-              <div ref={$('inside')} className="door-inside absolute inset-0 overflow-hidden opacity-0" style={{ clipPath: DOOR }}>
-                <Pic name="driver-cockpit" alt="" sizes="60vw" className="absolute inset-y-0 left-[30%] right-0 block" imgClass="door-cabin h-full w-full object-cover" />
+              <div ref={$('inside')} className="door-inside invisible absolute inset-0 overflow-hidden" style={{ clipPath: DOOR }}>
+                <Pic name="door-cabin" alt="" sizes="60vw" className="absolute inset-y-0 left-[30%] right-0 block" imgClass="door-cabin h-full w-full object-cover" />
                 <div className="door-glow absolute inset-0" />
               </div>
               {/* the door panel itself, hinged on its front (right) edge */}
@@ -244,13 +277,21 @@ export default function DoorScene() {
             <p className="eyebrow">Door held · bags loaded</p>
             <p className="display mt-4 text-[2.6rem] text-white sm:text-6xl">On time, <em>every time.</em> Even at 5 a.m.</p>
           </div>
-          <div ref={$('cap2')} className="door-cap door-final pointer-events-auto absolute inset-x-5 top-[44%] -translate-y-1/2 sm:top-1/2 sm:inset-x-8">
+          <div ref={$('cap2')} className="door-cap door-final pointer-events-auto absolute inset-x-5 bottom-28 sm:inset-x-8 sm:inset-y-0 sm:flex sm:flex-col sm:justify-center">
             <Final />
           </div>
         </div>
 
         {/* progress + scroll hint */}
         <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10"><div ref={$('bar')} className="h-full origin-left scale-x-0 bg-brand-700" /></div>
+        <button
+          ref={$('skip')}
+          type="button"
+          onClick={skip}
+          className="door-skip absolute bottom-24 right-5 sm:bottom-6 z-10 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-4 text-xs font-semibold uppercase tracking-[0.2em] text-white/85 transition-opacity duration-300 hover:bg-black/60 hover:text-white sm:right-8"
+        >
+          Skip <span aria-hidden="true">↓</span>
+        </button>
         <p ref={$('hint')} className="door-hint pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 text-[11px] font-semibold uppercase tracking-[0.3em] text-ink-2">Scroll</p>
       </div>
     </section>
@@ -261,12 +302,15 @@ function Final() {
   return (
     <div className="mx-auto max-w-3xl text-center">
       <p className="eyebrow justify-center">Your ride is ready</p>
-      <h2 id="door-title" className="display mt-5 text-[3rem] text-white sm:text-7xl lg:text-[6rem]">Step in. <em>We’ll take it from here.</em></h2>
-      <p className="lede mx-auto mt-6 max-w-lg text-ink">Upfront prices, flight tracking and a driver who knows Halifax. Book in a minute, any hour.</p>
-      <div className="mt-9 flex flex-wrap justify-center gap-3">
+      <h2 id="door-title" className="display mt-4 text-[2.6rem] text-white sm:mt-5 sm:text-7xl lg:text-[6rem]">Step in. <em>We’ll take it from here.</em></h2>
+      <p className="lede mx-auto mt-4 max-w-lg text-ink sm:mt-6">Upfront prices, flight tracking and a driver who knows Halifax. Book in a minute, any hour.</p>
+      <div className="mt-6 flex flex-wrap justify-center gap-3 sm:mt-9">
         <BookButton>Book your ride</BookButton>
-        <CallButton />
-        <WhatsAppButton />
+        {/* phones already have Call and WhatsApp in the bar at the bottom of the screen */}
+        <div className="hidden gap-3 sm:contents">
+          <CallButton />
+          <WhatsAppButton />
+        </div>
       </div>
     </div>
   );

@@ -120,6 +120,11 @@ export function scrollToTop() {
   else window.scrollTo(0, 0);
 }
 
+export function scrollToY(y) {
+  if (lenis) lenis.scrollTo(y, { duration: 1.6 });
+  else window.scrollTo({ top: y, behavior: 'smooth' });
+}
+
 export function scrollToId(id) {
   const el = document.getElementById(id);
   if (!el) return;
