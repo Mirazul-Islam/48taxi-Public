@@ -9,7 +9,7 @@ export const FORMS = {
     'tripType', 'pickupDate', 'pickupTime', 'pickupAddress', 'dropoffAddress', 'stops', 'airline', 'otherAirline', 'flightNumber',
     'returnDate', 'returnTime', 'returnPickupAddress', 'returnDropoffAddress', 'returnAirline', 'returnFlightNumber',
     'vehicle', 'passengers', 'luggage', 'meetGreet', 'childSeats', 'wakeUpCall', 'assistBags', 'requestType',
-    'estimate', 'notes', 'coupon', 'agreeTerms',
+    'estimate', 'notes', 'coupon', 'agreeTerms', 'submissionId',
   ],
   contact: ['name', 'email', 'phone', 'message'],
   affiliate: ['company', 'phone', 'tollFree', 'fax', 'mailingAddress', 'suite', 'city', 'province', 'postalCode', 'website', 'email', 'contactPerson', 'yearsInBusiness'],
@@ -17,23 +17,57 @@ export const FORMS = {
 
 const encode = (data) => new URLSearchParams(data).toString();
 
-/**
- * Submits a form to Netlify Forms. Posting to the static /__forms.html file (not the page URL)
- * is Netlify's recommended path for JavaScript-rendered forms.
- */
-export async function submitForm(formName, values) {
+/** A random id for one submission, so the admin app never saves the same booking twice. */
+export function newSubmissionId() {
+  if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+function formBody(formName, values) {
   const body = { 'form-name': formName, 'bot-field': values['bot-field'] || '' };
   for (const k of FORMS[formName]) {
     const v = values[k];
     if (v === undefined || v === null || v === '' || v === false) continue;
-    body[k] = Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? JSON.stringify(v) : String(v);
+    // Stops are joined with " | " (addresses contain commas) so the admin app can split them again.
+    body[k] = Array.isArray(v) ? v.join(' | ') : typeof v === 'object' ? JSON.stringify(v) : String(v);
   }
+  return body;
+}
+
+/**
+ * Netlify Forms copy. Posting to the static /__forms.html file (not the page URL) is Netlify's
+ * recommended path for JavaScript-rendered forms.
+ */
+async function postNetlifyForm(formName, values) {
   const res = await fetch('/__forms.html', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: encode(body),
+    body: encode(formBody(formName, values)),
   });
   if (!res.ok) throw new Error(`Form submit failed: ${res.status}`);
+  return true;
+}
+
+/** Booking requests go straight into the admin app's bookings list. */
+async function postToAdmin(values) {
+  const res = await fetch('/api/book', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(values),
+  });
+  if (!res.ok) throw new Error(`Booking failed: ${res.status}`);
+  return res.json();
+}
+
+/**
+ * Sends a form. Bookings go to the admin app and to Netlify Forms at the same time; the request
+ * counts as sent if either one gets it (the Netlify copy also forwards to the admin app, and the
+ * admin app drops the duplicate). Other forms go to Netlify Forms only.
+ */
+export async function submitForm(formName, values) {
+  if (formName !== 'booking') return postNetlifyForm(formName, values);
+  const sent = await Promise.allSettled([postToAdmin(values), postNetlifyForm(formName, values)]);
+  if (sent.every((r) => r.status === 'rejected')) throw sent[0].reason;
   return true;
 }
 

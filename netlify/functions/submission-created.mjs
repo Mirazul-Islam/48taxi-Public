@@ -1,5 +1,8 @@
 // Runs automatically after every verified Netlify Forms submission (event-triggered function).
-// Optional: sends the submission by email through Resend (https://resend.com).
+// 1. Booking requests are passed to the admin app (ADMIN_URL + WEB_BOOKING_SECRET, see
+//    netlify/lib/admin.mjs). The browser normally sends them there itself; this is the second
+//    chance if that failed, and the admin app drops the copy if it already has the booking.
+// 2. Optional: sends the submission by email through Resend (https://resend.com).
 // Env vars (Netlify → Site configuration → Environment variables):
 //   RESEND_API_KEY    – Resend API key (required to send anything)
 //   NOTIFY_EMAIL      – where requests go, e.g. info@48taxi.co (comma-separate several)
@@ -7,6 +10,8 @@
 //   SEND_CONFIRMATION – "true" to also email the customer a copy
 // Without these, submissions are still stored in Netlify (Forms tab), and Netlify's own
 // email notifications can be switched on in the dashboard.
+
+import { adminConfigured, sendToAdmin } from '../lib/admin.mjs';
 
 const LABELS = {
   'park-fly': 'Park & Fly request',
@@ -35,9 +40,6 @@ async function send({ to, subject, text, replyTo }) {
 
 export const handler = async (event) => {
   const { RESEND_API_KEY, NOTIFY_EMAIL, FROM_EMAIL, SEND_CONFIRMATION } = process.env;
-  if (!RESEND_API_KEY || !NOTIFY_EMAIL || !FROM_EMAIL) {
-    return { statusCode: 200, body: 'Email not configured; submission kept in Netlify Forms.' };
-  }
   let payload;
   try {
     payload = JSON.parse(event.body).payload;
@@ -46,7 +48,19 @@ export const handler = async (event) => {
   }
   const form = payload.form_name;
   const data = payload.data || {};
-  const skip = new Set(['ip', 'user_agent', 'referrer', 'bot-field', 'form-name']);
+
+  if (form === 'booking' && adminConfigured() && data.submissionId) {
+    try {
+      await sendToAdmin({ ...data, ip: undefined, user_agent: undefined, referrer: undefined });
+    } catch (e) {
+      console.error('Could not pass the booking to the admin app:', e.message);
+    }
+  }
+
+  if (!RESEND_API_KEY || !NOTIFY_EMAIL || !FROM_EMAIL) {
+    return { statusCode: 200, body: 'Email not configured; submission kept in Netlify Forms.' };
+  }
+  const skip = new Set(['ip', 'user_agent', 'referrer', 'bot-field', 'form-name', 'submissionId']);
   const lines = Object.entries(data)
     .filter(([k, v]) => !skip.has(k) && v !== '' && v != null)
     .map(([k, v]) => `${k}: ${v}`);

@@ -1,0 +1,48 @@
+// POST /api/book: the booking form sends each request here, and this passes it straight to
+// the admin app (see netlify/lib/admin.mjs). The browser also posts the same request to Netlify
+// Forms as a backup copy, so nothing is lost if the admin app can't be reached.
+import { FORMS } from '../../src/lib/forms.js';
+import { adminConfigured, sendToAdmin } from '../lib/admin.mjs';
+
+const json = (status, body) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+
+export default async (req) => {
+  if (req.method !== 'POST') return json(405, { error: 'POST only' });
+  if (!(req.headers.get('content-type') || '').includes('application/json')) return json(415, { error: 'Send JSON' });
+
+  // Only accept requests from this site's own pages.
+  const origin = req.headers.get('origin');
+  if (origin && new URL(origin).host !== new URL(req.url).host) return json(403, { error: 'Forbidden' });
+
+  const raw = await req.text();
+  if (raw.length > 20_000) return json(413, { error: 'Too large' });
+  let input;
+  try {
+    input = JSON.parse(raw);
+  } catch {
+    return json(400, { error: 'Invalid JSON' });
+  }
+  // Filled-in honeypot: a bot. Pretend all is well and drop it.
+  if (input['bot-field']) return json(200, { ok: true });
+
+  const fields = {};
+  for (const k of FORMS.booking) {
+    const v = input[k];
+    if (v === undefined || v === null || v === '' || v === false) continue;
+    fields[k] = Array.isArray(v) ? v.slice(0, 6).map((x) => String(x).slice(0, 300)) : String(v).slice(0, 2000);
+  }
+  if (!fields.name || !(fields.phone || fields.email) || !fields.pickupDate) return json(400, { error: 'Name, phone and date are required' });
+  if (!/^[\w-]{8,64}$/.test(fields.submissionId || '')) return json(400, { error: 'Missing submission id' });
+
+  if (!adminConfigured()) return json(503, { error: 'Admin link not configured' });
+  try {
+    const { ref } = await sendToAdmin(fields);
+    return json(200, { ok: true, ref });
+  } catch (e) {
+    console.error('Could not reach the admin app:', e.message);
+    return json(502, { error: 'Could not reach the booking system' });
+  }
+};
+
+export const config = { path: '/api/book' };

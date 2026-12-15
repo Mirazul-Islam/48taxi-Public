@@ -23,6 +23,7 @@ count-up stats, marquees and smooth scrolling (all motion respects reduced-motio
 - **One clean set of SEO tags per page** (the old site printed two of everything): title, description, canonical, robots, Open Graph, plus JSON-LD for `LocalBusiness`, `WebSite`, `WebPage`, `BreadcrumbList`, `TaxiService` and `FAQPage`.
 - `sitemap.xml`, `robots.txt` and a `noindex` 404 page are generated at build time.
 - 301 redirects in `netlify.toml` for WordPress leftovers (`/feed/`, `/wp-content/…`, old fare PDFs, `/sitemap.rss`, …) and friendly aliases (`/prices/`, `/tours/`, `/park-and-fly/` …).
+- **Bookings go straight into the admin app.** The booking form posts to `/api/book` (`netlify/functions/book.mjs`), which passes the request to the 48 Taxi admin app; it shows up in the office's bookings list within seconds. The same request is also stored by Netlify Forms as a backup, and `submission-created` passes it on again if the first attempt failed (the admin app ignores a booking it already has).
 - **Forms** (booking, contact, affiliate) are stored by Netlify Forms, with a honeypot to filter spam.
 - **Functions:**
   - Fares are calculated in the browser: Google address suggestions plus Google's driving distance (`src/lib/maps.js`), priced with `src/lib/pricing.js`. `fare-estimate` is only a backup that uses a server key if one is set. Without any key, customers type addresses (or the distance) and the booking form shows a "from" price that the team confirms.
@@ -106,15 +107,17 @@ npm run preview    # serves dist/ like Netlify (gzip, pretty URLs, 404) on :4173
 
 1. Netlify → **Add new site → Import an existing project → GitHub** → choose `48taxi-public`. Build settings are read from `netlify.toml` (`npm run build`, publish `dist`, functions in `netlify/functions`).
 2. **Forms:** Site configuration → Forms → **Enable form detection**, then redeploy once. Netlify finds the forms in `/__forms.html`. Add email notifications under Forms → Form notifications.
-3. **Optional environment variables** (Site configuration → Environment variables):
+3. **Environment variables** (Site configuration → Environment variables):
 
    | Variable | Purpose |
    |---|---|
+   | `ADMIN_URL` | **Needed for bookings to reach the admin app.** The admin app's address, e.g. `https://admin.48taxi.co` (no trailing path). |
+   | `WEB_BOOKING_SECRET` | **Needed with `ADMIN_URL`.** A long random value; set the exact same value on the admin site. |
    | `VITE_GOOGLE_MAPS_KEY` | **Needed for automatic prices.** The Google Maps browser key (the same one the WordPress booking form uses). It powers address suggestions and the distance-based fare in the booking form, the fare calculator and the homepage search. In Google Cloud, enable Maps JavaScript API, Places API, Distance Matrix API and Directions API, and add this site's domains (e.g. `48taxi.co/*`, `*.netlify.app/*`) to the key's website restrictions. Redeploy after adding it. |
    | `GOOGLE_MAPS_API_KEY` | Optional backup: a server key restricted to the Routes API, used only if the browser lookup fails. |
    | `RESEND_API_KEY`, `NOTIFY_EMAIL`, `FROM_EMAIL` | Email every submission to your inbox via Resend. `FROM_EMAIL` must be on a domain you verified in Resend. |
    | `SEND_CONFIRMATION=true` | Also email the customer a copy. |
-4. Test on the `*.netlify.app` URL first: book a test ride and check it appears under Forms.
+4. Test on the `*.netlify.app` URL first: book a test ride and check it appears in the admin app's bookings list (and under Forms).
 5. **Domain:** Domain management → add `48taxi.co` and `www.48taxi.co` (www redirects to the bare domain), update DNS at your registrar, and let Netlify issue HTTPS.
 
 ## Launch-day SEO checklist

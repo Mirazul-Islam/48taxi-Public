@@ -221,7 +221,7 @@ export default function DoorScene() {
               <div className="door-pivot absolute inset-0">
                 <div ref={$('door')} className="door-panel absolute inset-0" style={{ clipPath: DOOR }}>
                   <Pic name="chauffeur-door" alt="" sizes="100vw" className="absolute inset-0 block h-full w-full" imgClass="h-full w-full object-cover" />
-                  <div ref={$('shade')} className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/10 opacity-0" />
+                  <div ref={$('shade')} className="door-shade absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/10 opacity-0" />
                 </div>
               </div>
               <div ref={$('spill')} className="door-spill pointer-events-none absolute inset-0 opacity-0" />
@@ -232,7 +232,7 @@ export default function DoorScene() {
 
         {/* readability gradients (not scaled with the camera) */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/30" />
-        <div ref={$('veil')} className="pointer-events-none absolute inset-0 bg-gradient-to-b from-paper via-paper/60 to-paper/10" />
+        <div ref={$('veil')} className="door-veil pointer-events-none absolute inset-0 bg-gradient-to-b from-paper via-paper/60 to-paper/10" />
 
         {/* captions */}
         <div className="wrap pointer-events-none absolute inset-x-0 bottom-0 top-0">

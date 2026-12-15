@@ -1,10 +1,12 @@
 import { useId, useState } from 'react';
-import { submitForm } from '../lib/forms.js';
+import { newSubmissionId, submitForm } from '../lib/forms.js';
 import { business, telHref, whatsappHref } from '../data/site.js';
 
 export function useForm(formName, initial = {}) {
   const [values, setValues] = useState(initial);
   const [status, setStatus] = useState('idle'); // idle | sending | done | error
+  // One id per filled-in form: pressing send again after an error can't create a second booking.
+  const [submissionId] = useState(newSubmissionId);
   const set = (k) => (e) => {
     const t = e?.target;
     const v = t ? (t.type === 'checkbox' ? t.checked : t.value) : e;
@@ -16,7 +18,7 @@ export function useForm(formName, initial = {}) {
     if (!e.currentTarget.reportValidity()) return;
     setStatus('sending');
     try {
-      await submitForm(formName, { ...values, ...extra });
+      await submitForm(formName, { ...values, ...extra, submissionId });
       setStatus('done');
     } catch {
       setStatus('error');

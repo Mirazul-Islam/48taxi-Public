@@ -49,7 +49,7 @@ export function Header() {
   useEffect(() => { document.documentElement.style.overflow = open ? 'hidden' : ''; }, [open]);
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[background,border-color,backdrop-filter] duration-500 ${scrolled || open ? 'border-b border-white/[0.07] bg-paper/75 backdrop-blur-xl' : 'border-b border-transparent bg-gradient-to-b from-black/40 to-transparent'}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500 ${scrolled || open ? 'border-b border-white/[0.07] bg-paper/90 backdrop-blur-md' : 'border-b border-transparent bg-gradient-to-b from-black/40 to-transparent'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-paper focus:px-3 focus:py-2">Skip to content</a>
       <div className="wrap flex h-[72px] items-center justify-between gap-4 sm:h-[84px]">
         <Logo />
@@ -190,7 +190,7 @@ export function Footer() {
 /** Sticky call/book bar on phones: most taxi bookings start on mobile. */
 export function MobileActionBar() {
   return (
-    <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-[1fr_auto_1.15fr] gap-1.5 rounded-full border border-white/10 bg-paper/80 p-1.5 shadow-2xl backdrop-blur-xl sm:hidden">
+    <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-[1fr_auto_1.15fr] gap-1.5 rounded-full border border-white/10 bg-paper/90 p-1.5 shadow-2xl backdrop-blur-md sm:hidden">
       <a href={telHref} className="btn min-h-[44px] px-3 text-ink"><Icon name="phone" className="h-4 w-4" /> Call</a>
       <a href={whatsappHref()} target="_blank" rel="noopener" aria-label="WhatsApp" className="btn min-h-[44px] w-[52px] px-0 text-ink"><WhatsAppIcon className="h-[22px] w-[22px] text-[#25D366]" /></a>
       <Link to="/book-now/" className="btn-primary min-h-[44px] px-3">Book a ride</Link>
