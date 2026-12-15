@@ -2,7 +2,8 @@
 // 1. Booking requests are passed to the admin app (ADMIN_URL + WEB_BOOKING_SECRET, see
 //    netlify/lib/admin.mjs). The browser normally sends them there itself; this is the second
 //    chance if that failed, and the admin app drops the copy if it already has the booking.
-// 2. Optional: sends the submission by email through Resend (https://resend.com).
+// 2. Optional: sends the submission by email through Resend (https://resend.com). Bookings that
+//    reach the admin app are skipped: the admin app emails the customer and the office itself.
 // Env vars (Netlify → Site configuration → Environment variables):
 //   RESEND_API_KEY    – Resend API key (required to send anything)
 //   NOTIFY_EMAIL      – where requests go, e.g. info@48taxi.co (comma-separate several)
@@ -57,6 +58,11 @@ export const handler = async (event) => {
     }
   }
 
+  // Bookings that reach the admin app are emailed from there (to the customer, with a copy to
+  // the office), so they aren't emailed again here.
+  if (form === 'booking' && adminConfigured() && data.submissionId) {
+    return { statusCode: 200, body: 'Booking passed to the admin app, which sends the emails.' };
+  }
   if (!RESEND_API_KEY || !NOTIFY_EMAIL || !FROM_EMAIL) {
     return { statusCode: 200, body: 'Email not configured; submission kept in Netlify Forms.' };
   }
