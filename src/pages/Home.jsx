@@ -44,13 +44,13 @@ function HeroBooking() {
       <div className="grid gap-1 rounded-[22px] bg-black/35 p-1.5 md:grid-cols-[1.3fr_1.3fr_1fr_0.8fr_auto]">
         <label className="rounded-2xl px-4 py-3 transition-colors focus-within:bg-white/[0.06] hover:bg-white/[0.04]">
           <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-sand">Pickup</span>
-          <AddressInput className={fieldCls} placeholder={mode === 'airport' ? 'Address, or ✈ YHZ' : 'Pickup address'} value={v.pickup} onChange={setAddr('pickup')} airport={mode === 'airport'} />
+          <AddressInput className={fieldCls} placeholder={mode === 'airport' ? 'Address, or YHZ' : 'Pickup address'} value={v.pickup} onChange={setAddr('pickup')} airport={mode === 'airport'} />
         </label>
         <label className="rounded-2xl px-4 py-3 transition-colors focus-within:bg-white/[0.06] hover:bg-white/[0.04]">
           <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-sand">{mode === 'hourly' ? 'Plan / notes' : 'Drop-off'}</span>
           {mode === 'hourly'
             ? <input className={fieldCls} placeholder="e.g. wedding, 4 hours" value={addrText(v.dropoff)} onChange={(e) => setAddr('dropoff')({ text: e.target.value })} />
-            : <AddressInput className={fieldCls} placeholder={mode === 'airport' ? 'Halifax Stanfield, or ✈ YHZ' : 'Destination'} value={v.dropoff} onChange={setAddr('dropoff')} airport={mode === 'airport'} />}
+            : <AddressInput className={fieldCls} placeholder={mode === 'airport' ? 'Halifax Stanfield, or YHZ' : 'Destination'} value={v.dropoff} onChange={setAddr('dropoff')} airport={mode === 'airport'} />}
         </label>
         <label className="rounded-2xl px-4 py-3 transition-colors focus-within:bg-white/[0.06] hover:bg-white/[0.04]">
           <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-sand">Date</span>
@@ -130,7 +130,7 @@ function Ticker({ items, speed = '45s', reverse = false, className = '' }) {
       <div className={`marquee ${reverse ? 'marquee-rev' : ''}`} style={{ '--speed': speed }}>
         {row.map((t, i) => (
           <span key={i} className="flex items-center gap-8 px-4 whitespace-nowrap">
-            {t}<span className="text-brand-700">✦</span>
+            {t}<Icon name="sparkle" className="h-4 w-4 text-brand-700" />
           </span>
         ))}
       </div>

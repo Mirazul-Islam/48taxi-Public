@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pic, BookButton, CallButton, WhatsAppButton } from './ui.jsx';
+import { Pic, BookButton, CallButton, WhatsAppButton, Icon } from './ui.jsx';
 import sequence from '../data/door-sequence.json';
 import { scrollToY } from '../lib/motion.js';
 
@@ -290,7 +290,7 @@ export default function DoorScene() {
           onClick={skip}
           className="door-skip absolute bottom-24 right-5 sm:bottom-6 z-10 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-4 text-xs font-semibold uppercase tracking-[0.2em] text-white/85 transition-opacity duration-300 hover:bg-black/60 hover:text-white sm:right-8"
         >
-          Skip <span aria-hidden="true">↓</span>
+          Skip <Icon name="arrowDown" className="h-3.5 w-3.5" />
         </button>
         <p ref={$('hint')} className="door-hint pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 text-[11px] font-semibold uppercase tracking-[0.3em] text-ink-2">Scroll</p>
       </div>

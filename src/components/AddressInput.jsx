@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from './ui.jsx';
 import { loadMaps, attachAutocomplete, onMapsFailure, mapsFailed, YHZ } from '../lib/maps.js';
 
 /** An address value: { text } while typing, { text, lat, lng, placeId } once picked from Google. */
@@ -55,11 +56,11 @@ export default function AddressInput({ value, onChange, id, name, placeholder = 
         className={`${className} ${airport || picked ? 'pr-24' : ''} ${picked ? '!border-emerald-500/60' : ''}`}
       />
       <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
-        {picked && <span className="text-sm font-semibold text-emerald-400" aria-hidden="true">✓</span>}
+        {picked && <Icon name="check" className="h-4 w-4 text-emerald-400" />}
       </span>
       {airport && !picked && (
-        <button type="button" onClick={() => onChange({ ...YHZ })} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-ink-2 transition-colors hover:border-brand-700 hover:text-brand-700">
-          ✈ YHZ
+        <button type="button" onClick={() => onChange({ ...YHZ })} className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-ink-2 transition-colors hover:border-brand-700 hover:text-brand-700">
+          <Icon name="plane" className="h-3.5 w-3.5" /> YHZ
         </button>
       )}
       {live && !broken && addrText(value).trim() && !picked && (

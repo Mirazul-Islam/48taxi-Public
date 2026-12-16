@@ -25,7 +25,7 @@ export function VehicleTable() {
       <table className="table min-w-[560px]">
         <caption className="sr-only">Vehicles and an example fare</caption>
         <thead>
-          <tr><th>Class</th><th>Vehicle</th><th>Passengers</th><th className="text-right">YHZ ↔ downtown Halifax</th></tr>
+          <tr><th>Class</th><th>Vehicle</th><th>Passengers</th><th className="text-right">YHZ to downtown Halifax</th></tr>
         </thead>
         <tbody>
           {VEHICLES.map((v) => (
@@ -158,7 +158,7 @@ export function VehicleSelect({ value, onChange, className = 'field', name, id }
 }
 
 /* ---------------- Fare estimator (Prices, airport and area pages) ---------------- */
-export function FareEstimator({ defaultFrom = null, defaultTo = null, fromPlaceholder = 'Address, hotel, or ✈ YHZ' }) {
+export function FareEstimator({ defaultFrom = null, defaultTo = null, fromPlaceholder = 'Address, hotel, or YHZ' }) {
   const [from, setFrom] = useState(defaultFrom);
   const [to, setTo] = useState(defaultTo);
   const [vehicle, setVehicle] = useState(DEFAULT_VEHICLE);
@@ -178,7 +178,7 @@ export function FareEstimator({ defaultFrom = null, defaultTo = null, fromPlaceh
     <div className="card grid gap-8 p-5 sm:p-7 lg:grid-cols-[1.2fr_1fr]">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2"><label className="label" htmlFor="fe-from">Pickup</label><AddressInput id="fe-from" value={from} onChange={setFrom} placeholder={fromPlaceholder} airport /></div>
-        <div className="sm:col-span-2"><label className="label" htmlFor="fe-to">Drop-off</label><AddressInput id="fe-to" value={to} onChange={setTo} placeholder="Destination, or ✈ YHZ" airport /></div>
+        <div className="sm:col-span-2"><label className="label" htmlFor="fe-to">Drop-off</label><AddressInput id="fe-to" value={to} onChange={setTo} placeholder="Destination, or YHZ" airport /></div>
         <label className="block"><span className="label">Distance (km)</span><input className="field" type="number" inputMode="decimal" min="0" step="0.1" value={kmInput} onChange={(e) => setKmInput(e.target.value)} placeholder="Filled in automatically" /><span className="hint">{routeMsg || (km > 0 ? 'Measured from your addresses. You can also type it in.' : 'Pick both addresses, or type the distance.')}</span></label>
         <label className="block"><span className="label">Vehicle</span><VehicleSelect value={vehicle} onChange={(e) => setVehicle(e.target.value)} /></label>
         <label className="block"><span className="label">Trip</span><select className="field" value={round ? 'r' : 'o'} onChange={(e) => setRound(e.target.value === 'r')}><option value="o">One-way</option><option value="r">Round trip</option></select></label>

@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { telHref, business } from '../data/site.js';
+import { Icon } from './ui.jsx';
 
 /* ==========================================================================
    Paying by card on the booking form (Stripe's Payment Element), styled like the site.
@@ -175,7 +176,7 @@ export const InlineCard = forwardRef(function InlineCard({ amount, fallback }, r
   return (
     <div className="mt-4 border-t border-line pt-4">
       <p className="flex items-center gap-2 font-semibold text-ink">
-        <span aria-hidden="true">🔒</span> Pay by card
+        <Icon name="lock" className="h-4 w-4 text-brand-700" /> Pay by card
       </p>
       <p className="mt-1 text-sm text-ink-3">
         Prepaid booking: {fmt(cents)} is charged when you book. Your card is kept on file, so waiting time, extra stops or a
@@ -272,7 +273,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
         {busy ? 'Paying…' : pay ? `Pay ${fmt(pay.amount_cents, pay.currency)}` : 'Pay'}
       </button>
       <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-xs text-ink-3">
-        <span aria-hidden="true">🔒</span>
+        <Icon name="lock" className="h-3.5 w-3.5 flex-none" />
         <span>Secure payment by Stripe. Your card is kept on file for extras on this ride, like waiting time.</span>
       </p>
     </form>

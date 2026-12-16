@@ -114,7 +114,7 @@ function Progress({ step, go }) {
           <>
             <span className={`block h-1 rounded-full transition-colors ${state === 'next' ? 'bg-white/10' : 'bg-brand-700'}`} />
             <span className={`mt-2 flex items-center gap-1.5 text-[13px] sm:text-sm ${state === 'now' ? 'font-semibold text-white' : 'text-ink-3'}`}>
-              <span className={`flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-bold ${state === 'next' ? 'border border-white/20' : 'bg-brand-700 text-onaccent'}`}>{state === 'done' ? '✓' : n}</span>
+              <span className={`flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-bold ${state === 'next' ? 'border border-white/20' : 'bg-brand-700 text-onaccent'}`}>{state === 'done' ? <Icon name={'check'} className="h-3 w-3" /> : n}</span>
               <span className="truncate">{s === 'Details & pay' ? <><span className="sm:hidden">Pay</span><span className="hidden sm:inline">{s}</span></> : s}</span>
             </span>
           </>
@@ -368,7 +368,7 @@ export default function BookingForm() {
                       <Field label={`Stop ${i + 1}`} className="flex-1">
                         {(id) => <AddressInput id={id} value={s} onChange={(val) => setStops(stops.map((x, j) => (j === i ? val : x)))} placeholder="Stop address" />}
                       </Field>
-                      <button type="button" onClick={() => setStops(stops.filter((_, j) => j !== i))} className="btn-ghost mt-[26px] min-h-[46px] px-4" aria-label={`Remove stop ${i + 1}`}>✕</button>
+                      <button type="button" onClick={() => setStops(stops.filter((_, j) => j !== i))} className="btn-ghost mt-[26px] min-h-[46px] px-4" aria-label={`Remove stop ${i + 1}`}><Icon name={'x'} className="h-4 w-4" /></button>
                     </div>
                   ))}
                   {isAirport && v.airportDirection === 'to' ? (
@@ -448,7 +448,7 @@ export default function BookingForm() {
                       <span className={`block leading-tight ${on ? 'font-semibold text-white' : 'text-ink'}`}>{x.model}</span>
                       <span className="mt-1 flex items-center justify-between gap-1 text-xs text-ink-3"><span>{x.cls} · {x.pax} seats</span><span className={x.surcharge ? 'text-brand-700' : ''}>{x.surcharge ? `+${money(x.surcharge)}` : 'Base fare'}</span></span>
                     </span>
-                    {on && <span aria-hidden="true" className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-[11px] font-bold text-onaccent">✓</span>}
+                    {on && <span aria-hidden="true" className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-onaccent"><Icon name={'check'} className="h-3 w-3" /></span>}
                   </label>
                 );
               })}
@@ -499,7 +499,7 @@ export default function BookingForm() {
               <div className="min-w-0 space-y-1">
                 <p className="font-semibold text-white">{service?.[1]}{isTour && v.tourPackage ? `: ${tours.find((t) => t.slug === v.tourPackage)?.name || 'Custom tour'}` : ''}{roundTrip ? ' · return trip' : ''}</p>
                 {when && <p className="text-ink-2">{when}</p>}
-                <p className="text-ink-2"><span className="break-words">{addrText(pickup) || 'Pickup'}</span>{addrText(dropoff) ? <> → <span className="break-words">{addrText(dropoff)}</span></> : null}</p>
+                <p className="text-ink-2"><span className="break-words">{addrText(pickup) || 'Pickup'}</span>{addrText(dropoff) ? <> <Icon name={'arrow'} className="mx-1 inline h-3.5 w-3.5 align-[-2px] text-ink-3" /> <span className="break-words">{addrText(dropoff)}</span></> : null}</p>
                 {stopList.length > 0 && <p className="text-sm text-ink-3">{stopList.length} stop{stopList.length > 1 ? 's' : ''} on the way</p>}
               </div>
               <button type="button" onClick={() => go(1)} className="flex-none text-sm font-semibold text-brand-700">Edit</button>
@@ -543,7 +543,7 @@ export default function BookingForm() {
                 amount={Math.round(q.total * 100)}
                 fallback={
                   <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm">
-                    <span aria-hidden="true">🔒</span>
+                    <Icon name={'lock'} className="mt-0.5 h-4 w-4 flex-none text-brand-700" />
                     <span><b>Prepaid booking.</b> You’ll pay {money(q.total)} by card on the next step. Your card is kept on file for extras like waiting time, and we always email you a receipt.</span>
                   </p>
                 }
@@ -551,7 +551,7 @@ export default function BookingForm() {
             )}
             {!payNow && (
               <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm">
-                <span aria-hidden="true">🔒</span>
+                <Icon name={'lock'} className="mt-0.5 h-4 w-4 flex-none text-brand-700" />
                 <span><b>Prepaid booking.</b> We’ll confirm the price, then email you a secure link to pay by card.</span>
               </p>
             )}

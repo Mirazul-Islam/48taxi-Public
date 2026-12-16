@@ -122,6 +122,6 @@ export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTr
 /** Example fares for the price pages (10 km city ride, YHZ ↔ downtown 38 km, 80 km trip). */
 export const EXAMPLE_TRIPS = [
   { label: 'Short city ride', km: 10 },
-  { label: 'Halifax Stanfield (YHZ) ↔ downtown Halifax', km: 38 },
+  { label: 'Halifax Stanfield (YHZ) to downtown Halifax', km: 38 },
   { label: 'Longer trip', km: 80 },
 ];

@@ -57,7 +57,7 @@ export function AirportTaxi() {
       </Section>
       <Section title="How airport pickup works at Halifax Stanfield" intro="After you land, here is how to find your 48Taxi driver.">
         <PickupSteps />
-        <p className="mt-5 text-[15px]">Need help at the airport? Call <a href={telHref}>{business.phone.display}</a> or <a href={`tel:${business.phone2.tel}`}>{business.phone2.display}</a>. Keep your phone on after landing so we can coordinate quickly. <Link to="/gti/">Full pickup instructions →</Link></p>
+        <p className="mt-5 text-[15px]">Need help at the airport? Call <a href={telHref}>{business.phone.display}</a> or <a href={`tel:${business.phone2.tel}`}>{business.phone2.display}</a>. Keep your phone on after landing so we can coordinate quickly. <Link to="/gti/">Full pickup instructions <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link></p>
       </Section>
       <Section title="Our airport vehicles" className="bg-band" tight>
         <ul className="flex flex-wrap gap-2">{vehicles.map((v) => <li key={v.model} className="chip text-[13px]">{v.model} · {v.cls}</li>)}</ul>
@@ -86,7 +86,7 @@ export function AirportShuttle() {
             ['Return trips', 'Book both ways at once: we reverse your addresses and track your return flight too.', '/book-now/?service=airport', 'Book a return trip'],
             ['Group & family rides', 'Suburbans and minivans for 6–7 passengers with luggage. Up to 20% off outside HRM for groups.', '/book-now/?service=airport', 'Book a group ride'],
           ].map(([t, d, to, l]) => (
-            <div key={t} className="card flex flex-col"><h3 className="text-lg font-semibold">{t}</h3><p className="mt-2 flex-1 text-ink-2">{d}</p><Link to={to} className="mt-4 font-semibold">{l} →</Link></div>
+            <div key={t} className="card flex flex-col"><h3 className="text-lg font-semibold">{t}</h3><p className="mt-2 flex-1 text-ink-2">{d}</p><Link to={to} className="mt-4 font-semibold">{l} <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link></div>
           ))}
         </div>
       </Section>
@@ -158,7 +158,7 @@ export function ServicesRates() {
         </div>
       </Section>
       <Section title="Airport pick-up" tight>
-        <p className="max-w-3xl text-ink-2">When you arrive at the airport, go to the “Ground Transportation” booth in the arrivals area, to the right of the exit door. They will call your car to meet you by the “Pre-Arranged” sign. Your driver will greet you and escort you to your car. <Link to="/gti/">See pickup instructions with photos →</Link></p>
+        <p className="max-w-3xl text-ink-2">When you arrive at the airport, go to the “Ground Transportation” booth in the arrivals area, to the right of the exit door. They will call your car to meet you by the “Pre-Arranged” sign. Your driver will greet you and escort you to your car. <Link to="/gti/">See pickup instructions with photos <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link></p>
       </Section>
       <Section title="Travel tips" className="bg-band" tight>
         <div className="grid gap-6 md:grid-cols-2">

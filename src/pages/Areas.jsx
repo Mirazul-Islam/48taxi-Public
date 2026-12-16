@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { PageHero, Section, Checklist, Faq, CtaBand, Reviews, Pic } from '../components/ui.jsx';
+import { PageHero, Section, Checklist, Faq, CtaBand, Reviews, Pic, Icon } from '../components/ui.jsx';
 import { areaPages } from '../data/areas.js';
 import { faqsFor } from '../lib/seo.js';
 import { FareEstimator, PricePromise } from '../components/Pricing.jsx';
@@ -22,11 +22,11 @@ export function AreasHub() {
         </div>
       </Section>
       <Section title="Halifax Regional Municipality" className="bg-band">
-        <p className="max-w-3xl text-ink-2">Halifax Peninsula, Clayton Park, Spryfield, Cowie Hill, Timberlea, Dartmouth, Cole Harbour, Eastern Passage, Bedford, Hammonds Plains, Lower, Middle and Upper Sackville, Beaver Bank, Fall River and Waverley. <Link to="/schedule/">Estimate your fare →</Link></p>
+        <p className="max-w-3xl text-ink-2">Halifax Peninsula, Clayton Park, Spryfield, Cowie Hill, Timberlea, Dartmouth, Cole Harbour, Eastern Passage, Bedford, Hammonds Plains, Lower, Middle and Upper Sackville, Beaver Bank, Fall River and Waverley. <Link to="/schedule/">Estimate your fare <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link></p>
       </Section>
       <Section title="Long distance across Nova Scotia">
         <ul className="flex flex-wrap gap-2">{featured.map((p) => <li key={p} className="chip text-[13px]">{p}</li>)}</ul>
-        <p className="mt-4 text-[15px] text-ink-2">See the price for any destination before you book. <Link to="/schedule/#long-distance">Estimate a long distance fare →</Link></p>
+        <p className="mt-4 text-[15px] text-ink-2">See the price for any destination before you book. <Link to="/schedule/#long-distance">Estimate a long distance fare <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link></p>
       </Section>
       <CtaBand />
     </>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { PageHero, Section, Pic, Checklist, Faq, CtaBand, Reviews, RelatedGuides } from '../components/ui.jsx';
+import { PageHero, Section, Pic, Checklist, Faq, CtaBand, Reviews, RelatedGuides, Icon } from '../components/ui.jsx';
 import { tours, golf } from '../data/content.js';
 import { faqsFor } from '../lib/seo.js';
 
@@ -22,7 +22,7 @@ export function Tours() {
               <ul className="mt-3 flex flex-wrap gap-1.5">{t.tags.map((g) => <li key={g} className="chip">{g}</li>)}</ul>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <Link to={bookUrl(t.slug)} className="btn-dark min-h-[40px] px-4">Book now</Link>
-                {t.page && <Link to={t.page} className="text-sm font-semibold">Tour details →</Link>}
+                {t.page && <Link to={t.page} className="text-sm font-semibold">Tour details <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link>}
               </div>
               <p className="mt-3 text-xs text-ink-3">Private tours available; customize stops for your group.</p>
             </article>
