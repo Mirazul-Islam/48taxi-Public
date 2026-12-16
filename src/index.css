@@ -8,7 +8,7 @@
 /* ===========================================================================
    48Taxi & Limo — design system
    Espresso / cream / amber (same scheme as the current 48taxi.co), editorial
-   serif display type, film grain, glass surfaces and scroll-driven motion.
+   serif display type, glass surfaces and scroll-driven motion.
    All motion is CSS + one IntersectionObserver; it switches off for
    prefers-reduced-motion and content is fully visible without JavaScript.
    =========================================================================== */
@@ -75,27 +75,6 @@
 }
 
 /* ===========================================================================
-   Film grain over everything (tiny inline SVG noise, no network request)
-   =========================================================================== */
-.grain::after {
-  content: '';
-  position: fixed;
-  inset: -50%;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 1.2s steps(6) infinite;
-}
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0); }
-  20% { transform: translate(-3%, 2%); }
-  40% { transform: translate(2%, -3%); }
-  60% { transform: translate(-2%, -1%); }
-  80% { transform: translate(3%, 3%); }
-}
-
-/* ===========================================================================
    Scroll reveal. `html.js` is set by an inline script before first paint,
    so without JavaScript (and for crawlers) everything is simply visible.
    =========================================================================== */
@@ -152,7 +131,7 @@ html.js .fade-up { opacity: 0; transform: translateY(18px); animation: fadeUp 1s
 /* light spilling out of the open door onto the bodywork */
 .door-spill { background: radial-gradient(34% 40% at 58% 60%, rgba(253, 160, 40, 0.38), transparent 70%); }
 /* fly-through: the frame fills with warm light, then settles to espresso for the CTA */
-.door-flood { background: radial-gradient(60% 55% at 50% 50%, rgba(253, 152, 0, 0.22), transparent 70%), #1D1009; }
+.door-flood { background: radial-gradient(60% 55% at 50% 50%, rgba(253, 152, 0, 0.22), transparent 70%), #110804; }
 .door-cap { will-change: opacity, transform; }
 /* Layers that fade while scrubbing get their own GPU layer, so a fade never repaints the
    full-screen photo underneath: scrolling stays at full frame rate. Not .door-inside: as its own
@@ -168,8 +147,8 @@ html:not(.js) .door-cap { display: none; }
 html:not(.js) .door-cap.door-final { display: block; }
 
 /* Google address suggestions (Places autocomplete), styled to match the site */
-.pac-container { z-index: 2147483000 !important; margin-top: 6px; border: 1px solid rgba(255, 255, 255, 0.12) !important; border-radius: 16px; overflow: hidden; background: #352115 !important; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7) !important; font-family: 'Inter Variable', Inter, system-ui, sans-serif !important; }
-.pac-container::after { background-color: #352115; background-position: right 12px center; filter: invert(1) brightness(0.8); opacity: 0.6; }
+.pac-container { z-index: 2147483000 !important; margin-top: 6px; border: 1px solid rgba(255, 255, 255, 0.12) !important; border-radius: 16px; overflow: hidden; background: #2A1810 !important; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7) !important; font-family: 'Inter Variable', Inter, system-ui, sans-serif !important; }
+.pac-container::after { background-color: #2A1810; background-position: right 12px center; filter: invert(1) brightness(0.8); opacity: 0.6; }
 .pac-item { padding: 10px 14px !important; border-top: 1px solid rgba(255, 255, 255, 0.06) !important; color: #BCAEA2 !important; font-size: 13px !important; line-height: 1.5 !important; cursor: pointer; }
 .pac-item:first-child { border-top: 0 !important; }
 .pac-item:hover, .pac-item-selected { background: rgba(253, 152, 0, 0.1) !important; }
@@ -189,5 +168,4 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   html.js [data-reveal], html.js [data-wipe], html.js .line-mask > span, html.js .fade-up { opacity: 1 !important; transform: none !important; clip-path: none !important; }
-  .grain::after { animation: none; }
 }

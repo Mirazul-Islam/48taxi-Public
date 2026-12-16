@@ -10,16 +10,16 @@ export default {
         brand: { DEFAULT: '#FD9800', 50: '#3A2617', 100: '#4D321C', 600: '#E98C00', 700: '#FD9800', 800: '#FFB547' },
         logo: '#F85A00',
         // text on dark backgrounds
-        ink: { DEFAULT: '#F3EEE9', 2: '#DCCFC3', 3: '#BCAEA2' },
-        sand: '#D2C1AB',
+        ink: { DEFAULT: '#FBF7F3', 2: '#E9DFD5', 3: '#C9BBAE' },
+        sand: '#E2CFB6',
         // surfaces
-        paper: '#28170E', // page background (rich chocolate)
-        band: '#321E13', // alternate section background
-        coal: '#241A14', // darker band
-        card: '#352115', // cards, panels
-        chip: '#432C1E',
-        line: '#523828', // borders
-        night: '#1D1009', // footer and dark bands
+        paper: '#1A0F09', // page background (deep espresso)
+        band: '#24150D', // alternate section background
+        coal: '#170D08', // darker band
+        card: '#2A1810', // cards, panels
+        chip: '#3A2416',
+        line: '#45301F', // borders
+        night: '#110804', // footer and dark bands
         onaccent: '#141006', // text on amber buttons (AA contrast)
       },
       fontFamily: {

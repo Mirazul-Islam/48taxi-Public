@@ -86,9 +86,12 @@ function Hero() {
           door scene just below, so the page doesn't show the same picture twice.) On wide screens the
           photo sits on the right so the headline doesn't cover the chauffeur. */}
       <div className="absolute inset-0 -z-10 overflow-hidden [clip-path:inset(0)] lg:left-auto lg:w-[62%]">
-        <Pic name="airport-meet-greet" alt="" priority sizes="(min-width: 1024px) 62vw, 100vw" className="absolute inset-0 block lg:left-0.5" imgClass="kenburns h-full w-full object-cover object-[30%_40%] lg:origin-left" />
-        <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/60 to-paper/10" />
-        <div className="absolute inset-0 bg-gradient-to-r from-paper/80 via-paper/30 to-transparent lg:from-paper lg:via-paper/50 lg:via-25% lg:to-transparent lg:to-60%" />
+        <Pic name="airport-meet-greet" alt="" priority sizes="(min-width: 1024px) 62vw, 100vw" className="absolute inset-0 block lg:left-0.5" imgClass="kenburns h-full w-full object-cover object-[30%_40%] contrast-[1.08] saturate-[1.15] lg:origin-left" />
+        {/* Shade only where the text sits (bottom, and the left on wide screens) so the photo stays crisp. */}
+        {/* Phones: the text covers the whole photo, so a neutral (not brown) shade keeps it readable without the haze. */}
+        <div className="absolute inset-0 bg-black/45 lg:hidden" />
+        <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/55 via-35% to-transparent to-70%" />
+        <div className="absolute inset-0 bg-gradient-to-r from-paper/75 via-paper/25 to-transparent lg:from-paper lg:via-paper/40 lg:via-20% lg:to-transparent lg:to-50%" />
       </div>
       <div className="wrap pb-10 pt-36 sm:pb-14">
         <div className="flex items-end justify-between gap-10">
