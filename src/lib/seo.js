@@ -2,6 +2,7 @@ import { metaFor, pages } from '../meta.js';
 import { business, SITE_URL } from '../data/site.js';
 import { faqs, areaFaqs } from '../data/faqs.js';
 import { areaPages } from '../data/areas.js';
+import images from '../data/images.json';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const OG_IMAGE = `${SITE_URL}/images/og-48taxi.jpg`;
@@ -97,6 +98,21 @@ export function jsonLd(path) {
       url,
     });
   }
+  if (kinds.includes('article')) {
+    graph.push({
+      '@type': 'BlogPosting',
+      '@id': `${url}#article`,
+      headline: m.title.replace(/\s*\|.*$/, ''),
+      description: m.description,
+      datePublished: m.date,
+      dateModified: m.updated || m.date,
+      image: images[m.img] ? `${SITE_URL}/images/${m.img}-${Math.max(...images[m.img].widths)}.webp` : OG_IMAGE,
+      author: { '@id': `${SITE_URL}/#business` },
+      publisher: { '@id': `${SITE_URL}/#business` },
+      mainEntityOfPage: { '@id': `${url}#webpage` },
+      inLanguage: 'en-CA',
+    });
+  }
   const f = kinds.includes('faq') ? faqsFor(m.path) : null;
   if (f) {
     graph.push({
@@ -117,7 +133,7 @@ export function buildHead(path) {
     `<meta name="description" content="${esc(m.description)}" />`,
     m.noindex ? '<meta name="robots" content="noindex, follow" />' : '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />',
     m.noindex ? '' : `<link rel="canonical" href="${url}" />`,
-    '<meta property="og:type" content="website" />',
+    `<meta property="og:type" content="${(m.schema || []).includes('article') ? 'article' : 'website'}" />`,
     `<meta property="og:site_name" content="${esc(business.name)}" />`,
     `<meta property="og:locale" content="en_CA" />`,
     `<meta property="og:title" content="${esc(m.title)}" />`,

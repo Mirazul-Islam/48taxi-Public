@@ -18,7 +18,7 @@ count-up stats, marquees and smooth scrolling (all motion respects reduced-motio
 ## What's inside
 
 - **Existing URLs kept exactly** (`/book-now/`, `/schedule/`, `/gti/`, `/tour/`, …), so rankings and backlinks carry over.
-- **Retired services:** Park & Fly, truck/container parking, and car lockout & battery boost were removed. `/parkfly/` 301-redirects to `/halifax-airport-taxi/`, `/truck-container-parking/` and `/slim-jim/` to `/`; the build fails if those redirects are ever removed.
+- **Retired services:** Park & Fly (now called Park & Travel), truck/container parking, and car lockout & battery boost were removed. `/parkfly/` 301-redirects to `/halifax-airport-taxi/`, `/truck-container-parking/` and `/slim-jim/` to `/`; the build fails if those redirects are ever removed.
 - **11 new keyword pages:** `/halifax-airport-taxi/`, `/halifax-limo-service/`, `/airport-shuttle-halifax/`, `/service-areas/` (+ Dartmouth, Bedford, Truro, Wolfville), `/tour/peggys-cove/`, `/corporate-hotel-transportation/`, `/faq/`.
 - **One clean set of SEO tags per page** (the old site printed two of everything): title, description, canonical, robots, Open Graph, plus JSON-LD for `LocalBusiness`, `WebSite`, `WebPage`, `BreadcrumbList`, `TaxiService` and `FAQPage`.
 - `sitemap.xml`, `robots.txt` and a `noindex` 404 page are generated at build time.
@@ -28,6 +28,13 @@ count-up stats, marquees and smooth scrolling (all motion respects reduced-motio
 - **Functions:**
   - Fares are calculated in the browser: Google address suggestions plus Google's driving distance (`src/lib/maps.js`), priced with `src/lib/pricing.js`. `fare-estimate` is only a backup that uses a server key if one is set. Without any key, customers type addresses (or the distance) and the booking form shows a "from" price that the team confirms.
   - `submission-created` can email each form submission through Resend.
+
+## Guides (blog)
+
+Six local guides at `/guides/`, picked from Ahrefs keyword data for Canada (all low difficulty): CanaDream Halifax RV pickup, Halifax airport to downtown, airport parking vs a taxi, the cruise port, Peggy's Cove and Lunenburg & Mahone Bay.
+
+- **Add a guide:** add its entry to `src/meta.js` (path under `/guides/`, title, description, `schema: ['article', 'faq']`, `date`, `img`), its body to `src/data/guides.js` (keyed by the slug) and its FAQs to `src/data/faqs.js`. The route, sitemap, breadcrumbs, article and FAQ structured data are added automatically.
+- **Prices in guides** come from the fare formula in `src/lib/pricing.js`, so they follow price changes. Facts from other organizations (CanaDream hours, airport parking rates, bus fares) are linked under "Sources" on each guide: check them once a year.
 
 ## Homepage door scene (scroll animation)
 
@@ -134,7 +141,7 @@ npm run preview    # serves dist/ like Netlify (gzip, pretty URLs, 404) on :4173
 
 These are taken from the current site, but they conflict or are unclear:
 
-1. **Address:** footer and schema use **344 Sackville Drive, Lower Sackville, NS** (the Park & Fly yard). Is this the business address you want on Google?
+1. **Address:** footer and schema use **344 Sackville Drive, Lower Sackville, NS** (the Park & Travel yard). Is this the business address you want on Google?
 2. **Hours:** the site says 24/7, but the old schema said Mon–Sun 09:00–17:00. This build uses **24/7**.
 3. **Main phone:** (902) 789-7777 is primary, with (902) 488-8882 and 1 (866) 482-9090 shown as secondary numbers.
 4. **Pricing** follows the November 2026 pricing guide and lives in one file, `src/lib/pricing.js`: the higher of $48 or $2/km plus the vehicle surcharge, extras, and waiting time. The old flat fare tables (by area, by zone, and long distance) were removed. Not covered by the guide, so kept as they were: hourly rates ($70 sedan / $95 SUV), the 15% minimum gratuity on prepaid and billed trips, and the 20% group discount outside HRM. Taxes aren't mentioned in the guide, so the site doesn't say whether HST is included.
@@ -142,8 +149,8 @@ These are taken from the current site, but they conflict or are unclear:
 6. **Charging extras after the ride** works: the card used at booking is saved, and the office charges waiting time and extras from the admin app (the customer gets an email each time). The booking form's consent still says extras are "added to my fare"; the pricing guide's "charged to my card on file" wording now fits too.
 7. **Hotel list** on the homepage and Corporate page: confirm each is a current partner.
 8. **Refund policy contact** lists `48taxii@gmail.com`; everywhere else uses `info@48taxi.co`.
-9. **Address:** the footer and schema still use 344 Sackville Drive (the former Park & Fly yard). Confirm the business address to show now that Park & Fly is gone.
-10. **Privacy policy** still has a section on the Park & Fly lot cameras; remove it if the lot is no longer used.
+9. **Address:** the footer and schema still use 344 Sackville Drive (the former Park & Travel yard, previously Park & Fly). Confirm the business address to show now that the service is gone.
+10. **Privacy policy** still has a section on the Park & Travel lot cameras; remove it if the lot is no longer used.
 11. **Fleet photos:** seating now follows the pricing guide (confirm against each vehicle's actual setup); real fleet photos are still needed.
 12. **Careers:** "Application deadline: May 1" has no year.
 

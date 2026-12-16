@@ -17,6 +17,7 @@ const nav = [
       { to: '/service-areas/', label: 'Service areas', note: 'All of Nova Scotia' },
     ],
   },
+  { to: '/guides/', label: 'Guides' },
   { to: '/contact/', label: 'Contact' },
 ];
 
@@ -125,6 +126,7 @@ const footerCols = [
     title: 'Prices & info',
     links: [
       ['/schedule/', 'Prices & fare estimator'], ['/services-rates/', 'Rates & extras'], ['/gti/', 'YHZ pickup instructions'], ['/faq/', 'FAQ'],
+      ['/guides/', 'Travel guides'], ['/guides/canadream-halifax-rv-taxi/', 'CanaDream Halifax RV pickup'],
     ],
   },
   {

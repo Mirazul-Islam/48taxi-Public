@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { PageHero, Section, Pic, Checklist, Faq, CtaBand, Reviews } from '../components/ui.jsx';
+import { PageHero, Section, Pic, Checklist, Faq, CtaBand, Reviews, RelatedGuides } from '../components/ui.jsx';
 import { tours, golf } from '../data/content.js';
 import { faqsFor } from '../lib/seo.js';
 
@@ -66,6 +66,7 @@ export function PeggysCove() {
         <div className="mt-8 flex flex-wrap gap-3"><Link to={bookUrl('peggys-cove-coastal-stops')} className="btn-primary">Book the Peggy’s Cove tour</Link><Link to="/tour/" className="btn-ghost">All tours</Link></div>
       </Section>
       <Reviews only={['Sbeii Ahlem', 'Tania Sultana']} title="Tour reviews" />
+      <RelatedGuides links={[['/guides/halifax-to-peggys-cove/', 'How to get to Peggy’s Cove'], ['/guides/halifax-to-lunenburg-mahone-bay/', 'Lunenburg & Mahone Bay day trip'], ['/guides/halifax-cruise-port-guide/', 'Halifax cruise port guide']]} />
       <Faq items={faqsFor(path)} />
       <CtaBand title="See Peggy’s Cove your way" />
     </>

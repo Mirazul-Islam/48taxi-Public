@@ -36,6 +36,37 @@ export const faqs = {
     ['Do you offer group discounts?', 'Up to 20% off the regular price to anywhere outside HRM for seniors, military, students, weddings, proms, conferences and university teams.'],
     ['Are you open 24/7?', 'Yes. Call (902) 789-7777 at any hour, or book online.'],
   ],
+  '/guides/canadream-halifax-rv-taxi/': [
+    ['Does CanaDream Halifax have a shuttle from the airport?', 'No. CanaDream’s Halifax page says it does not provide a transfer service at this location, so renters arrange their own ride. A pre-booked 48Taxi ride from Halifax Stanfield to the station is about 16 km and costs $48 in a sedan.'],
+    ['Where is CanaDream Halifax?', 'At 196 Park Road, Elmsdale, Nova Scotia B2S 0G2, north of Halifax Stanfield airport along Highway 102. CanaDream lists it as 16 km from the airport and 45 km from the city.'],
+    ['How much is a taxi from downtown Halifax to CanaDream?', 'About $90 in a sedan and $100 in a minivan or SUV for the roughly 45 km trip. Enter your hotel address in the booking form to see the exact price before you book.'],
+    ['Can you fit our luggage for an RV trip?', 'Yes. Choose a minivan or SUV (6 to 7 seats) for families and extra bags, and add child or booster seats when you book.'],
+  ],
+  '/guides/halifax-airport-to-downtown/': [
+    ['How long does it take to get from Halifax airport to downtown?', 'Usually 30 to 40 minutes by car. The airport is about 38 km from downtown Halifax by Highway 102.'],
+    ['How much is a taxi from Halifax airport to downtown?', 'A pre-booked 48Taxi sedan is $76 to downtown Halifax, and $86 in a minivan or SUV. You see the exact price before you book.'],
+    ['Is there a bus from Halifax airport to downtown?', 'Yes. Halifax Transit Route 320 runs between the airport and downtown Halifax. Halifax Stanfield lists the adult cash fare as $4.75, and tickets are sold at the Ground Transportation booth in Arrivals.'],
+    ['Where do Uber and Lyft pick up at Halifax airport?', 'In the designated rideshare area on the ground transportation curb outside Arrivals, on the main level of the terminal.'],
+  ],
+  '/guides/halifax-airport-parking-vs-taxi/': [
+    ['How much is parking at Halifax airport?', 'Halifax Stanfield lists daily rates of $38 (Terminal Reserved), $32 (Terminal General), $25 (Exterior Economy) and $22 (Park’N Fly), including HST. Weekly rates are $192, $150 and $110 for the last three.'],
+    ['Is it cheaper to park at Halifax airport or take a taxi?', 'For a weekend, parking is usually cheaper if you live near the airport. For one week, a ride there and back from downtown Halifax ($152 in a sedan) costs about the same as the Exterior Economy lot ($150), and Park’N Fly ($110) is cheaper. For two weeks or more, the ride usually costs less than parking.'],
+  ],
+  '/guides/halifax-cruise-port-guide/': [
+    ['Where do cruise ships dock in Halifax?', 'At the Halifax Seaport, Piers 20 and 22, at the south end of the downtown waterfront next to the Canadian Museum of Immigration at Pier 21.'],
+    ['How far is the Halifax cruise port from the airport?', 'About 38 km, usually 30 to 40 minutes by car. A pre-booked 48Taxi sedan is $76, or $86 in a minivan or SUV for groups with luggage.'],
+    ['Can I visit Peggy’s Cove from a cruise ship in Halifax?', 'Yes. Peggy’s Cove is about 44 km away, and a private half-day tour with pickup at the cruise terminal gets you there and back with time to spare before all-aboard.'],
+  ],
+  '/guides/halifax-to-peggys-cove/': [
+    ['How far is Peggy’s Cove from Halifax?', 'About 44 km southwest of downtown Halifax, a 45 to 60 minute drive along Route 333.'],
+    ['Is there a bus from Halifax to Peggy’s Cove?', 'There is no public transit route to Peggy’s Cove. You can drive, join a bus tour, or book a private driver or tour.'],
+    ['How much is a private Peggy’s Cove tour from Halifax?', 'Private tours are charged by the hour: from $70 an hour in a sedan and $95 an hour in an SUV, with pickup at your hotel or the cruise terminal.'],
+  ],
+  '/guides/halifax-to-lunenburg-mahone-bay/': [
+    ['How far is Lunenburg from Halifax?', 'About 100 km, roughly 1 hour 15 minutes on Highway 103. Mahone Bay is about 10 km before Lunenburg.'],
+    ['Can you do Lunenburg and Mahone Bay in one day from Halifax?', 'Yes. Leave Halifax by about 9:00 and you have time for both towns. Add Peggy’s Cove on the way back for a full South Shore loop, though it makes a long day.'],
+    ['How much is a taxi from Halifax to Lunenburg?', 'A one-way ride is about $200 in a sedan. For a day trip, a private tour from $70 an hour lets your driver wait while you explore.'],
+  ],
 };
 
 export const areaFaqs = (area, fareLine) => [

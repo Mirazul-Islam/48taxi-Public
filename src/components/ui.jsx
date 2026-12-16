@@ -288,3 +288,19 @@ export function Prose({ blocks }) {
     </div>
   );
 }
+
+/* Links to related travel guides (internal links help readers and search engines). */
+export function RelatedGuides({ links, title = 'Related guides' }) {
+  return (
+    <section className="border-t border-white/[0.06] py-12 sm:py-14">
+      <div className="wrap">
+        <p className="eyebrow">{title}</p>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {links.map(([to, label]) => (
+            <li key={to}><Link to={to} className="card flex items-center justify-between gap-3 p-4 text-[15px] font-semibold text-ink no-underline hover:border-brand-700/40">{label}<Arrow /></Link></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

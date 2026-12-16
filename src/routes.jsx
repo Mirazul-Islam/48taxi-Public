@@ -11,6 +11,7 @@ const mods = {
   tours: { src: 'src/pages/Tours.jsx', load: () => import('./pages/Tours.jsx') },
   areas: { src: 'src/pages/Areas.jsx', load: () => import('./pages/Areas.jsx') },
   info: { src: 'src/pages/Info.jsx', load: () => import('./pages/Info.jsx') },
+  guides: { src: 'src/pages/Guides.jsx', load: () => import('./pages/Guides.jsx') },
 };
 
 const table = {
@@ -38,7 +39,10 @@ const table = {
   '/tour/peggys-cove/': ['tours', 'PeggysCove'],
   '/corporate-hotel-transportation/': ['services', 'Corporate'],
   '/faq/': ['info', 'FaqPage'],
+  '/guides/': ['guides', 'GuidesIndex'],
 };
+// Every guide uses the same page component; its content is in src/data/guides.js.
+for (const p of pages) if (p.path.startsWith('/guides/') && p.path !== '/guides/') table[p.path] = ['guides', 'GuidePage'];
 
 // Fail the build loudly if a page in meta.js has no component (or vice versa).
 for (const p of pages) if (!table[p.path]) throw new Error(`No component for ${p.path}`);

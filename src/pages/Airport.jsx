@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { PageHero, Section, Pic, Checklist, Faq, CtaBand, Reviews, Icon } from '../components/ui.jsx';
+import { PageHero, Section, Pic, Checklist, Faq, CtaBand, Reviews, Icon, RelatedGuides } from '../components/ui.jsx';
 import { FareEstimator, PricePromise, VehicleTable, AddonTable, WaitingTable } from '../components/Pricing.jsx';
 import { YHZ } from '../lib/maps.js';
 import { fareNotes, hourly, groupDiscount } from '../data/fares.js';
@@ -64,6 +64,7 @@ export function AirportTaxi() {
         <p className="mt-3 text-sm text-ink-3">Vehicle selection depends on availability.</p>
       </Section>
       <Reviews only={['Tom Howard', 'barb c', 'Dania Dabbas']} title="Recent airport rides" />
+      <RelatedGuides links={[['/guides/halifax-airport-to-downtown/', 'Halifax airport to downtown'], ['/guides/halifax-airport-parking-vs-taxi/', 'Airport parking vs a taxi'], ['/guides/canadream-halifax-rv-taxi/', 'CanaDream Halifax RV pickup']]} />
       <Faq items={faqsFor(path)} />
       <CtaBand title="Flying soon? Book your airport ride." />
     </>
