@@ -9,46 +9,156 @@ import { VEHICLES, DEFAULT_VEHICLE, ADDONS, PRICING, WAITING_TERMS, quote } from
 import { QuoteBreakdown, useRoute, displayLines } from './Pricing.jsx';
 import { money } from '../data/fares.js';
 import { Cutout, ItemCounter } from './Visuals.jsx';
+import { Icon } from './ui.jsx';
 import CardStep, { InlineCard } from './CardStep.jsx';
 import { scrollToY } from '../lib/motion.js';
 
-const SERVICE = [['airport', 'Airport pickup / drop-off'], ['p2p', 'Point A → Point B'], ['hourly', 'Hourly / charter'], ['tours', 'Tours (Nova Scotia)']];
+// The booking form, in three short steps: the trip, the ride, then contact details and payment.
+// Optional things (luggage, car seats, pets, extras) start as a yes/no question and only open
+// up when the answer is yes. Everything is still sent to the office exactly as before.
+
+const SERVICE = [
+  ['airport', 'Airport', 'To or from Halifax Stanfield', 'plane'],
+  ['p2p', 'Ride', 'From one address to another', 'pin'],
+  ['hourly', 'By the hour', 'Driver stays with you', 'clock'],
+  ['tours', 'Tour', 'Private Nova Scotia tours', 'star'],
+];
+const STEPS = ['Trip', 'Ride', 'Details & pay'];
 const SEATS = [['highback', 'Highback booster', ADDONS.seat], ['backless', 'Backless booster', ADDONS.seat], ['infant', 'Infant rear-facing seat', ADDONS.infantSeat]];
-// Luggage that costs extra; everything else (personal item, carry-on, check-in, stroller, garment) is free.
 const PET_KEYS = ['petDog', 'petCat'];
 const OVERSIZE_KEYS = ['oversize', 'golf'];
+const BAG_TYPES = luggageTypes.filter(([k]) => !PET_KEYS.includes(k));
+const PET_TYPES = luggageTypes.filter(([k]) => PET_KEYS.includes(k));
 const luggagePrice = (k) => (PET_KEYS.includes(k) ? ADDONS.pet : OVERSIZE_KEYS.includes(k) ? ADDONS.oversize : 0);
-const CLASSES = [...new Set(VEHICLES.map((x) => x.cls))];
+const sum = (o, keys) => keys.reduce((t, k) => t + (o[k] || 0), 0);
+const paxNumber = (p) => (p === '8+' ? 8 : Number(p) || 1);
+
+/* ---------- small building blocks ---------- */
 
 function AirportLock({ label }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-brand-700/35 bg-brand-700/[0.07] p-3 sm:col-span-2">
-      <span aria-hidden="true" className="flex h-9 w-9 flex-none items-center justify-center rounded-lg border border-brand-700/40 bg-brand-700/15 text-brand-700">✈</span>
+      <span aria-hidden="true" className="flex h-9 w-9 flex-none items-center justify-center rounded-lg border border-brand-700/40 bg-brand-700/15 text-brand-700"><Icon name={'plane'} className="h-4 w-4" /></span>
       <span className="min-w-0 text-sm"><b className="text-white">{label}: Halifax Stanfield Airport (YHZ)</b><span className="block truncate text-ink-3">{business.airport.address}</span></span>
     </div>
   );
 }
 
+/** A row of pill buttons that behaves like radio buttons. options: [[value, label], …] */
+function Pills({ name, value, options, onChange, label, required, className = '' }) {
+  return (
+    <div className={className} role="radiogroup" aria-label={label}>
+      {label && <p className="label">{label}{required && <span className="text-brand-700" aria-hidden="true"> *</span>}</p>}
+      <div className="flex flex-wrap gap-2">
+        {options.map(([v, l]) => {
+          const on = value === v;
+          return (
+            <label key={v} className={`cursor-pointer rounded-full border px-4 py-2.5 text-[15px] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-700 ${on ? 'border-brand-700 bg-brand-700/15 font-semibold text-white' : 'border-white/15 text-ink-2 hover:border-white/35'}`}>
+              <input type="radio" name={name} value={v} checked={on} onChange={() => onChange(v)} required={required} className="sr-only" />
+              {l}
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** "Do you have X?" No / Yes. The details only appear after a yes. */
+function YesNo({ id, question, sub, value, onChange, children }) {
+  return (
+    <div className={`rounded-xl border p-4 transition-colors ${value ? 'border-brand-700/50 bg-brand-700/[0.05]' : 'border-line bg-black/20'}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold text-white" id={`${id}-q`}>{question}</p>
+          {sub && <p className="mt-0.5 text-sm text-ink-3">{sub}</p>}
+        </div>
+        <div className="flex gap-2" role="radiogroup" aria-labelledby={`${id}-q`}>
+          {[[false, 'No'], [true, 'Yes']].map(([v, l]) => {
+            const on = !!value === v;
+            return (
+              <label key={l} className={`min-w-[64px] cursor-pointer rounded-full border px-4 py-2 text-center text-[15px] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-700 ${on ? 'border-brand-700 bg-brand-700/15 font-semibold text-white' : 'border-white/15 text-ink-2 hover:border-white/35'}`}>
+                <input type="radio" name={id} checked={on} onChange={() => onChange(v)} className="sr-only" />
+                {l}
+              </label>
+            );
+          })}
+        </div>
+      </div>
+      {value && <div className="mt-4">{children}</div>}
+    </div>
+  );
+}
+
+function Counter({ label, value, onChange, min = 1, max = 8, format = String }) {
+  return (
+    <div>
+      <p className="label">{label}</p>
+      <div className="inline-flex items-center gap-1 rounded-full border border-white/15 p-1">
+        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={`Fewer ${label.toLowerCase()}`} className="h-10 w-10 rounded-full text-xl leading-none transition-colors hover:bg-white/10 disabled:opacity-30">−</button>
+        <span className="min-w-[3rem] text-center text-lg font-semibold tabular-nums" aria-live="polite">{format(value)}</span>
+        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={`More ${label.toLowerCase()}`} className="h-10 w-10 rounded-full text-xl leading-none transition-colors hover:bg-white/10 disabled:opacity-30">+</button>
+      </div>
+    </div>
+  );
+}
+
+function Progress({ step, go }) {
+  return (
+    <ol className="mb-8 grid grid-cols-3 gap-2" aria-label="Booking steps">
+      {STEPS.map((s, i) => {
+        const n = i + 1;
+        const state = n === step ? 'now' : n < step ? 'done' : 'next';
+        const can = n < step; // go back freely; forward only with Continue, so each step is checked
+        const inner = (
+          <>
+            <span className={`block h-1 rounded-full transition-colors ${state === 'next' ? 'bg-white/10' : 'bg-brand-700'}`} />
+            <span className={`mt-2 flex items-center gap-1.5 text-[13px] sm:text-sm ${state === 'now' ? 'font-semibold text-white' : 'text-ink-3'}`}>
+              <span className={`flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-bold ${state === 'next' ? 'border border-white/20' : 'bg-brand-700 text-onaccent'}`}>{state === 'done' ? '✓' : n}</span>
+              <span className="truncate">{s === 'Details & pay' ? <><span className="sm:hidden">Pay</span><span className="hidden sm:inline">{s}</span></> : s}</span>
+            </span>
+          </>
+        );
+        return (
+          <li key={s} aria-current={state === 'now' ? 'step' : undefined}>
+            {can ? <button type="button" onClick={() => go(n)} className="block w-full text-left">{inner}</button> : <div>{inner}</div>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/* ---------- the form ---------- */
+
 export default function BookingForm() {
+  const topRef = useRef(null);
+  const headRef = useRef(null);
   const payRef = useRef(null);
   const cardRef = useRef(null);
   const [payError, setPayError] = useState('');
+  const [step, setStep] = useState(1);
   const f = useForm('booking', { serviceType: '', tripType: 'One-way', vehicle: DEFAULT_VEHICLE, passengers: '1', requestType: 'Book now', contactPreference: 'Either', assistBags: '' });
   // Back from the card payment page: ?paid=<booking ref>. Read after hydration (pages are pre-rendered).
   const [paidRef, setPaidRef] = useState('');
   useEffect(() => { setPaidRef((new URLSearchParams(window.location.search).get('paid') || '').replace(/[^\w-]/g, '').slice(0, 20)); }, []);
-  // The card box (and then the paid message) replaces the long form: bring it into view.
+  // The card box (and then the paid message) replaces the form: bring it into view.
   useEffect(() => {
     if (f.status !== 'pay' && !paidRef) return;
     const el = payRef.current;
     if (el) scrollToY(Math.max(0, el.getBoundingClientRect().top + window.scrollY - 110));
   }, [f.status, paidRef]);
+  const [today, setToday] = useState('');
+  useEffect(() => { const d = new Date(); setToday(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)); }, []);
+
   const v = f.values;
   const [stops, setStops] = useState([]); // address objects
   const [addr, setAddr] = useState({ pickup: null, dropoff: null, retPickup: null, retDropoff: null });
   const setA = (k) => (val) => setAddr((a) => ({ ...a, [k]: val }));
   const [luggage, setLuggage] = useState({});
   const [seats, setSeats] = useState({});
+  const [ask, setAsk] = useState({ bags: false, kids: false, pets: false, help: false });
+  const setAskKey = (k) => (val) => setAsk((a) => ({ ...a, [k]: val }));
   const [diffReturn, setDiffReturn] = useState(false);
 
   // Pre-fill from links like /book-now/?service=tours&package=peggys-cove-coastal-stops (kept from the old site).
@@ -61,7 +171,7 @@ export default function BookingForm() {
     if (pkg && tours.some((t) => t.slug === pkg)) f.put('tourPackage', pkg);
     const dir = q.get('direction');
     if (dir === 'from' || dir === 'to') f.put('airportDirection', dir);
-    // Values handed over from the homepage booking bar or the fare calculator.
+    // Values handed over from the homepage booking bar, the fare calculator or a guide.
     const read = (k) => {
       const text = q.get(k);
       if (!text) return null;
@@ -86,31 +196,43 @@ export default function BookingForm() {
 
   const isAirport = v.serviceType === 'airport';
   const isTour = v.serviceType === 'tours';
+  const isHourly = v.serviceType === 'hourly';
   const roundTrip = v.tripType === 'Round trip';
   const pickup = isAirport && v.airportDirection === 'from' ? YHZ : addr.pickup;
   const dropoff = isAirport && v.airportDirection === 'to' ? YHZ : addr.dropoff;
+  const pax = paxNumber(v.passengers);
 
-  const luggageText = useMemo(() => luggageTypes.filter(([k]) => luggage[k]).map(([k, l]) => `${l} × ${luggage[k]}`).join(', '), [luggage]);
-  const seatText = useMemo(() => SEATS.filter(([k]) => seats[k]).map(([k, l]) => `${l} × ${seats[k]}`).join(', '), [seats]);
+  // Only what the customer said yes to is counted and sent.
+  const bags = ask.bags ? luggage : {};
+  const pets = ask.pets ? luggage : {};
+  const seatsUsed = ask.kids ? seats : {};
+  const assistBags = ask.help ? v.assistBags : '';
+  const luggageText = useMemo(() => [...(ask.bags ? BAG_TYPES : []), ...(ask.pets ? PET_TYPES : [])].filter(([k]) => luggage[k]).map(([k, l]) => `${l} × ${luggage[k]}`).join(', '), [luggage, ask.bags, ask.pets]);
+  const seatText = useMemo(() => (ask.kids ? SEATS.filter(([k]) => seats[k]).map(([k, l]) => `${l} × ${seats[k]}`).join(', ') : ''), [seats, ask.kids]);
 
   // Live price: the driving distance comes from the route lookup, everything else from the pricing guide.
-  const byDistance = v.serviceType !== 'hourly' && !isTour;
+  const byDistance = !isHourly && !isTour;
   const stopList = stops.filter((x) => addrText(x).trim());
   const route = useRoute({ pickup, dropoff, stops: stopList, vehicle: v.vehicle, roundTrip, enabled: byDistance });
-  const count = (keys) => keys.reduce((t, k) => t + (luggage[k] || 0), 0);
   const q = quote({
     km: route.status === 'ok' ? route.km : null,
     vehicle: v.vehicle,
     stops: stopList.length,
     roundTrip,
     extrasOnly: !byDistance,
-    extras: { meetGreet: isAirport && v.meetGreet, seats, wakeUpCall: v.wakeUpCall, assistBags: v.assistBags, pets: count(PET_KEYS), oversize: count(OVERSIZE_KEYS) },
+    extras: { meetGreet: isAirport && v.meetGreet, seats: seatsUsed, wakeUpCall: v.wakeUpCall, assistBags, pets: sum(pets, PET_KEYS), oversize: sum(bags, OVERSIZE_KEYS) },
   });
   const estimateText = `${q.exact ? 'Estimated total' : 'From'} ${money(q.total)} CAD${q.km ? ` (${q.km} km)` : ''}: ${displayLines(q, v.vehicle, roundTrip).map((l) => `${l.label} ${money(l.amount)}`).join('; ')}`;
 
-  // Website bookings are prepaid.
-  // Rides priced by distance are paid when booked, card box right in the form: the exact fare, or
-  // the "from" price if the route couldn't be measured (the office charges any difference later).
+  // Vehicles that fit the group; if the chosen one no longer fits, pick the first that does.
+  const fits = VEHICLES.filter((x) => x.pax >= pax);
+  useEffect(() => {
+    if (fits.length && !fits.some((x) => x.model === v.vehicle)) f.put('vehicle', fits[0].model);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pax]);
+
+  // Website bookings are prepaid. Rides priced by distance are paid when booked, card box right in
+  // the form: the exact fare, or the "from" price if the route couldn't be measured.
   const payNow = byDistance && q.total > 0;
   const paid = (ref) => {
     setPaidRef(ref || 'received');
@@ -126,7 +248,23 @@ export default function BookingForm() {
     },
   };
 
-  const submit = (e) =>
+  const go = (n) => {
+    setStep(n);
+    requestAnimationFrame(() => {
+      const el = topRef.current;
+      if (el) scrollToY(Math.max(0, el.getBoundingClientRect().top + window.scrollY - 100));
+      headRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const submit = (e) => {
+    if (step < 3) {
+      // Steps 1 and 2: check what's on screen, then move on (Enter also moves on).
+      e.preventDefault();
+      if (!e.currentTarget.reportValidity()) return;
+      go(step + 1);
+      return;
+    }
     f.onSubmit(e, {
       pickupAddress: addrText(pickup),
       dropoffAddress: addrText(dropoff),
@@ -136,10 +274,12 @@ export default function BookingForm() {
       tourPackage: isTour ? (tours.find((t) => t.slug === v.tourPackage)?.name || v.tourPackage) : '',
       airportDirection: isAirport ? (v.airportDirection === 'from' ? 'From YHZ to destination' : 'From pickup to YHZ') : '',
       estimate: estimateText,
-      assistBags: { door: `Yes, to the door ($${ADDONS.assistBags})`, heavy: `Yes, stairs or 4+ heavy bags ($${ADDONS.assistBagsHeavy})` }[v.assistBags] || '',
+      assistBags: { door: `Yes, to the door ($${ADDONS.assistBags})`, heavy: `Yes, stairs or 4+ heavy bags ($${ADDONS.assistBagsHeavy})` }[assistBags] || '',
+      meetGreet: isAirport && v.meetGreet ? true : '',
       returnPickupAddress: roundTrip ? addrText(diffReturn ? addr.retPickup : dropoff) : '',
       returnDropoffAddress: roundTrip ? addrText(diffReturn ? addr.retDropoff : pickup) : '',
     }, payNow ? card : null);
+  };
 
   if (paidRef) {
     return (
@@ -161,199 +301,286 @@ export default function BookingForm() {
     return <FormStatus f={f} title="Booking request received" done="Thanks! We’ll confirm your ride and price shortly, then email you a secure link to pay by card. Nothing has been charged yet." />;
   }
 
+  const priceNote = !byDistance
+    ? `${isHourly ? 'Hourly' : 'Tour'} prices are confirmed by our team; these extras are added.`
+    : route.status === 'unavailable' ? 'We couldn’t measure this route automatically. You pay the price shown now; if the exact fare is higher, we add the difference to your card after the ride.'
+      : roundTrip && diffReturn ? 'The return leg is priced as the same distance; we’ll adjust if your return addresses differ.' : undefined;
+
+  // A one-line price shown under steps 1 and 2.
+  const pricePeek = !v.serviceType ? null
+    : !byDistance ? `${isHourly ? 'Hourly' : 'Tour'} price confirmed by our team`
+      : route.status === 'ok' ? `${money(q.total)}${q.km ? ` · ${q.km} km` : ''}${route.minutes ? ` · about ${route.minutes} min` : ''}`
+        : route.status === 'loading' ? 'Measuring your route…'
+          : route.status === 'unavailable' ? `From ${money(q.total)}`
+            : 'Your price appears once both addresses are chosen';
+
+  const when = v.pickupDate && v.pickupTime
+    ? new Date(`${v.pickupDate}T${v.pickupTime}`).toLocaleString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    : '';
+  const service = SERVICE.find(([k]) => k === v.serviceType);
+
   return (
-    <form name="booking" onSubmit={submit} className="space-y-8">
+    <form name="booking" onSubmit={submit} ref={topRef} className="scroll-mt-28">
       <Honeypot f={f} />
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-lg font-semibold">1. Your details</legend>
-        <Input f={f} name="name" label="Full name" required autoComplete="name" className="sm:col-span-2" />
-        <Input f={f} name="email" type="email" label="Email" required autoComplete="email" />
-        <Input f={f} name="phone" type="tel" label="Phone" required autoComplete="tel" />
-        <Select f={f} name="contactPreference" label="How should we confirm?" required options={['Email', 'Phone', 'Text', 'Either']} />
-      </fieldset>
+      <Progress step={step} go={go} />
+      <h2 ref={headRef} tabIndex={-1} className="display text-3xl outline-none sm:text-4xl">{['Where are you going?', 'Your ride', 'Almost done'][step - 1]}</h2>
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-lg font-semibold">2. Your trip</legend>
-        <Select f={f} name="serviceType" label="Service" required options={SERVICE} hint={isAirport ? 'We’ll ask for your flight details below.' : undefined} />
-        {isAirport && (
-          <Select f={f} name="airportDirection" label="Direction" required options={[['from', 'From Halifax Stanfield (YHZ) → destination'], ['to', 'Pickup address → Halifax Stanfield (YHZ)']]} />
-        )}
-        {isTour && (
-          <Select f={f} name="tourPackage" label="Tour package" required options={[...tours.map((t) => [t.slug, t.name]), ['custom', 'Custom tour (tell us what you want)']]} />
-        )}
-        {isTour && v.tourPackage === 'custom' && <Textarea f={f} name="customTour" label="Custom tour details" required rows={3} className="sm:col-span-2" />}
-        <Select f={f} name="tripType" label="Trip type" required options={['One-way', 'Round trip']} />
-        <Input f={f} name="pickupDate" type="date" label="Pickup date" required />
-        <Input f={f} name="pickupTime" type="time" label="Pickup time" required />
-
-        {isAirport && v.airportDirection === 'from' ? (
-          <AirportLock label="Pickup" />
-        ) : (
-          <Field label="Pickup address" required className="sm:col-span-2">
-            {(id) => <AddressInput id={id} name="pickupAddress" required value={addr.pickup} onChange={setA('pickup')} placeholder="Address, hotel or business" />}
-          </Field>
-        )}
-        {stops.map((s, i) => (
-          <div key={i} className="flex items-start gap-2 sm:col-span-2">
-            <Field label={`Stop ${i + 1}`} className="flex-1">
-              {(id) => <AddressInput id={id} value={s} onChange={(val) => setStops(stops.map((x, j) => (j === i ? val : x)))} placeholder="Stop address" />}
-            </Field>
-            <button type="button" onClick={() => setStops(stops.filter((_, j) => j !== i))} className="btn-ghost mt-[26px] min-h-[46px]" aria-label={`Remove stop ${i + 1}`}>Remove</button>
+      {/* ---------------- Step 1: the trip ---------------- */}
+      {step === 1 && (
+        <div className="mt-6 space-y-6">
+          <div role="radiogroup" aria-label="Service">
+            <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+              {SERVICE.map(([k, title, sub, icon]) => {
+                const on = v.serviceType === k;
+                return (
+                  <label key={k} className={`relative cursor-pointer rounded-xl border p-3.5 transition-all has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-700 sm:p-4 ${on ? 'border-brand-700 bg-brand-700/[0.08] shadow-[0_10px_40px_-18px_rgba(253,152,0,0.6)]' : 'border-line bg-black/20 hover:border-white/30'}`}>
+                    <input type="radio" name="serviceType" value={k} checked={on} onChange={f.set('serviceType')} required className="sr-only" />
+                    <Icon name={icon} className={`h-6 w-6 ${on ? 'text-brand-700' : 'text-ink-3'}`} />
+                    <span className={`mt-2 block font-semibold ${on ? 'text-white' : 'text-ink'}`}>{title}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-ink-3">{sub}</span>
+                  </label>
+                );
+              })}
+            </div>
           </div>
-        ))}
-        {stops.length < 4 && (
-          <button type="button" onClick={() => setStops([...stops, null])} className="justify-self-start text-sm font-semibold text-brand-700 sm:col-span-2">+ Add a stop <span className="font-normal text-ink-3">({money(PRICING.perStop)} per stop)</span></button>
-        )}
-        {isAirport && v.airportDirection === 'to' ? (
-          <AirportLock label="Drop-off" />
-        ) : (
-          <Field label="Drop-off address" required={!isTour && v.serviceType !== 'hourly'} className="sm:col-span-2">
-            {(id) => <AddressInput id={id} name="dropoffAddress" required={!isTour && v.serviceType !== 'hourly'} value={addr.dropoff} onChange={setA('dropoff')} placeholder="Address, hotel or business" />}
-          </Field>
-        )}
 
-        {isAirport && (
-          <>
-            <Select f={f} name="airline" label="Airline" options={airlines} />
-            {v.airline === 'Other' ? <Input f={f} name="otherAirline" label="Other airline" /> : <Input f={f} name="flightNumber" label="Flight number" inputMode="numeric" hint="Numbers only. We track your flight." />}
-            {v.airline === 'Other' && <Input f={f} name="flightNumber" label="Flight number" inputMode="numeric" />}
-          </>
-        )}
+          {v.serviceType && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {isAirport && (
+                <Pills name="airportDirection" label="Which way?" required value={v.airportDirection} onChange={(x) => f.put('airportDirection', x)} options={[['from', 'From the airport'], ['to', 'To the airport']]} className="sm:col-span-2" />
+              )}
+              {isTour && (
+                <Select f={f} name="tourPackage" label="Which tour?" required options={[...tours.map((t) => [t.slug, t.name]), ['custom', 'Custom tour (tell us what you want)']]} className="sm:col-span-2" />
+              )}
+              {isTour && v.tourPackage === 'custom' && <Textarea f={f} name="customTour" label="What would you like to see?" required rows={3} className="sm:col-span-2" />}
 
-        {roundTrip && (
-          <>
-            <Input f={f} name="returnDate" type="date" label="Return date" required />
-            <Input f={f} name="returnTime" type="time" label="Return time" required />
-            <label className="flex items-center gap-3 text-[15px] sm:col-span-2">
-              <input type="checkbox" checked={diffReturn} onChange={(e) => setDiffReturn(e.target.checked)} className="h-4 w-4 accent-brand-700" />
-              Return pickup & drop-off are different (otherwise we reverse your addresses)
-            </label>
-            {diffReturn && (
-              <>
-                <Field label="Return pickup address" required>
-                  {(id) => <AddressInput id={id} name="returnPickupAddress" required value={addr.retPickup} onChange={setA('retPickup')} airport />}
-                </Field>
-                <Field label="Return drop-off address" required>
-                  {(id) => <AddressInput id={id} name="returnDropoffAddress" required value={addr.retDropoff} onChange={setA('retDropoff')} airport />}
-                </Field>
-              </>
-            )}
-            {isAirport && (
-              <>
-                <Select f={f} name="returnAirline" label="Return airline (if different)" options={airlines} />
-                <Input f={f} name="returnFlightNumber" label="Return flight number (if different)" inputMode="numeric" />
-              </>
-            )}
-          </>
-        )}
-      </fieldset>
+              {(!isAirport || v.airportDirection) && (
+                <>
+                  {isAirport && v.airportDirection === 'from' ? (
+                    <AirportLock label="Pickup" />
+                  ) : (
+                    <Field label={isHourly || isTour ? 'Pickup address' : 'From'} required className="sm:col-span-2">
+                      {(id) => <AddressInput id={id} name="pickupAddress" required value={addr.pickup} onChange={setA('pickup')} placeholder="Address, hotel or business" />}
+                    </Field>
+                  )}
+                  {stops.map((s, i) => (
+                    <div key={i} className="flex items-start gap-2 sm:col-span-2">
+                      <Field label={`Stop ${i + 1}`} className="flex-1">
+                        {(id) => <AddressInput id={id} value={s} onChange={(val) => setStops(stops.map((x, j) => (j === i ? val : x)))} placeholder="Stop address" />}
+                      </Field>
+                      <button type="button" onClick={() => setStops(stops.filter((_, j) => j !== i))} className="btn-ghost mt-[26px] min-h-[46px] px-4" aria-label={`Remove stop ${i + 1}`}>✕</button>
+                    </div>
+                  ))}
+                  {isAirport && v.airportDirection === 'to' ? (
+                    <AirportLock label="Drop-off" />
+                  ) : (
+                    <Field label={byDistance ? 'To' : 'Drop-off address (optional)'} required={byDistance} className="sm:col-span-2">
+                      {(id) => <AddressInput id={id} name="dropoffAddress" required={byDistance} value={addr.dropoff} onChange={setA('dropoff')} placeholder="Address, hotel or business" />}
+                    </Field>
+                  )}
+                  {stops.length < 4 && (
+                    <button type="button" onClick={() => setStops([...stops, null])} className="-mt-1 justify-self-start text-sm font-semibold text-brand-700 sm:col-span-2">+ Add a stop <span className="font-normal text-ink-3">({money(PRICING.perStop)} each)</span></button>
+                  )}
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-lg font-semibold">3. Vehicle & passengers</legend>
-        <div className="sm:col-span-2">
-          <p className="label" id="vehicle-label">Preferred vehicle</p>
-          <div className="space-y-4" role="radiogroup" aria-labelledby="vehicle-label">
-            {CLASSES.map((c) => (
-              <div key={c}>
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-3">{c}</p>
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {VEHICLES.filter((x) => x.cls === c).map((x) => {
-                    const on = v.vehicle === x.model;
-                    return (
-                      <label key={x.model} className={`group relative cursor-pointer overflow-hidden rounded-xl border text-[15px] transition-all duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-700 ${on ? 'border-brand-700 bg-brand-700/[0.08] shadow-[0_10px_40px_-18px_rgba(253,152,0,0.6)]' : 'border-line bg-black/20 hover:border-white/30'}`}>
-                        <input type="radio" name="vehicle" value={x.model} checked={on} onChange={f.set('vehicle')} className="sr-only" />
-                        <span className="relative block h-24 px-2 pt-3 sm:h-28">
-                          <span aria-hidden="true" className={`absolute inset-x-4 bottom-2 h-4 rounded-[50%] blur-md transition-colors ${on ? 'bg-brand-700/40' : 'bg-black/60'}`} />
-                          <Cutout name={x.img} alt={`${x.year ? `${x.year} ` : ''}${x.model}`} sizes="(min-width: 640px) 220px, 45vw" className="relative h-full w-full" imgClass={`drop-shadow-[0_10px_12px_rgba(0,0,0,0.5)] transition-transform duration-500 ${on ? 'scale-[1.04]' : 'group-hover:scale-[1.04]'}`} />
-                        </span>
-                        <span className="block px-3 pb-3 pt-1">
-                          <span className={`block leading-tight ${on ? 'font-semibold text-white' : 'text-ink'}`}>{x.model}</span>
-                          <span className="mt-1 block text-xs text-ink-3">{x.year ? `${x.year} · ` : ''}Up to {x.pax} passengers</span>
-                        </span>
-                        {on && <span aria-hidden="true" className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-[11px] font-bold text-onaccent">✓</span>}
+                  <Input f={f} name="pickupDate" type="date" label="Date" required min={today || undefined} />
+                  <Input f={f} name="pickupTime" type="time" label={isAirport && v.airportDirection === 'from' ? 'Flight lands at' : 'Pickup time'} required />
+
+                  {isAirport && (
+                    <>
+                      <Select f={f} name="airline" label="Airline" placeholder="Choose airline (optional)" options={airlines} />
+                      <Input f={f} name="flightNumber" label="Flight number" inputMode="numeric" placeholder="e.g. 602" hint="We track it and adjust for delays." />
+                      {v.airline === 'Other' && <Input f={f} name="otherAirline" label="Airline name" className="sm:col-span-2" />}
+                    </>
+                  )}
+
+                  <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line bg-black/20 p-4 sm:col-span-2">
+                    <span><span className="block font-semibold text-white">Add a return trip</span><span className="block text-sm text-ink-3">Book the way back now, priced the same</span></span>
+                    <input type="checkbox" checked={roundTrip} onChange={(e) => f.put('tripType', e.target.checked ? 'Round trip' : 'One-way')} className="peer sr-only" />
+                    <span aria-hidden="true" className="relative h-7 w-12 flex-none rounded-full bg-white/15 transition-colors after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-brand-700 peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-brand-700" />
+                  </label>
+                  {roundTrip && (
+                    <>
+                      <Input f={f} name="returnDate" type="date" label="Return date" required min={v.pickupDate || today || undefined} />
+                      <Input f={f} name="returnTime" type="time" label="Return pickup time" required />
+                      {isAirport && v.airportDirection === 'to' && <Input f={f} name="returnFlightNumber" label="Return flight number" inputMode="numeric" className="sm:col-span-2" hint="So we can track your flight home." />}
+                      <label className="flex items-center gap-3 text-[15px] text-ink-2 sm:col-span-2">
+                        <input type="checkbox" checked={diffReturn} onChange={(e) => setDiffReturn(e.target.checked)} className="h-4 w-4 accent-brand-700" />
+                        Coming back from a different address
                       </label>
-                    );
-                  })}
-                </div>
+                      {diffReturn && (
+                        <>
+                          <Field label="Return pickup" required>
+                            {(id) => <AddressInput id={id} name="returnPickupAddress" required value={addr.retPickup} onChange={setA('retPickup')} airport />}
+                          </Field>
+                          <Field label="Return drop-off" required>
+                            {(id) => <AddressInput id={id} name="returnDropoffAddress" required value={addr.retDropoff} onChange={setA('retDropoff')} airport />}
+                          </Field>
+                        </>
+                      )}
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ---------------- Step 2: the ride ---------------- */}
+      {step === 2 && (
+        <div className="mt-6 space-y-6">
+          <Counter label="Passengers" value={pax} onChange={(n) => f.put('passengers', n >= 8 ? '8+' : String(n))} format={(n) => (n >= 8 ? '8+' : n)} />
+          {pax >= 8 && <p className="-mt-3 text-sm text-ink-3">For 8 or more we send two vehicles. Book one here and tell us in the notes, or call <a href={`tel:${business.phone.tel}`}>{business.phone.display}</a>.</p>}
+
+          <div>
+            <p className="label" id="vehicle-label">Vehicle{fits.length < VEHICLES.length && pax < 8 ? <span className="font-normal text-ink-3"> · showing cars for {pax} passengers</span> : null}</p>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" role="radiogroup" aria-labelledby="vehicle-label">
+              {(fits.length ? fits : VEHICLES).map((x) => {
+                const on = v.vehicle === x.model;
+                return (
+                  <label key={x.model} className={`group relative cursor-pointer overflow-hidden rounded-xl border text-[15px] transition-all duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-700 ${on ? 'border-brand-700 bg-brand-700/[0.08] shadow-[0_10px_40px_-18px_rgba(253,152,0,0.6)]' : 'border-line bg-black/20 hover:border-white/30'}`}>
+                    <input type="radio" name="vehicle" value={x.model} checked={on} onChange={f.set('vehicle')} className="sr-only" />
+                    <span className="relative block h-20 px-2 pt-3 sm:h-24">
+                      <span aria-hidden="true" className={`absolute inset-x-4 bottom-2 h-4 rounded-[50%] blur-md transition-colors ${on ? 'bg-brand-700/40' : 'bg-black/60'}`} />
+                      <Cutout name={x.img} alt={`${x.year ? `${x.year} ` : ''}${x.model}`} sizes="(min-width: 640px) 220px, 45vw" className="relative h-full w-full" imgClass={`drop-shadow-[0_10px_12px_rgba(0,0,0,0.5)] transition-transform duration-500 ${on ? 'scale-[1.04]' : 'group-hover:scale-[1.04]'}`} />
+                    </span>
+                    <span className="block px-3 pb-3 pt-1">
+                      <span className={`block leading-tight ${on ? 'font-semibold text-white' : 'text-ink'}`}>{x.model}</span>
+                      <span className="mt-1 flex items-center justify-between gap-1 text-xs text-ink-3"><span>{x.cls} · {x.pax} seats</span><span className={x.surcharge ? 'text-brand-700' : ''}>{x.surcharge ? `+${money(x.surcharge)}` : 'Base fare'}</span></span>
+                    </span>
+                    {on && <span aria-hidden="true" className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-[11px] font-bold text-onaccent">✓</span>}
+                  </label>
+                );
+              })}
+            </div>
+            <p className="hint">Vehicle depends on availability; you’re never charged more than the price shown.</p>
+          </div>
+
+          <div className="space-y-3">
+            <YesNo id="ask-bags" question="Bringing luggage?" sub="Suitcases, carry-ons, strollers and garment bags are free." value={ask.bags} onChange={setAskKey('bags')}>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {BAG_TYPES.map(([k, l]) => <ItemCounter key={k} id={k} label={l} note={luggagePrice(k) ? `+${money(luggagePrice(k))} each` : 'Free'} value={luggage[k] || 0} onChange={(n) => setLuggage({ ...luggage, [k]: n })} />)}
               </div>
-            ))}
+            </YesNo>
+            <YesNo id="ask-kids" question="Need a child or booster seat?" sub={`Boosters ${money(ADDONS.seat)}, infant seats ${money(ADDONS.infantSeat)}`} value={ask.kids} onChange={setAskKey('kids')}>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {SEATS.map(([k, l, price]) => <ItemCounter key={k} id={k} label={l} note={`${money(price)} each`} value={seats[k] || 0} onChange={(n) => setSeats({ ...seats, [k]: n })} />)}
+              </div>
+            </YesNo>
+            <YesNo id="ask-pets" question="Travelling with a pet?" sub={`In a carrier, ${money(ADDONS.pet)} each (covers cleaning)`} value={ask.pets} onChange={setAskKey('pets')}>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {PET_TYPES.map(([k, l]) => <ItemCounter key={k} id={k} label={l} note={`+${money(ADDONS.pet)} each`} value={luggage[k] || 0} onChange={(n) => setLuggage({ ...luggage, [k]: n })} />)}
+              </div>
+            </YesNo>
+            {isAirport && (
+              <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${v.meetGreet ? 'border-brand-700/50 bg-brand-700/[0.05]' : 'border-line bg-black/20'}`}>
+                <input type="checkbox" checked={!!v.meetGreet} onChange={f.set('meetGreet')} className="mt-1 h-4 w-4 flex-none accent-brand-700" />
+                <span><span className="block font-semibold text-white">Meet & greet inside arrivals <span className="font-normal text-brand-700">+{money(ADDONS.meetGreet)}</span></span><span className="block text-sm text-ink-3">Your driver waits inside with a name sign and helps with your bags.</span></span>
+              </label>
+            )}
+            <details className="group rounded-xl border border-line bg-black/20 p-4 [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer items-center justify-between font-semibold text-white">More options<span className="text-sm font-normal text-ink-3 group-open:hidden">Help with bags, wake-up call</span></summary>
+              <div className="mt-4 space-y-4">
+                <YesNo id="ask-help" question="Need help with your bags?" sub="Your driver carries them for you." value={ask.help} onChange={setAskKey('help')}>
+                  <Pills name="assistBags" value={v.assistBags} onChange={(x) => f.put('assistBags', x)} required options={[['door', `To the door (${money(ADDONS.assistBags)})`], ['heavy', `Stairs or 4+ heavy bags (${money(ADDONS.assistBagsHeavy)})`]]} />
+                </YesNo>
+                <Check f={f} name="wakeUpCall">Wake-up call before an early pickup ({money(ADDONS.wakeUpCall)})</Check>
+              </div>
+            </details>
           </div>
         </div>
-        <p className="hint -mt-2 sm:col-span-2">Vehicle selection depends on availability.</p>
-        <Select f={f} name="passengers" label="Passengers" required options={['1', '2', '3', '4', '5', '6', '7', '8+']} />
-        <div className="sm:col-span-2">
-          <p className="label">Luggage <span className="font-normal text-ink-3">(standard bags are free)</span></p>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-            {luggageTypes.map(([k, l]) => <ItemCounter key={k} id={k} label={l} note={luggagePrice(k) ? `+${money(luggagePrice(k))} each` : 'Free'} value={luggage[k] || 0} onChange={(n) => setLuggage({ ...luggage, [k]: n })} />)}
-          </div>
-        </div>
-      </fieldset>
+      )}
 
-      <fieldset className="grid gap-3">
-        <legend className="mb-3 text-lg font-semibold">4. Extras <span className="text-sm font-normal text-ink-3">(charges may apply)</span></legend>
-        {isAirport && <Check f={f} name="meetGreet">Meet & greet ({money(ADDONS.meetGreet)}): your driver parks and waits inside arrivals with a name sign</Check>}
-        <div>
-          <p className="label">Child / booster seats</p>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {SEATS.map(([k, l, price]) => <ItemCounter key={k} id={k} label={l} note={`${money(price)} each`} value={seats[k] || 0} onChange={(n) => setSeats({ ...seats, [k]: n })} />)}
+      {/* ---------------- Step 3: details & pay ---------------- */}
+      {step === 3 && (
+        <div className="mt-6 space-y-8">
+          <div className="rounded-xl border border-line bg-black/20 p-4 text-[15px]">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <p className="font-semibold text-white">{service?.[1]}{isTour && v.tourPackage ? `: ${tours.find((t) => t.slug === v.tourPackage)?.name || 'Custom tour'}` : ''}{roundTrip ? ' · return trip' : ''}</p>
+                {when && <p className="text-ink-2">{when}</p>}
+                <p className="text-ink-2"><span className="break-words">{addrText(pickup) || 'Pickup'}</span>{addrText(dropoff) ? <> → <span className="break-words">{addrText(dropoff)}</span></> : null}</p>
+                {stopList.length > 0 && <p className="text-sm text-ink-3">{stopList.length} stop{stopList.length > 1 ? 's' : ''} on the way</p>}
+              </div>
+              <button type="button" onClick={() => go(1)} className="flex-none text-sm font-semibold text-brand-700">Edit</button>
+            </div>
+            <div className="mt-3 flex items-start justify-between gap-3 border-t border-line pt-3">
+              <p className="text-ink-2">{v.vehicle} · {v.passengers} passenger{v.passengers === '1' ? '' : 's'}{luggageText ? ` · ${luggageText}` : ''}{seatText ? ` · ${seatText}` : ''}</p>
+              <button type="button" onClick={() => go(2)} className="flex-none text-sm font-semibold text-brand-700">Edit</button>
+            </div>
           </div>
-        </div>
-        <Check f={f} name="wakeUpCall">Wake-up call ({money(ADDONS.wakeUpCall)})</Check>
-        <Select f={f} name="assistBags" label="Assist with bags" placeholder="No thanks" options={[['door', `To the door (${money(ADDONS.assistBags)})`], ['heavy', `Stairs, or 4 or more heavy bags (${money(ADDONS.assistBagsHeavy)})`]]} className="sm:max-w-sm" />
-      </fieldset>
 
-      <div className="rounded-xl border border-line bg-band p-5 sm:p-6">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-lg font-semibold">Your price</p>
-          <p className="text-sm text-ink-3">{byDistance ? 'Your ride and any extras' : 'Extras you’ve picked'}</p>
-        </div>
-        {byDistance && route.status === 'loading' && <p className="mb-2 text-sm text-ink-3">Measuring your route…</p>}
-        {byDistance && route.status === 'idle' && <p className="mb-2 text-sm text-ink-3">Choose your addresses from the suggestions and your exact fare appears here.</p>}
-        {q.lines.length ? (
-          <QuoteBreakdown
-            q={q}
-            vehicle={byDistance ? v.vehicle : undefined}
-            roundTrip={roundTrip}
-            minutes={route.status === 'ok' ? route.minutes : null}
-            note={!byDistance ? `${v.serviceType === 'hourly' ? 'Hourly' : 'Tour'} prices are confirmed by our team; these extras are added.` : route.status === 'unavailable' ? 'We couldn’t measure this route automatically. You pay the price shown now; if the exact fare is higher, we add the difference to your card after the ride.' : roundTrip && diffReturn ? 'The return leg is priced as the same distance; we’ll adjust if your return addresses differ.' : undefined}
-          />
-        ) : (
-          <p className="text-[15px] text-ink-3">Hourly and tour prices are confirmed by our team. Any extras you add will appear here.</p>
-        )}
-        {payNow && (
-          <InlineCard
-            ref={cardRef}
-            amount={Math.round(q.total * 100)}
-            fallback={
+          <fieldset className="grid gap-4 sm:grid-cols-2">
+            <legend className="mb-3 text-lg font-semibold">Your details</legend>
+            <Input f={f} name="name" label="Full name" required autoComplete="name" className="sm:col-span-2" />
+            <Input f={f} name="email" type="email" label="Email" required autoComplete="email" hint="Your receipt and confirmation go here." />
+            <Input f={f} name="phone" type="tel" label="Mobile phone" required autoComplete="tel" hint="Your driver can reach you on the day." />
+            <Pills name="contactPreference" label="Confirm my booking by" value={v.contactPreference} onChange={(x) => f.put('contactPreference', x)} options={[['Email', 'Email'], ['Text', 'Text'], ['Phone', 'Call'], ['Either', 'Any']]} className="sm:col-span-2" />
+          </fieldset>
+
+          <details className="group [&_summary::-webkit-details-marker]:hidden" open={!!(v.notes || v.coupon) || undefined}>
+            <summary className="cursor-pointer text-sm font-semibold text-brand-700">+ Add a note or coupon code</summary>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <Textarea f={f} name="notes" label="Notes for your driver" rows={3} className="sm:col-span-2" placeholder="Building entrance, gate code, anything we should know" />
+              <Input f={f} name="coupon" label="Coupon code" hint="If valid, we apply it when we confirm." />
+            </div>
+          </details>
+
+          <div className="rounded-xl border border-line bg-band p-5 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-lg font-semibold">Your price</p>
+              <p className="text-sm text-ink-3">{byDistance ? 'Your ride and any extras' : 'Extras you’ve picked'}</p>
+            </div>
+            {byDistance && route.status === 'loading' && <p className="mb-2 text-sm text-ink-3">Measuring your route…</p>}
+            {q.lines.length ? (
+              <QuoteBreakdown q={q} vehicle={byDistance ? v.vehicle : undefined} roundTrip={roundTrip} minutes={route.status === 'ok' ? route.minutes : null} note={priceNote} />
+            ) : (
+              <p className="text-[15px] text-ink-3">{isHourly ? 'Hourly' : 'Tour'} prices are confirmed by our team. Any extras you add will appear here.</p>
+            )}
+            {payNow && (
+              <InlineCard
+                ref={cardRef}
+                amount={Math.round(q.total * 100)}
+                fallback={
+                  <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm">
+                    <span aria-hidden="true">🔒</span>
+                    <span><b>Prepaid booking.</b> You’ll pay {money(q.total)} by card on the next step. Your card is kept on file for extras like waiting time, and we always email you a receipt.</span>
+                  </p>
+                }
+              />
+            )}
+            {!payNow && (
               <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm">
                 <span aria-hidden="true">🔒</span>
-                <span><b>Prepaid booking.</b> You’ll pay {money(q.total)} by card on the next step. Your card is kept on file for extras like waiting time, and we always email you a receipt.</span>
+                <span><b>Prepaid booking.</b> We’ll confirm the price, then email you a secure link to pay by card.</span>
               </p>
-            }
-          />
-        )}
-        {!payNow && (
-          <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm">
-            <span aria-hidden="true">🔒</span>
-            <span><b>Prepaid booking.</b> We’ll confirm the price, then email you a secure link to pay by card.</span>
+            )}
+            <p className="mt-3 text-xs text-ink-3">{WAITING_TERMS} Gratuity not included. See <Link to="/schedule/">all prices</Link>.</p>
+          </div>
+
+          <Check f={f} name="agreeTerms" required>
+            I agree to the <Link to="/refund-policy/">Terms of Service and Refund Policy</Link>, and that waiting time beyond the free waiting period ({PRICING.waiting.freeAirportMin} minutes after landing for airport pickups, {PRICING.waiting.freeOtherMin} minutes for other pickups) is billed at ${PRICING.waiting.perMinute.toFixed(2)} per minute and {payNow ? 'charged to the card I pay with' : 'added to my fare'}, along with any additional services used during the ride.
+          </Check>
+          <FormStatus f={f} />
+        </div>
+      )}
+
+      {/* ---------------- navigation ---------------- */}
+      <div className="mt-8 border-t border-line pt-5">
+        {step < 3 && pricePeek && (
+          <p className="mb-4 flex items-center justify-between gap-3 text-sm">
+            <span className="text-ink-3">{byDistance && route.status === 'ok' ? 'Your price' : 'Price'}</span>
+            <span className={byDistance && route.status === 'ok' ? 'text-lg font-semibold text-white tabular-nums' : 'text-right text-ink-2'} aria-live="polite">{pricePeek}</span>
           </p>
         )}
-        <p className="mt-3 text-xs text-ink-3">{WAITING_TERMS} Gratuity not included. See <Link to="/schedule/">all prices</Link>.</p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Textarea f={f} name="notes" label="Notes (optional)" rows={3} className="sm:col-span-2" />
-        <Input f={f} name="coupon" label="Coupon code (optional)" hint="If valid, we’ll apply it when we confirm." />
-      </div>
-
-      <Check f={f} name="agreeTerms" required>
-        I agree to the <Link to="/refund-policy/">Terms of Service and Refund Policy</Link>, and that waiting time beyond the free waiting period ({PRICING.waiting.freeAirportMin} minutes after landing for airport pickups, {PRICING.waiting.freeOtherMin} minutes for other pickups) is billed at ${PRICING.waiting.perMinute.toFixed(2)} per minute and {payNow ? 'charged to the card I pay with' : 'added to my fare'}, along with any additional services used during the ride.
-      </Check>
-
-      <FormStatus f={f} />
-      <div className="flex flex-wrap items-center gap-4">
-        <SubmitButton f={f}>{payNow ? `Book and pay ${money(q.total)}` : 'Send booking request'}</SubmitButton>
-        <p className="text-sm text-ink-3">By submitting, you agree we may contact you about this request.</p>
+        <div className="flex flex-wrap-reverse items-center gap-3">
+          {step > 1 && <button type="button" onClick={() => go(step - 1)} className="btn-ghost">Back</button>}
+          {step < 3 ? (
+            <button type="submit" className="btn-primary flex-1 sm:flex-none">Continue</button>
+          ) : (
+            <SubmitButton f={f}>{payNow ? `Book and pay ${money(q.total)}` : 'Send booking request'}</SubmitButton>
+          )}
+        </div>
       </div>
     </form>
   );
