@@ -108,12 +108,10 @@ export default function BookingForm() {
   });
   const estimateText = `${q.exact ? 'Estimated total' : 'From'} ${money(q.total)} CAD${q.km ? ` (${q.km} km)` : ''}: ${displayLines(q, v.vehicle, roundTrip).map((l) => `${l.label} ${money(l.amount)}`).join('; ')}`;
 
-  // Website bookings are prepaid: with an exact price the customer pays by card straight away;
-  // "from" prices are confirmed first and then paid by a link we email (quotes aren't paid yet).
-  const isBooking = v.requestType === 'Book now';
+  // Website bookings are prepaid.
   // Rides priced by distance are paid when booked, card box right in the form: the exact fare, or
   // the "from" price if the route couldn't be measured (the office charges any difference later).
-  const payNow = isBooking && byDistance && q.total > 0;
+  const payNow = byDistance && q.total > 0;
   const paid = (ref) => {
     setPaidRef(ref || 'received');
     if (ref) window.history.replaceState(null, '', `${window.location.pathname}?paid=${encodeURIComponent(ref)}`);
@@ -160,9 +158,7 @@ export default function BookingForm() {
     );
   }
   if (f.status === 'done') {
-    return v.requestType === 'Request a quote'
-      ? <FormStatus f={f} title="Quote request received" done="Thanks! We’ll send you a price shortly by your preferred contact method. Nothing has been charged." />
-      : <FormStatus f={f} title="Booking request received" done="Thanks! We’ll confirm your ride and price shortly, then email you a secure link to pay by card. Nothing has been charged yet." />;
+    return <FormStatus f={f} title="Booking request received" done="Thanks! We’ll confirm your ride and price shortly, then email you a secure link to pay by card. Nothing has been charged yet." />;
   }
 
   return (
@@ -174,7 +170,6 @@ export default function BookingForm() {
         <Input f={f} name="email" type="email" label="Email" required autoComplete="email" />
         <Input f={f} name="phone" type="tel" label="Phone" required autoComplete="tel" />
         <Select f={f} name="contactPreference" label="How should we confirm?" required options={['Email', 'Phone', 'Text', 'Either']} />
-        <Select f={f} name="requestType" label="Request type" required options={['Book now', 'Request a quote']} />
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
@@ -320,7 +315,7 @@ export default function BookingForm() {
             vehicle={byDistance ? v.vehicle : undefined}
             roundTrip={roundTrip}
             minutes={route.status === 'ok' ? route.minutes : null}
-            note={!byDistance ? `${v.serviceType === 'hourly' ? 'Hourly' : 'Tour'} prices are confirmed by our team; these extras are added.` : route.status === 'unavailable' ? (isBooking ? 'We couldn’t measure this route automatically. You pay the price shown now; if the exact fare is higher, we add the difference to your card after the ride.' : 'We couldn’t measure this route automatically, so we’ll confirm the exact fare with you.') : roundTrip && diffReturn ? 'The return leg is priced as the same distance; we’ll adjust if your return addresses differ.' : undefined}
+            note={!byDistance ? `${v.serviceType === 'hourly' ? 'Hourly' : 'Tour'} prices are confirmed by our team; these extras are added.` : route.status === 'unavailable' ? 'We couldn’t measure this route automatically. You pay the price shown now; if the exact fare is higher, we add the difference to your card after the ride.' : roundTrip && diffReturn ? 'The return leg is priced as the same distance; we’ll adjust if your return addresses differ.' : undefined}
           />
         ) : (
           <p className="text-[15px] text-ink-3">Hourly and tour prices are confirmed by our team. Any extras you add will appear here.</p>
@@ -337,7 +332,7 @@ export default function BookingForm() {
             }
           />
         )}
-        {isBooking && !payNow && (
+        {!payNow && (
           <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm">
             <span aria-hidden="true">🔒</span>
             <span><b>Prepaid booking.</b> We’ll confirm the price, then email you a secure link to pay by card.</span>
@@ -357,7 +352,7 @@ export default function BookingForm() {
 
       <FormStatus f={f} />
       <div className="flex flex-wrap items-center gap-4">
-        <SubmitButton f={f}>{v.requestType === 'Request a quote' ? 'Request a quote' : payNow ? `Book and pay ${money(q.total)}` : 'Send booking request'}</SubmitButton>
+        <SubmitButton f={f}>{payNow ? `Book and pay ${money(q.total)}` : 'Send booking request'}</SubmitButton>
         <p className="text-sm text-ink-3">By submitting, you agree we may contact you about this request.</p>
       </div>
     </form>

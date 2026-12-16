@@ -11,7 +11,7 @@ export function BookNow() {
   return (
     <>
       <PageHero path={path} eyebrow="Ride with us" title="Book a ride" actions={false}>
-        Request a booking or a quote for an airport transfer, point-to-point ride, hourly charter or Nova Scotia tour. We’ll confirm by email, phone or text. Travelling within a few hours? Call <a href={telHref}>{business.phone.display}</a>.
+        Book an airport transfer, point-to-point ride, hourly charter or Nova Scotia tour. We’ll confirm by email, phone or text. Travelling within a few hours? Call <a href={telHref}>{business.phone.display}</a>.
       </PageHero>
       <section className="py-10 sm:py-14">
         <div className="wrap grid gap-10 lg:grid-cols-[1fr_300px]">

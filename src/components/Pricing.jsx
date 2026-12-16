@@ -171,7 +171,7 @@ export function FareEstimator({ defaultFrom = null, defaultTo = null, fromPlaceh
   const q = quote({ km: km > 0 ? km : null, vehicle, stops, roundTrip: round });
   const routeMsg = {
     loading: 'Measuring the driving distance…',
-    unavailable: 'We couldn’t measure that route automatically. Type the distance in km, or call us for an exact quote.',
+    unavailable: 'We couldn’t measure that route automatically. Type the distance in km, or call us for an exact price.',
   }[route.status];
 
   return (
