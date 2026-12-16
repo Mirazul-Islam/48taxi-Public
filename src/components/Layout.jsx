@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PHOTO_CREDITS } from '../data/credits.js';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { business, telHref, fullAddress, whatsappHref } from '../data/site.js';
 import { Icon, Arrow, WhatsAppIcon } from './ui.jsx';
@@ -184,6 +185,19 @@ export function Footer() {
           <p>© {new Date().getFullYear()} {business.legalName}. All rights reserved.</p>
           <p>Halifax, Nova Scotia · Serving all of Nova Scotia, New Brunswick and PEI</p>
         </div>
+        {PHOTO_CREDITS.length > 0 && (
+          <p className="wrap pb-6 text-[11px] leading-relaxed text-ink-3/80">
+            Photo credits:{' '}
+            {PHOTO_CREDITS.map((c, i) => (
+              <span key={c.source}>
+                {i > 0 && ' · '}
+                <a href={c.source} rel="noopener" className="underline-offset-2 hover:underline">{c.what} by {c.author}</a>,{' '}
+                <a href={c.licenseUrl} rel="noopener license" className="underline-offset-2 hover:underline">{c.license}</a>
+                {c.edited !== false && ' (background removed)'}
+              </span>
+            ))}
+          </p>
+        )}
       </div>
     </footer>
   );
