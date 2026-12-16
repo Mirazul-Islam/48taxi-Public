@@ -88,9 +88,10 @@ The booking form and the homepage fleet use cut-out pictures (transparent backgr
 | Stroller | bambinofurniture.com |
 | Highback booster | ellaandelliot.com |
 | Infant car seat | maxicosi.com |
+| Camry, MKS, Suburban (Tahoe photo), large suitcase, garment case, backless booster | sent by the owner |
 | Honda Odyssey (2018) | Wikimedia Commons, [photo by Kevauto](https://commons.wikimedia.org/wiki/File:2018_Honda_Odyssey_front_6.9.18.jpg), CC BY-SA 4.0, background removed. Free to use; the credit shows in the site footer (`src/data/credits.js`). |
 
-Still missing (a simple line drawing shows instead): **2024 Toyota Camry, 2009 Lincoln MKS, 2018 Chevy Suburban** (the current site's JD Power images refuse downloads), plus the large check-in suitcase, garment case and backless booster. The homepage fleet only shows cars that have a picture. To add one, drop a transparent PNG in and run:
+Supplied by the owner (December 2026): Toyota Camry, Lincoln MKS, the Suburban slot (the photo is a Chevy Tahoe, which looks almost the same; replace it with a Suburban photo if you have one), large check-in suitcase, garment case and backless booster. These are manufacturer product photos, so the same permission note applies. Every car and item now has a picture. To add one, drop a transparent PNG in and run:
 
 ```bash
 node scripts/add-cutout.mjs path/to/2024-camry.png car-camry
