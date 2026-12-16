@@ -15,7 +15,7 @@
 import { adminConfigured, sendToAdmin } from '../lib/admin.mjs';
 
 const LABELS = {
-  'park-fly': 'Park & Fly request',
+  'park-fly': 'Park & Travel request',
   booking: 'Booking request',
   'truck-parking-quote': 'Truck parking quote',
   'truck-parking-agreement': 'Signed truck parking agreement',
