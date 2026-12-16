@@ -357,5 +357,21 @@
   ],
   "w": 720,
   "h": 391
+ },
+ "sackville-yard-winter": {
+  "widths": [
+   640,
+   1200
+  ],
+  "w": 1200,
+  "h": 800
+ },
+ "sackville-yard-sign": {
+  "widths": [
+   480,
+   800
+  ],
+  "w": 800,
+  "h": 1067
  }
 }

@@ -29,6 +29,7 @@ const table = {
   '/refund-policy/': ['info', 'RefundPolicy'],
   '/return-policy-cancellation-policy/': ['info', 'CancellationPolicy'],
   '/halifax-airport-taxi/': ['airport', 'AirportTaxi'],
+  '/park-and-travel/': ['services', 'ParkTravel'],
   '/halifax-limo-service/': ['services', 'Limo'],
   '/airport-shuttle-halifax/': ['airport', 'AirportShuttle'],
   '/service-areas/': ['areas', 'AreasHub'],

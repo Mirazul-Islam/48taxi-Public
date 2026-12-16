@@ -124,9 +124,10 @@ export function PageHero({ path, eyebrow, title, children, img, imgAlt, actions 
     <section className="relative isolate overflow-hidden border-b border-white/[0.06]">
       {img && (
         <div className="absolute inset-0 -z-10">
-          <Pic name={img} alt={imgAlt || ''} priority sizes="100vw" imgClass="kenburns h-full w-full object-cover opacity-[0.38]" className="block h-full w-full" />
-          <div className="absolute inset-0 bg-gradient-to-r from-paper via-paper/85 to-paper/30" />
-          <div className="absolute inset-0 bg-gradient-to-t from-paper via-transparent to-paper/60" />
+          {/* The photo at full strength; shade sits behind the text (left on wide screens, all over on phones). */}
+          <Pic name={img} alt={imgAlt || ''} priority sizes="100vw" imgClass="kenburns h-full w-full object-cover contrast-[1.05] saturate-[1.1]" className="block h-full w-full" />
+          <div className="absolute inset-0 bg-black/50 lg:bg-transparent lg:bg-gradient-to-r lg:from-paper lg:via-paper/80 lg:via-40% lg:to-black/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-paper via-transparent via-40% to-paper/50" />
         </div>
       )}
       {!img && <div aria-hidden="true" className="absolute -right-40 -top-40 -z-10 h-[520px] w-[520px] rounded-full bg-brand-700/10 blur-3xl" />}

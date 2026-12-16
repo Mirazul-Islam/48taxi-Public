@@ -11,6 +11,10 @@ export const FORMS = {
     'vehicle', 'passengers', 'luggage', 'meetGreet', 'childSeats', 'wakeUpCall', 'assistBags', 'requestType',
     'estimate', 'notes', 'coupon', 'agreeTerms', 'submissionId',
   ],
+  'park-travel': [
+    'name', 'phone', 'email', 'dropoffDate', 'dropoffTime', 'pickupDate', 'pickupTime', 'departingFlight', 'returningFlight',
+    'plate', 'make', 'model', 'colour', 'vehicleType', 'rides', 'passengers', 'bags', 'addons', 'estimate', 'notes', 'submissionId',
+  ],
   contact: ['name', 'email', 'phone', 'message'],
   affiliate: ['company', 'phone', 'tollFree', 'fax', 'mailingAddress', 'suite', 'city', 'province', 'postalCode', 'website', 'email', 'contactPerson', 'yearsInBusiness'],
 };

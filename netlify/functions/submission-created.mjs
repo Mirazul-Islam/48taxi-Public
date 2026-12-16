@@ -1,6 +1,7 @@
 // Runs automatically after every verified Netlify Forms submission (event-triggered function).
 // 1. Booking requests are passed to the admin app (ADMIN_URL + WEB_BOOKING_SECRET, see
-//    netlify/lib/admin.mjs). The browser normally sends them there itself; this is the second
+//    netlify/lib/admin.mjs). Park & Travel requests go there too, as airport rides between the
+//    Sackville lot and Halifax Stanfield, with the car and parking details in the notes. The browser normally sends them there itself; this is the second
 //    chance if that failed, and the admin app drops the copy if it already has the booking.
 // 2. Optional: sends the submission by email through Resend (https://resend.com). Bookings that
 //    reach the admin app are skipped: the admin app emails the customer and the office itself.
@@ -15,7 +16,7 @@
 import { adminConfigured, sendToAdmin } from '../lib/admin.mjs';
 
 const LABELS = {
-  'park-fly': 'Park & Travel request',
+  'park-travel': 'Park & Travel request',
   booking: 'Booking request',
   'truck-parking-quote': 'Truck parking quote',
   'truck-parking-agreement': 'Signed truck parking agreement',
@@ -39,6 +40,40 @@ async function send({ to, subject, text, replyTo }) {
   if (!res.ok) console.error('Resend error', res.status, await res.text());
 }
 
+const LOT = '344 Sackville Drive, Lower Sackville, NS';
+const YHZ = 'Halifax Stanfield International Airport';
+
+/** A Park & Travel request as the airport ride(s) the office needs to dispatch. */
+export function parkTravelToBooking(d) {
+  const both = /both/i.test(d.rides || '');
+  const fromOnly = /^from/i.test(d.rides || '');
+  const notes = [
+    'PARK & TRAVEL request (Sackville lot). Price not charged yet: confirm and send a pay link.',
+    `Parking: ${d.dropoffDate || '?'}${d.dropoffTime ? ` ${d.dropoffTime}` : ''} to ${d.pickupDate || '?'}${d.pickupTime ? ` ${d.pickupTime}` : ''}`,
+    `Car: ${[d.colour, d.make, d.model].filter(Boolean).join(' ') || d.vehicleType || '?'}, plate ${d.plate || '?'} (${d.vehicleType || 'type not given'})`,
+    d.bags ? `Bags: ${d.bags}` : '',
+    d.addons ? `Extras: ${d.addons}` : '',
+    d.estimate ? `Website estimate: ${d.estimate}` : '',
+    d.notes ? `Customer notes: ${d.notes}` : '',
+  ].filter(Boolean).join('\n');
+  return {
+    submissionId: d.submissionId,
+    name: d.name, phone: d.phone, email: d.email,
+    serviceType: 'airport',
+    airportDirection: fromOnly ? 'from' : 'to',
+    pickupAddress: fromOnly ? YHZ : LOT,
+    dropoffAddress: fromOnly ? LOT : YHZ,
+    pickupDate: fromOnly ? d.pickupDate : d.dropoffDate,
+    pickupTime: (fromOnly ? d.pickupTime : d.dropoffTime) || '',
+    flightNumber: fromOnly ? d.returningFlight : d.departingFlight,
+    tripType: both ? 'Round trip' : 'One-way',
+    ...(both ? { returnDate: d.pickupDate, returnTime: d.pickupTime || '', returnFlightNumber: d.returningFlight } : {}),
+    passengers: d.passengers,
+    requestType: 'Park & Travel quote',
+    notes,
+  };
+}
+
 export const handler = async (event) => {
   const { RESEND_API_KEY, NOTIFY_EMAIL, FROM_EMAIL, SEND_CONFIRMATION } = process.env;
   let payload;
@@ -55,6 +90,16 @@ export const handler = async (event) => {
       await sendToAdmin({ ...data, ip: undefined, user_agent: undefined, referrer: undefined });
     } catch (e) {
       console.error('Could not pass the booking to the admin app:', e.message);
+    }
+  }
+
+  // Park & Travel with a ride: into the admin's bookings list as an airport ride. (No ride wanted:
+  // it stays in Netlify Forms and the email below.)
+  if (form === 'park-travel' && adminConfigured() && data.submissionId && !/^no/i.test(data.rides || '')) {
+    try {
+      await sendToAdmin(parkTravelToBooking(data));
+    } catch (e) {
+      console.error('Could not pass the Park & Travel request to the admin app:', e.message);
     }
   }
 

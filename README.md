@@ -18,11 +18,13 @@ count-up stats, marquees and smooth scrolling (all motion respects reduced-motio
 ## What's inside
 
 - **Existing URLs kept exactly** (`/book-now/`, `/schedule/`, `/gti/`, `/tour/`, …), so rankings and backlinks carry over.
-- **Retired services:** Park & Fly (now called Park & Travel), truck/container parking, and car lockout & battery boost were removed. `/parkfly/` 301-redirects to `/halifax-airport-taxi/`, `/truck-container-parking/` and `/slim-jim/` to `/`; the build fails if those redirects are ever removed.
+- **Park & Travel** (`/park-and-travel/`): park at the Sackville lot for $1 a day, ride to YHZ for $48 each way. Its request form (`src/components/ParkTravelForm.jsx`) goes to Netlify Forms and, when the admin app is connected, into the admin's bookings list as an airport ride (round trip if both ways), with the car, dates and extras in the notes. Nothing is charged online; the office confirms and sends a pay link. The old URLs (`/parkfly/`, `/park-and-fly/`, `/park-fly/`) 301-redirect to it.
+- **Never use another company's name for this service.** It was called Park & Fly until Park'N Fly objected; the site must only say Park & Travel. The parking guide compares the airport's own lots and our lot, not other companies'.
+- **Retired services:** truck/container parking and car lockout & battery boost were removed. `/truck-container-parking/` and `/slim-jim/` 301-redirect to `/`; the build fails if those redirects are ever removed.
 - **11 new keyword pages:** `/halifax-airport-taxi/`, `/halifax-limo-service/`, `/airport-shuttle-halifax/`, `/service-areas/` (+ Dartmouth, Bedford, Truro, Wolfville), `/tour/peggys-cove/`, `/corporate-hotel-transportation/`, `/faq/`.
 - **One clean set of SEO tags per page** (the old site printed two of everything): title, description, canonical, robots, Open Graph, plus JSON-LD for `LocalBusiness`, `WebSite`, `WebPage`, `BreadcrumbList`, `TaxiService` and `FAQPage`.
 - `sitemap.xml`, `robots.txt` and a `noindex` 404 page are generated at build time.
-- 301 redirects in `netlify.toml` for WordPress leftovers (`/feed/`, `/wp-content/…`, old fare PDFs, `/sitemap.rss`, …) and friendly aliases (`/prices/`, `/tours/`, `/park-and-fly/` …).
+- 301 redirects in `netlify.toml` for WordPress leftovers (`/feed/`, `/wp-content/…`, old fare PDFs, `/sitemap.rss`, …) and friendly aliases (`/prices/`, `/tours/`, …).
 - **Bookings go straight into the admin app.** The booking form posts to `/api/book` (`netlify/functions/book.mjs`), which passes the request to the 48 Taxi admin app; it shows up in the office's bookings list within seconds. The same request is also stored by Netlify Forms as a backup, and `submission-created` passes it on again if the first attempt failed (the admin app ignores a booking it already has).
 - **Forms** (booking, contact, affiliate) are stored by Netlify Forms, with a honeypot to filter spam.
 - **Functions:**
@@ -152,8 +154,8 @@ These are taken from the current site, but they conflict or are unclear:
 6. **Charging extras after the ride** works: the card used at booking is saved, and the office charges waiting time and extras from the admin app (the customer gets an email each time). The booking form's consent still says extras are "added to my fare"; the pricing guide's "charged to my card on file" wording now fits too.
 7. **Hotel list** on the homepage and Corporate page: confirm each is a current partner.
 8. **Refund policy contact** lists `48taxii@gmail.com`; everywhere else uses `info@48taxi.co`.
-9. **Address:** the footer and schema still use 344 Sackville Drive (the former Park & Travel yard, previously Park & Fly). Confirm the business address to show now that the service is gone.
-10. **Privacy policy** still has a section on the Park & Travel lot cameras; remove it if the lot is no longer used.
+9. **Park & Travel prices:** $1/day, $48 each way and the extras ($39 wash, $69 interior, $149 detail, $20 winter-ready, $25 battery, $15 fuel top-up) were carried over from the old site. Confirm they're current.
+10. **Privacy policy** has a section on the Park & Travel lot cameras; keep it up to date.
 11. **Fleet photos:** seating now follows the pricing guide (confirm against each vehicle's actual setup); real fleet photos are still needed.
 12. **Careers:** "Application deadline: May 1" has no year.
 

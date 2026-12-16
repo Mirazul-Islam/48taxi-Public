@@ -12,6 +12,15 @@ const airport = [
 
 export const faqs = {
   '/halifax-airport-taxi/': airport,
+  '/park-and-travel/': [
+    ['Do I need to book ahead?', 'No. There is no contract and no reservation minimum, so you can drive in on the day. Sending the form ahead just means we have your plate and flight on file and a driver ready at the gate.'],
+    ['Is $1 a day the rate for every vehicle?', 'It is the rate for a standard car or SUV in one spot. Pickup trucks, vans, trailers and oversized vehicles need more room, so they are priced above the standard rate. Tell us what you drive and we will quote it before you commit.'],
+    ['How do I get back to my car after I land?', 'Call (902) 789-7777 when you land and we bring you back to the lot. The yard is open 24 hours a day, so a late arrival is not a problem.'],
+    ['What if my flight is delayed or my trip runs long?', 'Nothing breaks. Parking is charged on the actual days your car is with us, and if you give us your return flight number we track it and adjust your pickup.'],
+    ['Can you clean my car while I am away?', 'Yes. An exterior wash, interior cleaning or a full detail can be added to your booking. In winter we can also clear the snow and start the car so it is warm when you arrive.'],
+    ['Is the lot secure?', 'It is a private, fully fenced yard at 344 Sackville Drive with a controlled access gate and security cameras running around the clock. It is not a public lot.'],
+    ['How far is the lot from Halifax Stanfield?', 'About 25 km, roughly 20 minutes by road via Highway 102 and Exit 6.'],
+  ],
   '/halifax-limo-service/': [
     ['How much is a limo in Halifax?', 'Hourly chauffeured service starts at $70 per hour in a sedan and $95 per hour in an SUV. Point-to-point limo rides are priced by distance and vehicle; YHZ to downtown Halifax is about $116 in a Cadillac Escalade. Groups travelling outside HRM can save up to 20%.'],
     ['What vehicles do you have?', 'Executive sedans (Lincoln MKS, Toyota Camry), mid-size SUVs (Lincoln MKX, Toyota Highlander), full-size SUVs (Cadillac Escalade, Chevy Suburban) and minivans (Honda Odyssey, Dodge Caravan). Vehicle selection depends on availability.'],
@@ -49,8 +58,8 @@ export const faqs = {
     ['Where do Uber and Lyft pick up at Halifax airport?', 'In the designated rideshare area on the ground transportation curb outside Arrivals, on the main level of the terminal.'],
   ],
   '/guides/halifax-airport-parking-vs-taxi/': [
-    ['How much is parking at Halifax airport?', 'Halifax Stanfield lists daily rates of $38 (Terminal Reserved), $32 (Terminal General), $25 (Exterior Economy) and $22 (Park’N Fly), including HST. Weekly rates are $192, $150 and $110 for the last three.'],
-    ['Is it cheaper to park at Halifax airport or take a taxi?', 'For a weekend, parking is usually cheaper if you live near the airport. For one week, a ride there and back from downtown Halifax ($152 in a sedan) costs about the same as the Exterior Economy lot ($150), and Park’N Fly ($110) is cheaper. For two weeks or more, the ride usually costs less than parking.'],
+    ['How much is parking at Halifax airport?', 'Halifax Stanfield lists daily rates of $38 (Terminal Reserved), $32 (Terminal General) and $25 (Exterior Economy), including HST. Weekly rates are $192 (Terminal General) and $150 (Exterior Economy). Our Park & Travel lot in Sackville is $1 a day plus a $48 ride each way.'],
+    ['Is it cheaper to park at Halifax airport or take a taxi?', 'For a weekend, parking is usually cheaper if you live near the airport. For one week, a ride there and back from downtown Halifax ($152 in a sedan) costs about the same as the Exterior Economy lot ($150), and our Park & Travel lot in Sackville is about $103 with both rides. For two weeks or more, the ride usually costs less than airport parking.'],
   ],
   '/guides/halifax-cruise-port-guide/': [
     ['Where do cruise ships dock in Halifax?', 'At the Halifax Seaport, Piers 20 and 22, at the south end of the downtown waterfront next to the Canadian Museum of Immigration at Pier 21.'],

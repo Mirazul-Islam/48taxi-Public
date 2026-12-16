@@ -6,6 +6,9 @@
 // Fares come from the shared fare formula (src/lib/pricing.js), so they follow price changes.
 import { tripFare } from '../lib/pricing.js';
 
+// 48 Taxi Park & Travel (Sackville): $1 a day plus a $48 ride each way, before tax.
+const parkTravel = (days) => days * 1 + 48 * 2;
+
 const fare = (km, model = 'Toyota Camry') => `$${Math.round(tripFare(km, model))}`;
 const van = (km) => fare(km, 'Dodge Caravan');
 const yhzCity = 38; // Halifax Stanfield ↔ downtown Halifax, the distance used across the site
@@ -141,7 +144,7 @@ export const guides = {
   'halifax-airport-parking-vs-taxi': {
     h1: 'Halifax airport parking vs a taxi: which costs less?',
     eyebrow: 'Airport',
-    intro: 'Parking at Halifax Stanfield costs $22 to $38 a day. For a short trip, driving yourself is usually cheaper. For a week it’s close, and for two weeks or more a ride there and back usually costs less, with no fuel, no hunting for a space and no shuttle from the lot.',
+    intro: 'Parking at Halifax Stanfield costs $25 to $38 a day. For a short trip, driving yourself is usually cheaper. For a week it’s close, and for two weeks or more a ride there and back usually costs less. Or park with us in Sackville for $1 a day and ride the last 20 minutes.',
     book: { label: 'Price your airport ride', to: '/book-now/?service=airport&direction=to' },
     sections: [
       {
@@ -153,7 +156,6 @@ export const guides = {
               ['Terminal Reserved (book ahead)', '$38', 'n/a'],
               ['Terminal General (parkade)', '$32', '$192'],
               ['Exterior Economy (open-air, $25 minimum)', '$25', '$150'],
-              ['Park’N Fly (668 Barnes Drive, free shuttle)', '$22', '$110'],
             ],
           } },
           'Rates as listed by Halifax Stanfield in December 2026, including HST. They can change, so check the airport’s parking page before you go.',
@@ -163,15 +165,16 @@ export const guides = {
         h: 'Parking vs a ride there and back',
         body: [
           { table: {
-            head: ['Trip length', 'Exterior Economy', 'Park’N Fly', 'Ride from downtown Halifax, both ways'],
+            head: ['Trip length', 'Airport Exterior Economy', '48 Taxi Park & Travel (rides included)', 'Ride from downtown Halifax, both ways'],
             rows: [
-              ['3 days', '$75', '$66', `$${Math.round(tripFare(yhzCity) * 2)}`],
-              ['1 week', '$150', '$110', `$${Math.round(tripFare(yhzCity) * 2)}`],
-              ['2 weeks', '$300', '$220', `$${Math.round(tripFare(yhzCity) * 2)}`],
+              ['3 days', '$75', `$${parkTravel(3)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
+              ['1 week', '$150', `$${parkTravel(7)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
+              ['2 weeks', '$300', `$${parkTravel(14)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
             ],
           } },
           `The ride column is two sedan fares (${fare(yhzCity)} each way) before extras and gratuity. From Bedford or other places closer to the airport the fare is lower; enter your address in the [fare calculator](/schedule/) to see yours.`,
-          'Parking also leaves out the cost of driving 75 km or more there and back, and the time it takes to find a space and wait for a lot shuttle.',
+          `[Park & Travel](/park-and-travel/) is our own gated lot at 344 Sackville Drive: $1 a day for a standard car, plus a flat $48 ride to the terminal and back (before tax). It’s about 20 minutes from the airport.`,
+          'Airport parking also leaves out the cost of driving 75 km or more there and back, and the time it takes to find a space and wait for a lot shuttle.',
         ],
       },
       {
@@ -179,7 +182,7 @@ export const guides = {
         body: [
           { list: [
             '**Weekend trip, travelling alone, living near the airport:** parking is usually cheaper.',
-            '**One week:** close. A ride both ways from downtown costs about the same as the Exterior Economy lot, and Park’N Fly is cheaper if you don’t mind its shuttle.',
+            `**One week:** close. A ride both ways from downtown costs about the same as the Exterior Economy lot. If you’d rather drive part of the way, [Park & Travel](/park-and-travel/) in Sackville is about $${parkTravel(7)} for the week, rides included.`,
             '**Two weeks or longer:** a ride both ways usually costs less than parking, and you don’t come home to a snowed-in car in winter.',
             '**Family or group:** one minivan or SUV fare covers everyone and the luggage.',
             '**Late-night return:** your driver is waiting when you land, instead of a walk to the lot.',

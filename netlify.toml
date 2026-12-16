@@ -77,11 +77,12 @@
   from = "/tours/*"
   to = "/tour/"
   status = 301
-# Retired services (Park & Fly, truck & container parking, lockout & battery boost). Permanent redirects pass any
+# Old URLs of the parking service, now Park & Travel: they redirect to the new page.
+# Retired services (truck & container parking, lockout & battery boost). Permanent redirects pass any
 # links/rankings these old pages had to the closest live page.
 [[redirects]]
   from = "/parkfly/*"
-  to = "/halifax-airport-taxi/"
+  to = "/park-and-travel/"
   status = 301
 [[redirects]]
   from = "/truck-container-parking/*"
@@ -93,11 +94,11 @@
   status = 301
 [[redirects]]
   from = "/park-and-fly/*"
-  to = "/halifax-airport-taxi/"
+  to = "/park-and-travel/"
   status = 301
 [[redirects]]
   from = "/park-fly/*"
-  to = "/halifax-airport-taxi/"
+  to = "/park-and-travel/"
   status = 301
 [[redirects]]
   from = "/truck-parking/*"
