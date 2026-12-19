@@ -94,8 +94,8 @@ export function QuoteBreakdown({ q, minutes, note, vehicle, roundTrip }) {
         <p className="display text-4xl text-white">{money(q.total)} <span className="font-sans text-sm text-ink-3">CAD</span></p>
       </div>
       <p className="mt-2 text-sm text-ink-3">
-        {q.exact ? `For your ${q.km} km route${minutes ? ` (about ${minutes} min drive)` : ''}.` : 'Enter both addresses to see your exact fare.'}
-        {note ? ` ${note}` : ''}
+        {q.km ? `For your ${q.km} km route${minutes ? ` (about ${minutes} min drive)` : ''}.` : q.exact ? '' : 'Enter both addresses to see your exact fare.'}
+        {note ? `${q.km || !q.exact ? ' ' : ''}${note}` : ''}
       </p>
     </div>
   );

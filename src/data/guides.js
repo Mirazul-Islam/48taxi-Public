@@ -220,7 +220,7 @@ export const guides = {
               ['Lunenburg and Mahone Bay', 'Full day', 'About 100 km each way, only on a long port day'],
             ],
           } },
-          'Private tours are charged by the hour: from $70 an hour in a sedan and $95 in an SUV. See [all tours](/tour/).',
+          'A private tour is $200 for your group, or book by the hour from $60 an hour in a sedan. See [all tours](/tour/).',
         ],
       },
       {
@@ -257,7 +257,7 @@ export const guides = {
               ['Private driver or tour', 'Families, groups, cruise passengers', 'Your own pace, pickup at your hotel or the ship'],
             ],
           } },
-          `A one-way ride from downtown Halifax is about ${fare(44)} in a sedan. Most people book a private tour instead, so the driver waits and brings you back: from $70 an hour in a sedan or $95 in an SUV. A half day covers the lighthouse, the village and photo stops along St. Margarets Bay.`,
+          `A one-way ride from downtown Halifax is about ${fare(44)} in a sedan. Most people book a private tour instead, so the driver waits and brings you back: $200 for your group. A half day covers the lighthouse, the village and photo stops along St. Margarets Bay.`,
         ],
       },
       {
@@ -299,7 +299,7 @@ export const guides = {
           { table: {
             head: ['Option', 'Price', 'Good to know'],
             rows: [
-              ['Private day tour', 'From $70/hour sedan, $95/hour SUV', 'Your driver waits and you choose the stops'],
+              ['Private tour', '$200 per group', 'Your driver waits and you choose the stops'],
               ['One-way ride to Lunenburg', `About ${fare(100)} sedan`, 'For staying over on the South Shore'],
               ['One-way ride to Mahone Bay', `About ${fare(90)} sedan`, 'Distance-based, shown before you book'],
             ],

@@ -2,11 +2,15 @@ import { Link } from 'react-router-dom';
 import { PageHero, Section, Pic, Checklist, Faq, CtaBand, Reviews, RelatedGuides, Icon } from '../components/ui.jsx';
 import { tours, golf } from '../data/content.js';
 import { faqsFor } from '../lib/seo.js';
+import { useRates } from '../lib/rates.js';
+import { tourPrice } from '../lib/pricing.js';
+import { money } from '../data/fares.js';
 
 const bookUrl = (slug) => `/book-now/?service=tours&package=${slug}`;
 
 export function Tours() {
   const path = '/tour/';
+  const rates = useRates();
   return (
     <>
       <PageHero path={path} eyebrow="Tour packages" title="Private tours from Halifax" img="peggys-cove-lighthouse" imgAlt="Peggy’s Cove lighthouse on the granite shore at sunset">
@@ -16,7 +20,7 @@ export function Tours() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {tours.map((t) => (
             <article key={t.slug} className="card flex flex-col">
-              <p className="text-sm font-semibold text-brand-700">{t.length}</p>
+              <p className="flex items-baseline justify-between gap-3 text-sm font-semibold text-brand-700"><span>{t.length}</span><span className="text-base text-white">{money(tourPrice(rates, t.slug))} <span className="text-xs font-normal text-ink-3">per group</span></span></p>
               <h3 className="mt-1 text-lg font-semibold">{t.page ? <Link to={t.page} className="text-ink no-underline hover:text-brand-700">{t.name}</Link> : t.name}</h3>
               <p className="mt-2 flex-1 text-[15px] text-ink-2">{t.text}</p>
               <ul className="mt-3 flex flex-wrap gap-1.5">{t.tags.map((g) => <li key={g} className="chip">{g}</li>)}</ul>

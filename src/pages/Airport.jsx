@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { PageHero, Section, Pic, Checklist, Faq, CtaBand, Reviews, Icon, RelatedGuides } from '../components/ui.jsx';
 import { FareEstimator, PricePromise, VehicleTable, AddonTable, WaitingTable } from '../components/Pricing.jsx';
 import { YHZ } from '../lib/maps.js';
-import { fareNotes, hourly, groupDiscount } from '../data/fares.js';
+import { fareNotes, groupDiscount } from '../data/fares.js';
+import { useHourlyList } from '../lib/rates.js';
 import { getaways, vehicles } from '../data/content.js';
 import { faqsFor } from '../lib/seo.js';
 import { business, telHref } from '../data/site.js';
@@ -138,7 +139,7 @@ export function ServicesRates() {
           <div><h3 className="mb-3 font-semibold">Additional services</h3><AddonTable /></div>
           <div className="space-y-6">
             <div><h3 className="mb-3 font-semibold">Waiting time</h3><WaitingTable /></div>
-            <div className="card"><h3 className="font-semibold">Hourly charters</h3><dl className="mt-3 divide-y divide-line">{hourly.map(([k, v]) => <div key={k} className="flex justify-between py-2"><dt>{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl></div>
+            <HourlyCard />
           </div>
         </div>
       </Section>
@@ -196,7 +197,7 @@ export function Prices() {
           <div><h3 className="mb-3 font-semibold">Additional services</h3><AddonTable /></div>
           <div className="space-y-6">
             <div><h3 className="mb-3 font-semibold">Waiting time</h3><WaitingTable /></div>
-            <div className="card"><h3 className="font-semibold">Hourly charters</h3><dl className="mt-3 divide-y divide-line">{hourly.map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-2"><dt>{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl></div>
+            <HourlyCard />
             <div className="card"><h3 className="font-semibold">Groups save up to 20%</h3><p className="mt-3 text-ink-2">{groupDiscount.text}</p><ul className="mt-3 flex flex-wrap gap-1.5">{groupDiscount.groups.map((g) => <li key={g} className="chip">{g}</li>)}</ul></div>
           </div>
         </div>
@@ -207,3 +208,14 @@ export function Prices() {
 }
 
 export { Icon };
+
+/** Hourly charter rates, as the office set them in the admin app. */
+function HourlyCard() {
+  const list = useHourlyList();
+  return (
+    <div className="card">
+      <h3 className="font-semibold">Hourly charters</h3>
+      <dl className="mt-3 divide-y divide-line">{list.map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-2"><dt>{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
+    </div>
+  );
+}

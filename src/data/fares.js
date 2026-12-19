@@ -9,10 +9,8 @@ export const fareNotes = {
   payment: 'Cash, Visa, Mastercard, American Express and debit accepted.',
 };
 
-export const hourly = [
-  ['Sedan, hourly', '$70 / hour'],
-  ['SUV, hourly', '$95 / hour'],
-];
+// Hourly charter rates are set by the office in the admin app (Prices tab); pages show them with
+// useHourlyList() in src/lib/rates.js. The defaults live in src/lib/pricing.js (DEFAULT_RATES).
 
 export const groupDiscount = {
   text: 'Up to 20% off the regular price to anywhere outside HRM for groups.',

@@ -29,6 +29,24 @@ export const VEHICLES = [
   { model: 'Cadillac Escalade', cls: 'Full Size SUV', pax: 6, surcharge: 40, longDistancePerKm: 2.5, year: '2019', img: 'car-escalade' },
 ];
 export const DEFAULT_VEHICLE = 'Toyota Camry';
+
+// Hourly charters and tours. The office changes these in the admin app (Prices tab); the website
+// loads them from there (src/lib/rates.js) and uses these defaults until then.
+// Keep the classes in step with the admin's src/shared/rates.ts.
+export const HOURLY_CLASSES = [
+  { key: 'sedan', label: 'Sedan', cars: ['Toyota Corolla', 'Toyota Camry', 'Lincoln MKS'] },
+  { key: 'compact_suv', label: 'Compact SUV or minivan', cars: ['Toyota Highlander', 'Lincoln MKX', 'Dodge Caravan', 'Honda Odyssey'] },
+  { key: 'suv', label: 'SUV', cars: ['Chevy Suburban'] },
+  { key: 'luxury_suv', label: 'Luxury SUV', cars: ['Cadillac Escalade'] },
+];
+export const DEFAULT_RATES = { hourly: { sedan: 60, compact_suv: 70, suv: 90, luxury_suv: 150 }, tour_default: 200, tours: {} };
+export const hourlyClassFor = (model) => HOURLY_CLASSES.find((c) => c.cars.includes(model)) || HOURLY_CLASSES[0];
+export const hourlyRate = (rates, model) => (rates || DEFAULT_RATES).hourly[hourlyClassFor(model).key] ?? DEFAULT_RATES.hourly[hourlyClassFor(model).key];
+export const tourPrice = (rates, slug) => {
+  const r = rates || DEFAULT_RATES;
+  return r.tours?.[slug] ?? r.tour_default ?? DEFAULT_RATES.tour_default;
+};
+export const HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 export const vehicleFor = (model) => VEHICLES.find((v) => v.model === model) || VEHICLES.find((v) => v.model === DEFAULT_VEHICLE);
 
 export const ADDONS = {
@@ -82,9 +100,11 @@ export function tripFare(km, model) {
  * Full quote with a line-by-line breakdown.
  * km: one-way route distance (null when it isn't known yet; the quote is then a "from" price).
  * extras: { meetGreet, seats: {highback, backless, infant}, wakeUpCall, assistBags: '' | 'door' | 'heavy', pets, oversize }
- * Each line has a kind: 'distance' | 'vehicle' | 'stops' | 'extra'.
+ * base: { label, amount } for hourly charters and tours, which are priced from the office's rates
+ *   instead of by distance (the quote is then exact, with only the extras added).
+ * Each line has a kind: 'distance' | 'vehicle' | 'stops' | 'base' | 'extra'.
  */
-export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTrip = false, extras = {}, extrasOnly = false }) {
+export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTrip = false, extras = {}, extrasOnly = false, base = null }) {
   const v = vehicleFor(vehicle);
   const legs = roundTrip ? 2 : 1;
   const known = typeof km === 'number' && km > 0;
@@ -113,10 +133,11 @@ export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTr
   add(`Pet carriers × ${extras.pets || 0}`, (extras.pets || 0) * ADDONS.pet);
   add(`Sports / oversize items × ${extras.oversize || 0}`, (extras.oversize || 0) * ADDONS.oversize);
 
-  // Hourly and tour bookings are quoted by the team; only the extras are priced here.
-  const shown = extrasOnly ? lines.filter((l) => l.kind === 'extra') : lines;
+  // Hourly and tours: the set price plus extras. Without a price (a custom tour) only the extras.
+  const shown = base || extrasOnly ? lines.filter((l) => l.kind === 'extra') : lines;
+  if (base) shown.unshift({ label: base.label, amount: cents(base.amount), kind: 'base' });
   const total = cents(shown.reduce((t, l) => t + l.amount, 0));
-  return { lines: shown, total, exact: known, km: known ? km : null, extrasOnly };
+  return { lines: shown, total, exact: base ? true : known, km: known && !base ? km : null, extrasOnly: extrasOnly && !base };
 }
 
 /** Example fares for the price pages (10 km city ride, YHZ ↔ downtown 38 km, 80 km trip). */

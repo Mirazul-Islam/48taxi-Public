@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { PageHero, Section, Pic, Checklist, Faq, CtaBand, CallButton, Reviews, RelatedGuides } from '../components/ui.jsx';
 import { faqsFor } from '../lib/seo.js';
 import { vehicles, hotels } from '../data/content.js';
-import { hourly, groupDiscount, fareNotes } from '../data/fares.js';
+import { groupDiscount, fareNotes } from '../data/fares.js';
+import { useHourlyList } from '../lib/rates.js';
 import { business, telHref, fullAddress } from '../data/site.js';
 import { ParkTravelForm, PARK_ADDONS, PARK_RATE, PARK_RIDE } from '../components/ParkTravelForm.jsx';
 
@@ -88,9 +89,7 @@ export function Limo() {
         Luxury, reliability and professionalism. Book a chauffeured Cadillac Escalade, Chevy Suburban or Lincoln for airport transfers, weddings, proms, corporate travel or an hourly charter anywhere in Nova Scotia.
       </PageHero>
       <Section title="Limo rates" intro="Point-to-point limo rides are priced by distance and vehicle, and you see the exact fare before you book. Hourly charters:">
-        <div className="grid gap-5 md:grid-cols-3">
-          {hourly.map(([k, v]) => <div key={k} className="card"><p className="text-sm text-ink-3">{k}</p><p className="mt-1 text-3xl font-extrabold">{v}</p></div>)}
-        </div>
+        <HourlyTiles />
         <p className="mt-4 text-sm text-ink-3">{fareNotes.general}</p>
       </Section>
       <Section title="Our fleet" className="bg-band">
@@ -140,5 +139,15 @@ export function Corporate() {
       <Reviews only={['Dania Dabbas', 'Mikhail Graves-Smith', 'Jass Narwal']} title="What riders say" />
       <CtaBand />
     </>
+  );
+}
+
+/** Hourly charter rates, as the office set them in the admin app. */
+function HourlyTiles() {
+  const list = useHourlyList();
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {list.map(([k, v, cars]) => <div key={k} className="card"><p className="text-sm text-ink-3">{k}, hourly</p><p className="mt-1 text-3xl font-extrabold">{v}</p><p className="mt-2 text-xs text-ink-3">{cars}</p></div>)}
+    </div>
   );
 }

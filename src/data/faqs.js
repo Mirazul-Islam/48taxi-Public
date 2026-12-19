@@ -22,7 +22,7 @@ export const faqs = {
     ['How far is the lot from Halifax Stanfield?', 'About 25 km, roughly 20 minutes by road via Highway 102 and Exit 6.'],
   ],
   '/halifax-limo-service/': [
-    ['How much is a limo in Halifax?', 'Hourly chauffeured service starts at $70 per hour in a sedan and $95 per hour in an SUV. Point-to-point limo rides are priced by distance and vehicle; YHZ to downtown Halifax is about $116 in a Cadillac Escalade. Groups travelling outside HRM can save up to 20%.'],
+    ['How much is a limo in Halifax?', 'Hourly chauffeured service is $60 per hour in a sedan, $70 in a compact SUV or minivan, $90 in a Chevy Suburban and $150 in a Cadillac Escalade. Point-to-point limo rides are priced by distance and vehicle; YHZ to downtown Halifax is about $116 in a Cadillac Escalade. Groups travelling outside HRM can save up to 20%.'],
     ['What vehicles do you have?', 'Executive sedans (Lincoln MKS, Toyota Camry), mid-size SUVs (Lincoln MKX, Toyota Highlander), full-size SUVs (Cadillac Escalade, Chevy Suburban) and minivans (Honda Odyssey, Dodge Caravan). Vehicle selection depends on availability.'],
     ['Do you do weddings and proms?', 'Yes. Weddings, proms, galas and conferences are some of our most common bookings, and wedding and prom groups qualify for our group discount on trips outside HRM.'],
     ['Is gratuity included?', 'Gratuity is not included. A minimum 15% gratuity surcharge applies to prepaid and billed reservations.'],
@@ -69,12 +69,12 @@ export const faqs = {
   '/guides/halifax-to-peggys-cove/': [
     ['How far is Peggy’s Cove from Halifax?', 'About 44 km southwest of downtown Halifax, a 45 to 60 minute drive along Route 333.'],
     ['Is there a bus from Halifax to Peggy’s Cove?', 'There is no public transit route to Peggy’s Cove. You can drive, join a bus tour, or book a private driver or tour.'],
-    ['How much is a private Peggy’s Cove tour from Halifax?', 'Private tours are charged by the hour: from $70 an hour in a sedan and $95 an hour in an SUV, with pickup at your hotel or the cruise terminal.'],
+    ['How much is a private Peggy’s Cove tour from Halifax?', 'A private tour is $200 for your group, with pickup at your hotel or the cruise terminal. You see the price and book online.'],
   ],
   '/guides/halifax-to-lunenburg-mahone-bay/': [
     ['How far is Lunenburg from Halifax?', 'About 100 km, roughly 1 hour 15 minutes on Highway 103. Mahone Bay is about 10 km before Lunenburg.'],
     ['Can you do Lunenburg and Mahone Bay in one day from Halifax?', 'Yes. Leave Halifax by about 9:00 and you have time for both towns. Add Peggy’s Cove on the way back for a full South Shore loop, though it makes a long day.'],
-    ['How much is a taxi from Halifax to Lunenburg?', 'A one-way ride is about $200 in a sedan. For a day trip, a private tour from $70 an hour lets your driver wait while you explore.'],
+    ['How much is a taxi from Halifax to Lunenburg?', 'A one-way ride is about $200 in a sedan. For a day trip, the private Lunenburg + Mahone Bay tour ($200 for your group) lets your driver wait while you explore.'],
   ],
 };
 
