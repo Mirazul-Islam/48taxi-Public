@@ -1,3 +1,4 @@
+import { adminBase } from '../lib/admin.mjs';
 // GET /api/rates: hourly rates and tour prices, which the office sets in the admin app
 // (Prices tab). Without the admin link, the website's built-in defaults are used.
 const json = (status, body, maxAge = 0) =>
@@ -10,7 +11,7 @@ const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 && v <=
 const num0 = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 10000 ? v : undefined);
 
 export default async () => {
-  const admin = (process.env.ADMIN_URL || '').replace(/\/+$/, '');
+  const admin = adminBase();
   if (!admin) return json(200, { rates: null });
   try {
     const res = await fetch(`${admin}/api/pay/rates`, { signal: AbortSignal.timeout(6000) });

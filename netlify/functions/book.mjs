@@ -2,7 +2,7 @@
 // the admin app (see netlify/lib/admin.mjs). The browser also posts the same request to Netlify
 // Forms as a backup copy, so nothing is lost if the admin app can't be reached.
 import { FORMS } from '../../src/lib/forms.js';
-import { adminConfigured, sendToAdmin } from '../lib/admin.mjs';
+import { adminBase, adminConfigured, sendToAdmin } from '../lib/admin.mjs';
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -40,7 +40,7 @@ export default async (req) => {
     // Where the payment page sends the customer back to when they've paid.
     const returnUrl = `${new URL(req.url).origin}/book-now/`;
     const { ref, payUrl, amountCents } = await sendToAdmin({ ...fields, returnUrl });
-    const admin = new URL(process.env.ADMIN_URL).origin;
+    const admin = adminBase();
     // Only ever send the customer on to the admin app's own payment page.
     const safePay = typeof payUrl === 'string' && payUrl.startsWith(`${admin}/pay/`) ? payUrl : null;
     return json(200, { ok: true, ref, payUrl: safePay, amountCents: Number.isInteger(amountCents) ? amountCents : null });

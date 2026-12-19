@@ -1,3 +1,4 @@
+import { adminBase } from '../lib/admin.mjs';
 // POST /api/promo: the booking form's "Apply" button for a promo code. Asks the admin app
 // (where the office makes the codes) whether the code works and what it takes off. The admin
 // app works the discount out again when the booking is saved, so this answer is only for show.
@@ -16,7 +17,7 @@ export default async (req) => {
   }
   const code = String(input.code || '').trim().slice(0, 30);
   if (!code) return json(400, { error: 'Enter a promo code.' });
-  const admin = (process.env.ADMIN_URL || '').replace(/\/+$/, '');
+  const admin = adminBase();
   if (!admin || !process.env.WEB_BOOKING_SECRET) return json(503, { error: 'Promo codes can’t be checked right now. Call us and we’ll apply it.' });
   try {
     const res = await fetch(`${admin}/api/promo-check`, {

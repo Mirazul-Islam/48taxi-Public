@@ -1,3 +1,4 @@
+import { adminBase } from '../lib/admin.mjs';
 // GET /api/pay-config: what the booking form's card box needs before a booking exists
 // (payment mode and Stripe's publishable key, both public), from the admin app. Without the
 // admin link, or in demo mode, the form uses the admin's payment page after booking instead.
@@ -8,7 +9,7 @@ const json = (status, body, maxAge = 0) =>
   });
 
 export default async () => {
-  const admin = (process.env.ADMIN_URL || '').replace(/\/+$/, '');
+  const admin = adminBase();
   if (!admin) return json(200, { mode: null, publishableKey: null });
   try {
     const res = await fetch(`${admin}/api/pay/config`, { signal: AbortSignal.timeout(6000) });
