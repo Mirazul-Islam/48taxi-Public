@@ -1,6 +1,9 @@
-// 48 Taxi & Limo pricing: the ONE place fares are defined.
+// 48 Taxi & Limo pricing: the ONE place fares are worked out.
 // Used by the booking form, the fare estimator, the price pages and the Netlify fare-estimate
-// function, so changing a number here changes it everywhere.
+// function. The office sets the numbers in the admin app (Prices tab): per km, minimum, long
+// trips, extra stops, each car's surcharge, hourly rates and tour prices. The site loads them
+// (src/lib/rates.js) and passes them in as `rates`; the numbers below are the defaults until then.
+// The admin works website prices out again with the same rules (its src/shared/rates.ts).
 // Source: "48 Taxi & Limo: Pricing Guide" (proposed November 2026).
 //
 //   Fare = the higher of $48 or ($2 × km), plus the vehicle surcharge.
@@ -39,7 +42,15 @@ export const HOURLY_CLASSES = [
   { key: 'suv', label: 'SUV', cars: ['Chevy Suburban'] },
   { key: 'luxury_suv', label: 'Luxury SUV', cars: ['Cadillac Escalade'] },
 ];
-export const DEFAULT_RATES = { hourly: { sedan: 60, compact_suv: 70, suv: 90, luxury_suv: 150 }, tour_default: 200, tours: {} };
+export const DEFAULT_RATES = {
+  distance: { per_km: PRICING.perKm, minimum: PRICING.minimumFare, long_km: PRICING.longDistanceKm, long_per_km: 2.5, per_stop: PRICING.perStop },
+  surcharges: Object.fromEntries(VEHICLES.map((v) => [v.model, v.surcharge])),
+  hourly: { sedan: 60, compact_suv: 70, suv: 90, luxury_suv: 150 },
+  tour_default: 200,
+  tours: {},
+};
+/** Per km, minimum, long trips and stops, from the office's rates. */
+export const distanceRates = (rates) => ({ ...DEFAULT_RATES.distance, ...(rates?.distance || {}) });
 export const hourlyClassFor = (model) => HOURLY_CLASSES.find((c) => c.cars.includes(model)) || HOURLY_CLASSES[0];
 export const hourlyRate = (rates, model) => (rates || DEFAULT_RATES).hourly[hourlyClassFor(model).key] ?? DEFAULT_RATES.hourly[hourlyClassFor(model).key];
 export const tourPrice = (rates, slug) => {
@@ -47,7 +58,15 @@ export const tourPrice = (rates, slug) => {
   return r.tours?.[slug] ?? r.tour_default ?? DEFAULT_RATES.tour_default;
 };
 export const HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-export const vehicleFor = (model) => VEHICLES.find((v) => v.model === model) || VEHICLES.find((v) => v.model === DEFAULT_VEHICLE);
+const baseVehicle = (model) => VEHICLES.find((v) => v.model === model) || VEHICLES.find((v) => v.model === DEFAULT_VEHICLE);
+/** A car with the office's surcharge for it. */
+export const vehicleFor = (model, rates) => {
+  const v = baseVehicle(model);
+  const s = rates?.surcharges?.[v.model];
+  return typeof s === 'number' ? { ...v, surcharge: s } : v;
+};
+/** The cars with the office's surcharges. */
+export const vehiclesWith = (rates) => VEHICLES.map((v) => vehicleFor(v.model, rates));
 
 export const ADDONS = {
   meetGreet: 20,
@@ -85,15 +104,15 @@ export const WAITING_TERMS = 'Waiting time beyond the free waiting period (30 mi
 const cents = (n) => Math.round(n * 100) / 100;
 
 /** Per-km rate for a vehicle and distance. */
-export function ratePerKm(model, km) {
-  const v = vehicleFor(model);
-  return km > PRICING.longDistanceKm && v.longDistancePerKm ? v.longDistancePerKm : PRICING.perKm;
+export function ratePerKm(model, km, rates) {
+  const d = distanceRates(rates);
+  return km > d.long_km && baseVehicle(model).longDistancePerKm ? d.long_per_km : d.per_km;
 }
 
 /** One-way fare for a trip of `km`: higher of the minimum or rate × km, plus the vehicle surcharge. */
-export function tripFare(km, model) {
-  const v = vehicleFor(model);
-  return cents(Math.max(PRICING.minimumFare, ratePerKm(v.model, km) * km) + v.surcharge);
+export function tripFare(km, model, rates) {
+  const v = vehicleFor(model, rates);
+  return cents(Math.max(distanceRates(rates).minimum, ratePerKm(v.model, km, rates) * km) + v.surcharge);
 }
 
 /**
@@ -104,24 +123,25 @@ export function tripFare(km, model) {
  *   instead of by distance (the quote is then exact, with only the extras added).
  * Each line has a kind: 'distance' | 'vehicle' | 'stops' | 'base' | 'extra'.
  */
-export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTrip = false, extras = {}, extrasOnly = false, base = null }) {
-  const v = vehicleFor(vehicle);
+export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTrip = false, extras = {}, extrasOnly = false, base = null, rates = null }) {
+  const v = vehicleFor(vehicle, rates);
+  const d = distanceRates(rates);
   const legs = roundTrip ? 2 : 1;
   const known = typeof km === 'number' && km > 0;
   const lines = [];
   const add = (label, amount, kind = 'extra') => amount && lines.push({ label, amount: cents(amount), kind });
 
   if (known) {
-    const rate = ratePerKm(v.model, km);
-    const distance = Math.max(PRICING.minimumFare, rate * km);
-    add(rate * km < PRICING.minimumFare
+    const rate = ratePerKm(v.model, km, rates);
+    const distance = Math.max(d.minimum, rate * km);
+    add(rate * km < d.minimum
       ? `Minimum fare (${km.toFixed(1)} km)${legs > 1 ? ' × 2 legs' : ''}`
       : `${km.toFixed(1)} km × $${rate.toFixed(2)}${legs > 1 ? ' × 2 legs' : ''}`, distance * legs, 'distance');
   } else {
-    add(`Distance fare: $${PRICING.perKm}/km, $${PRICING.minimumFare} minimum${legs > 1 ? ' × 2 legs' : ''}`, PRICING.minimumFare * legs, 'distance');
+    add(`Distance fare: $${d.per_km}/km, $${d.minimum} minimum${legs > 1 ? ' × 2 legs' : ''}`, d.minimum * legs, 'distance');
   }
   add(`${v.model} surcharge${legs > 1 ? ' × 2 legs' : ''}`, v.surcharge * legs, 'vehicle');
-  add(`Extra stops × ${stops}`, stops * PRICING.perStop, 'stops');
+  add(`Extra stops × ${stops}`, stops * d.per_stop, 'stops');
   if (extras.meetGreet) add('Meet & greet', ADDONS.meetGreet);
   const s = extras.seats || {};
   const std = (s.highback || 0) + (s.backless || 0);

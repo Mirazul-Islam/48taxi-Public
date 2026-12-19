@@ -5,6 +5,7 @@ import { requestRoute } from '../lib/estimate.js';
 import { mapsFailed, isYhzText } from '../lib/maps.js';
 import AddressInput, { isPicked, addrText } from './AddressInput.jsx';
 import { money } from '../data/fares.js';
+import { useRates } from '../lib/rates.js';
 
 /* Short promise shown above the calculator (no formula: customers just see their price). */
 export function PricePromise({ className = '' }) {
@@ -20,6 +21,7 @@ export function PricePromise({ className = '' }) {
 /* The fleet with one real-world example price per vehicle. */
 const EXAMPLE = EXAMPLE_TRIPS[1]; // Halifax Stanfield (YHZ) ↔ downtown Halifax
 export function VehicleTable() {
+  const rates = useRates();
   return (
     <div className="overflow-x-auto rounded-xl border border-line">
       <table className="table min-w-[560px]">
@@ -33,7 +35,7 @@ export function VehicleTable() {
               <td className="text-ink-2">{v.cls}</td>
               <td className="font-medium text-white">{v.model}</td>
               <td>Up to {v.pax}</td>
-              <td className="text-right tabular-nums">{money(tripFare(EXAMPLE.km, v.model))}</td>
+              <td className="text-right tabular-nums">{money(tripFare(EXAMPLE.km, v.model, rates))}</td>
             </tr>
           ))}
         </tbody>
@@ -165,10 +167,11 @@ export function FareEstimator({ defaultFrom = null, defaultTo = null, fromPlaceh
   const [round, setRound] = useState(false);
   const [stops, setStops] = useState(0);
   const [kmInput, setKmInput] = useState('');
+  const rates = useRates();
   const route = useRoute({ pickup: from, dropoff: to, vehicle, roundTrip: round });
   useEffect(() => { if (route.status === 'ok') setKmInput(String(route.km)); }, [route.status, route.km]);
   const km = parseFloat(kmInput);
-  const q = quote({ km: km > 0 ? km : null, vehicle, stops, roundTrip: round });
+  const q = quote({ km: km > 0 ? km : null, vehicle, stops, roundTrip: round, rates });
   const routeMsg = {
     loading: 'Measuring the driving distance…',
     unavailable: 'We couldn’t measure that route automatically. Type the distance in km, or call us for an exact price.',

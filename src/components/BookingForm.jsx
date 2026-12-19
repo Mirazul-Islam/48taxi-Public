@@ -5,7 +5,7 @@ import AddressInput, { addrText } from './AddressInput.jsx';
 import { YHZ, isYhzText } from '../lib/maps.js';
 import { tours, airlines, luggageTypes } from '../data/content.js';
 import { business } from '../data/site.js';
-import { VEHICLES, DEFAULT_VEHICLE, ADDONS, PRICING, WAITING_TERMS, HOURS, hourlyRate, hourlyClassFor, tourPrice, quote } from '../lib/pricing.js';
+import { VEHICLES, DEFAULT_VEHICLE, ADDONS, PRICING, WAITING_TERMS, HOURS, hourlyRate, hourlyClassFor, tourPrice, quote, vehiclesWith } from '../lib/pricing.js';
 import { useRates } from '../lib/rates.js';
 import { QuoteBreakdown, useRoute, displayLines } from './Pricing.jsx';
 import { money } from '../data/fares.js';
@@ -231,6 +231,7 @@ export default function BookingForm() {
     roundTrip,
     extrasOnly: !byDistance,
     base,
+    rates,
     extras: { meetGreet: isAirport && v.meetGreet, seats: seatsUsed, wakeUpCall: v.wakeUpCall, assistBags, pets: sum(pets, PET_KEYS), oversize: sum(bags, OVERSIZE_KEYS) },
   });
   const estimateText = `${q.exact ? 'Estimated total' : 'From'} ${money(q.total)} CAD${q.km ? ` (${q.km} km)` : ''}: ${displayLines(q, v.vehicle, roundTrip).map((l) => `${l.label} ${money(l.amount)}`).join('; ')}`;
@@ -298,6 +299,12 @@ export default function BookingForm() {
       returnPickupAddress: roundTrip ? addrText(diffReturn ? addr.retPickup : dropoff) : '',
       returnDropoffAddress: roundTrip ? addrText(diffReturn ? addr.retDropoff : pickup) : '',
       coupon: promo?.code || '',
+      // What was picked, so the booking system can work the price out again on its side.
+      priceInput: byDistance ? JSON.stringify({
+        vehicle: v.vehicle, stops: stopList.length, roundTrip, meetGreet: Boolean(isAirport && v.meetGreet),
+        seats: (seatsUsed.highback || 0) + (seatsUsed.backless || 0), infantSeats: seatsUsed.infant || 0,
+        wakeUpCall: Boolean(v.wakeUpCall), assistBags, pets: sum(pets, PET_KEYS), oversize: sum(bags, OVERSIZE_KEYS),
+      }) : '',
     }, payNow ? card : null);
   };
 
@@ -402,7 +409,7 @@ export default function BookingForm() {
                     </Field>
                   )}
                   {stops.length < 4 && (
-                    <button type="button" onClick={() => setStops([...stops, null])} className="-mt-1 justify-self-start text-sm font-semibold text-brand-700 sm:col-span-2">+ Add a stop {byDistance && <span className="font-normal text-ink-3">({money(PRICING.perStop)} each)</span>}</button>
+                    <button type="button" onClick={() => setStops([...stops, null])} className="-mt-1 justify-self-start text-sm font-semibold text-brand-700 sm:col-span-2">+ Add a stop {byDistance && <span className="font-normal text-ink-3">({money(rates.distance.per_stop)} each)</span>}</button>
                   )}
 
                   <Input f={f} name="pickupDate" type="date" label="Date" required min={today || undefined} />
@@ -463,7 +470,7 @@ export default function BookingForm() {
           <div>
             <p className="label" id="vehicle-label">Vehicle{fits.length < VEHICLES.length && pax < 8 ? <span className="font-normal text-ink-3"> · showing cars for {pax} passengers</span> : null}</p>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" role="radiogroup" aria-labelledby="vehicle-label">
-              {(fits.length ? fits : VEHICLES).map((x) => {
+              {vehiclesWith(rates).filter((x) => !fits.length || fits.some((y) => y.model === x.model)).map((x) => {
                 const on = v.vehicle === x.model;
                 return (
                   <label key={x.model} className={`group relative cursor-pointer overflow-hidden rounded-xl border text-[15px] transition-all duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-700 ${on ? 'border-brand-700 bg-brand-700/[0.08] shadow-[0_10px_40px_-18px_rgba(253,152,0,0.6)]' : 'border-line bg-black/20 hover:border-white/30'}`}>
