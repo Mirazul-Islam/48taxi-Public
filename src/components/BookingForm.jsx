@@ -231,9 +231,16 @@ export default function BookingForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pax]);
 
-  // Website bookings are prepaid. Rides priced by distance are paid when booked, card box right in
-  // the form: the exact fare, or the "from" price if the route couldn't be measured.
-  const payNow = byDistance && q.total > 0;
+  // A promo code the customer applied (checked with the booking system; it works the discount out
+  // again when the booking is saved).
+  const [promo, setPromo] = useState(null); // { code, label, percentOff, amountOffCents }
+  const totalCents = Math.round(q.total * 100);
+  const discountCents = promo ? Math.min(totalCents, promo.percentOff ? Math.round((totalCents * promo.percentOff) / 100) : promo.amountOffCents || 0) : 0;
+  const payCents = totalCents - discountCents;
+
+  // Website bookings are prepaid. Rides priced by distance are secured when booked, card box right
+  // in the form: the card is held for the price, and charged once the office confirms the ride.
+  const payNow = byDistance && payCents >= 50;
   const paid = (ref) => {
     setPaidRef(ref || 'received');
     if (ref) window.history.replaceState(null, '', `${window.location.pathname}?paid=${encodeURIComponent(ref)}`);
@@ -278,14 +285,15 @@ export default function BookingForm() {
       meetGreet: isAirport && v.meetGreet ? true : '',
       returnPickupAddress: roundTrip ? addrText(diffReturn ? addr.retPickup : dropoff) : '',
       returnDropoffAddress: roundTrip ? addrText(diffReturn ? addr.retDropoff : pickup) : '',
+      coupon: promo?.code || '',
     }, payNow ? card : null);
   };
 
   if (paidRef) {
     return (
       <div ref={payRef} role="status" className="rounded-xl border border-green-700/50 bg-green-950/60 p-5">
-        <p className="font-semibold text-green-100">Booked and paid. Thank you!</p>
-        <p className="mt-1 text-green-100">Your booking number is <b>{paidRef}</b>. We’ll confirm your ride by your preferred contact method shortly.</p>
+        <p className="font-semibold text-green-100">Booking request sent. Thank you!</p>
+        <p className="mt-1 text-green-100">Your booking number is <b>{paidRef}</b>. Your card is held, not charged: we’ll confirm your ride shortly by your preferred contact method, and only charge your card once it’s confirmed. If we can’t take it, the hold is released.</p>
         <button type="button" className="mt-3 text-sm font-semibold text-green-100 underline" onClick={() => window.location.assign(window.location.pathname)}>Book another ride</button>
       </div>
     );
@@ -518,11 +526,10 @@ export default function BookingForm() {
             <Pills name="contactPreference" label="Confirm my booking by" value={v.contactPreference} onChange={(x) => f.put('contactPreference', x)} options={[['Email', 'Email'], ['Text', 'Text'], ['Phone', 'Call'], ['Either', 'Any']]} className="sm:col-span-2" />
           </fieldset>
 
-          <details className="group [&_summary::-webkit-details-marker]:hidden" open={!!(v.notes || v.coupon) || undefined}>
-            <summary className="cursor-pointer text-sm font-semibold text-brand-700">+ Add a note or coupon code</summary>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Textarea f={f} name="notes" label="Notes for your driver" rows={3} className="sm:col-span-2" placeholder="Building entrance, gate code, anything we should know" />
-              <Input f={f} name="coupon" label="Coupon code" hint="If valid, we apply it when we confirm." />
+          <details className="group [&_summary::-webkit-details-marker]:hidden" open={!!v.notes || undefined}>
+            <summary className="cursor-pointer text-sm font-semibold text-brand-700">+ Add a note for your driver</summary>
+            <div className="mt-4">
+              <Textarea f={f} name="notes" label="Notes for your driver" rows={3} placeholder="Building entrance, gate code, anything we should know" />
             </div>
           </details>
 
@@ -537,14 +544,15 @@ export default function BookingForm() {
             ) : (
               <p className="text-[15px] text-ink-3">{isHourly ? 'Hourly' : 'Tour'} prices are confirmed by our team. Any extras you add will appear here.</p>
             )}
+            <PromoCode promo={promo} setPromo={setPromo} amountCents={byDistance ? totalCents : 0} discountCents={discountCents} payCents={payCents} />
             {payNow && (
               <InlineCard
                 ref={cardRef}
-                amount={Math.round(q.total * 100)}
+                amount={payCents}
                 fallback={
                   <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm">
                     <Icon name={'lock'} className="mt-0.5 h-4 w-4 flex-none text-brand-700" />
-                    <span><b>Prepaid booking.</b> You’ll pay {money(q.total)} by card on the next step. Your card is kept on file for extras like waiting time, and we always email you a receipt.</span>
+                    <span><b>Prepaid booking.</b> You’ll add your card on the next step: we hold {money(payCents / 100)} and only charge it once we confirm your ride. Your card is kept on file for extras like waiting time, and we always email you.</span>
                   </p>
                 }
               />
@@ -578,10 +586,76 @@ export default function BookingForm() {
           {step < 3 ? (
             <button type="submit" className="btn-primary flex-1 sm:flex-none">Continue</button>
           ) : (
-            <SubmitButton f={f}>{payNow ? `Book and pay ${money(q.total)}` : 'Send booking request'}</SubmitButton>
+            <SubmitButton f={f}>{payNow ? `Book now · ${money(payCents / 100)}` : 'Send booking request'}</SubmitButton>
           )}
         </div>
       </div>
     </form>
+  );
+}
+
+/* ---------- promo code ---------- */
+
+function PromoCode({ promo, setPromo, amountCents, discountCents, payCents }) {
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const apply = async () => {
+    const c = code.trim();
+    if (!c || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch('/api/promo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c, amountCents }) });
+      const r = await res.json().catch(() => ({}));
+      if (!res.ok || !r.ok) throw new Error(r.error || 'That promo code isn’t valid.');
+      setPromo({ code: r.code, label: r.label, percentOff: r.percentOff, amountOffCents: r.amountOffCents });
+      setCode('');
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (promo) {
+    return (
+      <div className="mt-4 border-t border-line pt-4 text-[15px]">
+        <p className="flex items-center justify-between gap-3">
+          <span className="flex min-w-0 items-center gap-2 text-green-300">
+            <Icon name={'check'} className="h-4 w-4 flex-none" />
+            <span>Promo <b>{promo.code}</b> ({promo.label})</span>
+          </span>
+          {amountCents > 0 && <span className="flex-none whitespace-nowrap tabular-nums text-green-300">−{money(discountCents / 100)}</span>}
+        </p>
+        {amountCents > 0 && (
+          <p className="mt-2 flex items-center justify-between gap-3 font-semibold text-white">
+            <span>You pay</span><span className="text-lg tabular-nums">{money(payCents / 100)}</span>
+          </p>
+        )}
+        {!amountCents && <p className="mt-1 text-sm text-ink-3">We take it off when we confirm your price.</p>}
+        <button type="button" onClick={() => setPromo(null)} className="mt-1 text-sm font-semibold text-ink-3 underline">Remove</button>
+      </div>
+    );
+  }
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="mt-4 text-sm font-semibold text-brand-700">+ Have a promo code?</button>
+    );
+  }
+  return (
+    <div className="mt-4 border-t border-line pt-4">
+      <label htmlFor="promo-code" className="label">Promo code</label>
+      <div className="flex gap-2">
+        <input id="promo-code" value={code} autoFocus autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={30}
+          onChange={(e) => { setCode(e.target.value.toUpperCase()); setError(''); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } }}
+          className="field min-w-0 flex-1 uppercase" placeholder="e.g. WINTER10" aria-describedby={error ? 'promo-error' : undefined} />
+        <button type="button" onClick={apply} disabled={busy || !code.trim()} className="btn-ghost flex-none disabled:opacity-50">{busy ? 'Checking…' : 'Apply'}</button>
+      </div>
+      {error && <p id="promo-error" role="alert" className="mt-2 text-sm text-red-300">{error}</p>}
+    </div>
   );
 }

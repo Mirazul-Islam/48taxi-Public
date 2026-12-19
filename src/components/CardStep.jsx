@@ -76,7 +76,7 @@ async function mountBox(publishableKey, node, options, onReady, onBroken) {
   return { stripe, elements, destroy: () => el.destroy() };
 }
 
-/** Charges the booking behind a pay link with the card in the box. */
+/** Puts the hold on the card (or pays) for the booking behind a pay link, with the card in the box. */
 async function chargeBooking({ stripe, elements }, api) {
   const { clientSecret } = await call(`${api}/intent`, 'POST');
   const r = await stripe.confirmPayment({
@@ -138,7 +138,9 @@ export const InlineCard = forwardRef(function InlineCard({ amount, fallback }, r
         const b = await mountBox(
           cfg.publishableKey,
           slot.current,
-          { mode: 'payment', amount: cents, currency: 'cad', setupFutureUsage: 'off_session', allowedPaymentMethodTypes: METHODS },
+          // Website bookings are holds: the card is checked and the money set aside, then charged
+          // when the office accepts. Must match the admin app's payment intents (capture_method).
+          { mode: 'payment', amount: cents, currency: 'cad', setupFutureUsage: 'off_session', captureMethod: 'manual', allowedPaymentMethodTypes: METHODS },
           () => { if (!gone) setState('ready'); },
           () => { if (!gone) setState('off'); },
         );
@@ -162,9 +164,11 @@ export const InlineCard = forwardRef(function InlineCard({ amount, fallback }, r
       const { error } = await box.current.elements.submit();
       return !error;
     },
-    async charge(payUrl) {
+    async charge(payUrl, amountCents) {
       if (state !== 'ready' || !box.current) return { ok: false, skipped: true };
       try {
+        // The booking system has the final say on the amount (say, a promo code changed it).
+        if (Number.isInteger(amountCents) && amountCents > 0 && amountCents !== cents) box.current.elements.update({ amount: amountCents });
         return await chargeBooking(box.current, payApi(payUrl));
       } catch (e) {
         return { ok: false, message: e.message || 'The payment didn’t go through.' };
@@ -176,11 +180,11 @@ export const InlineCard = forwardRef(function InlineCard({ amount, fallback }, r
   return (
     <div className="mt-4 border-t border-line pt-4">
       <p className="flex items-center gap-2 font-semibold text-ink">
-        <Icon name="lock" className="h-4 w-4 text-brand-700" /> Pay by card
+        <Icon name="lock" className="h-4 w-4 text-brand-700" /> Secure your booking with a card
       </p>
       <p className="mt-1 text-sm text-ink-3">
-        Prepaid booking: {fmt(cents)} is charged when you book. Your card is kept on file, so waiting time, extra stops or a
-        longer route can be added after the ride (we email you each time).
+        We place a hold of {fmt(cents)} on your card when you book. <b className="text-ink-2">You’re only charged once we confirm your ride</b>,
+        usually within minutes; if we can’t take it, the hold is released. Your card stays on file for extras like waiting time (we email you each time).
       </p>
       {mode === 'test' && <div className="mt-3"><TestNote /></div>}
       <div className="mt-4">
@@ -209,7 +213,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
       try {
         const p = await call(api);
         if (gone) return;
-        if (p.status === 'paid') return onPaid(p.ref);
+        if (p.status === 'paid' || p.status === 'authorized') return onPaid(p.ref);
         // Demo checkout, or Stripe without the card box: the pay page handles it.
         if (p.mode === 'demo' || !p.card_box) return window.location.assign(payUrl);
         setPay(p);
@@ -223,7 +227,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
         if (e.status === 409) {
           // Already paid (say, in another tab).
           const p = await call(api).catch(() => null);
-          if (p?.status === 'paid') return onPaid(p.ref);
+          if (p?.status === 'paid' || p?.status === 'authorized') return onPaid(p.ref);
         }
         setBroken(e.message || 'The secure card box couldn’t load.');
       }
@@ -255,11 +259,13 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
   return (
     <form onSubmit={submit} className="card-step rounded-2xl border border-white/10 bg-black/20 p-5 sm:p-6" aria-labelledby="card-step-title">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 id="card-step-title" className="text-lg font-semibold text-ink">Pay for your ride</h3>
+        <h3 id="card-step-title" className="text-lg font-semibold text-ink">{pay?.hold ? 'Secure your booking' : 'Pay for your ride'}</h3>
         {pay && <p className="text-2xl font-semibold tabular-nums text-ink">{fmt(pay.amount_cents, pay.currency)}</p>}
       </div>
       <p className="mt-1 text-sm text-ink-3">
-        {pay ? <>Booking <b className="text-ink-2">{pay.ref}</b> is saved. It’s confirmed as soon as it’s paid.</> : 'Getting the secure card box ready…'}
+        {!pay ? 'Getting the secure card box ready…' : pay.hold
+          ? <>Booking <b className="text-ink-2">{pay.ref}</b> is saved. We hold {fmt(pay.amount_cents, pay.currency)} on your card and only charge it once we confirm your ride.</>
+          : <>Booking <b className="text-ink-2">{pay.ref}</b> is saved. It’s confirmed as soon as it’s paid.</>}
       </p>
       {pay && pay.mode === 'test' && <div className="mt-3"><TestNote /></div>}
 
@@ -270,7 +276,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
       </div>
 
       <button type="submit" disabled={!ready || busy} className="btn-primary mt-5 w-full disabled:opacity-60">
-        {busy ? 'Paying…' : pay ? `Pay ${fmt(pay.amount_cents, pay.currency)}` : 'Pay'}
+        {busy ? 'One moment…' : !pay ? 'Pay' : pay.hold ? `Hold ${fmt(pay.amount_cents, pay.currency)} on my card` : `Pay ${fmt(pay.amount_cents, pay.currency)}`}
       </button>
       <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-xs text-ink-3">
         <Icon name="lock" className="h-3.5 w-3.5 flex-none" />

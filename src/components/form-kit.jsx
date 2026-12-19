@@ -27,7 +27,7 @@ export function useForm(formName, initial = {}) {
         setPayUrl(sent.payUrl);
         if (pay) {
           setStatus('paying');
-          if (await pay.charge(sent.payUrl)) return;
+          if (await pay.charge(sent.payUrl, sent.amountCents)) return;
         }
         // Saved but not paid yet: the form shows the card step for this booking.
         setStatus('pay');
