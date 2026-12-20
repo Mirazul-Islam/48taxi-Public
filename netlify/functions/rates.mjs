@@ -1,5 +1,5 @@
 import { adminBase } from '../lib/admin.mjs';
-// GET /api/rates: hourly rates and tour prices, which the office sets in the admin app
+// GET /api/rates: every price the office sets in the admin app
 // (Prices tab). Without the admin link, the website's built-in defaults are used.
 const json = (status, body, maxAge = 0) =>
   new Response(JSON.stringify(body), {
@@ -26,7 +26,11 @@ export default async () => {
     for (const k of ['per_km', 'minimum', 'long_km', 'long_per_km', 'per_stop']) distance[k] = num0(r.distance?.[k]);
     const surcharges = {};
     for (const [k, v] of Object.entries(r.surcharges || {})) if (/^[\w .-]{1,60}$/.test(k) && num0(v) !== undefined) surcharges[k] = v;
-    return json(200, { rates: { distance, surcharges, hourly, tour_default: num(r.tour_default), tours } }, 60);
+    const pick0 = (o, keys) => Object.fromEntries(keys.map((k) => [k, num0(o?.[k])]));
+    const extras = pick0(r.extras, ['meet_greet', 'seat', 'infant_seat', 'wake_up', 'assist_door', 'assist_heavy', 'pet', 'oversize', 'delivery']);
+    const waiting = pick0(r.waiting, ['per_minute', 'free_airport_min', 'free_other_min']);
+    const park = pick0(r.park, ['per_day', 'ride', 'wash', 'interior', 'detail', 'winter', 'battery', 'fuel']);
+    return json(200, { rates: { distance, surcharges, extras, waiting, hourly, tour_default: num(r.tour_default), tours, park } }, 60);
   } catch (e) {
     console.error('Could not reach the admin app for rates:', e.message);
     return json(200, { rates: null });

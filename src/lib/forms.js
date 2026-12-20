@@ -8,7 +8,7 @@ export const FORMS = {
     'name', 'email', 'phone', 'contactPreference', 'serviceType', 'airportDirection', 'tourPackage', 'customTour',
     'tripType', 'pickupDate', 'pickupTime', 'pickupAddress', 'dropoffAddress', 'stops', 'airline', 'otherAirline', 'flightNumber',
     'returnDate', 'returnTime', 'returnPickupAddress', 'returnDropoffAddress', 'returnAirline', 'returnFlightNumber',
-    'hours', 'vehicle', 'passengers', 'luggage', 'meetGreet', 'childSeats', 'wakeUpCall', 'assistBags', 'requestType',
+    'hours', 'vehicle', 'passengers', 'luggage', 'petCarrier', 'meetGreet', 'childSeats', 'wakeUpCall', 'assistBags', 'requestType',
     'estimate', 'priceInput', 'notes', 'coupon', 'agreeTerms', 'submissionId',
   ],
   'park-travel': [

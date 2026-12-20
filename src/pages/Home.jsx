@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Pic, Icon, Arrow, CtaBand, Ratings, BookButton, CallButton, Stars, MaskTitle, WhatsAppIcon } from '../components/ui.jsx';
 import { popularServices, golf, hotels, reviews, tours } from '../data/content.js';
-import { PRICING, VEHICLES } from '../lib/pricing.js';
+import { VEHICLES, waitingRates } from '../lib/pricing.js';
+import { useRates } from '../lib/rates.js';
 import { Cutout } from '../components/Visuals.jsx';
 import AddressInput, { addrText, isPicked } from '../components/AddressInput.jsx';
 import images from '../data/images.json';
@@ -139,11 +140,12 @@ function Ticker({ items, speed = '45s', reverse = false, className = '' }) {
 }
 
 function Stats() {
+  const rates = useRates();
   const stats = [
     { n: 4.9, dec: true, suf: '', label: 'Google rating', note: 'from real riders' },
     { n: 24, suf: '/7', label: 'Dispatch & rides', note: 'red-eyes included' },
     { n: VEHICLES.length, suf: '', label: 'Vehicles to choose from', note: 'sedans, SUVs & minivans' },
-    { n: PRICING.waiting.freeAirportMin, suf: ' min', label: 'Free airport waiting', note: 'after your flight lands' },
+    { n: waitingRates(rates).free_airport_min, suf: ' min', label: 'Free airport waiting', note: 'after your flight lands' },
   ];
   return (
     <section className="border-y border-white/[0.06]">

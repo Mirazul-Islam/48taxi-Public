@@ -7,6 +7,7 @@ const FALLBACK = {
   car: 'M3 15.5V13l2.2-4.4A2 2 0 0 1 7 7.5h9.3a2 2 0 0 1 1.6.8L21 12.5v3a1 1 0 0 1-1 1h-1.2M3 15.5a1 1 0 0 0 1 1h1.2m13.6 0a2 2 0 1 1-3.6 0m3.6 0a2 2 0 0 0-3.6 0m0 0H8.8m-3.6 0a2 2 0 1 0 3.6 0m-3.6 0a2 2 0 0 1 3.6 0M5.5 12.5h15',
   suitcase: 'M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6M7 6h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm1 14v1m8-1v1M9 10v6m6-6v6',
   garment: 'M12 3a1.5 1.5 0 0 1 1.5 1.5c0 .8-.6 1.2-1.5 1.8V7m0 0L5 10.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9.5L12 7Zm-3 7h6',
+  paw: 'M8.5 9a1.75 2.25 0 1 0 0-.01M15.5 9a1.75 2.25 0 1 0 0-.01M5 13a1.5 2 0 1 0 0-.01M19 13a1.5 2 0 1 0 0-.01M12 13c-2.5 0-4.5 2.5-4.5 4.5 0 1.5 1.2 2.5 2.7 2.5.7 0 1.2-.3 1.8-.3s1.1.3 1.8.3c1.5 0 2.7-1 2.7-2.5 0-2-2-4.5-4.5-4.5Z',
   seat: 'M8 4h5a2 2 0 0 1 2 2v6h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8a3 3 0 0 1-3-3v-1a2 2 0 0 1 2-2h1V4Z',
 };
 
@@ -42,6 +43,7 @@ export const ITEM_IMAGES = {
   garment: ['item-garment', 'garment'],
   petDog: ['item-petDog', 'suitcase'],
   petCat: ['item-petCat', 'suitcase'],
+  petOther: ['item-petOther', 'paw'],
   golf: ['item-golf', 'suitcase'],
   stroller: ['item-stroller', 'suitcase'],
   highback: ['item-highback', 'seat'],

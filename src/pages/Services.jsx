@@ -5,7 +5,7 @@ import { vehicles, hotels } from '../data/content.js';
 import { groupDiscount, fareNotes } from '../data/fares.js';
 import { useHourlyList } from '../lib/rates.js';
 import { business, telHref, fullAddress } from '../data/site.js';
-import { ParkTravelForm, PARK_ADDONS, PARK_RATE, PARK_RIDE } from '../components/ParkTravelForm.jsx';
+import { ParkTravelForm, useParkPrices } from '../components/ParkTravelForm.jsx';
 
 /* ---------------- /park-and-travel/ ---------------- */
 export function ParkTravel() {
@@ -13,6 +13,7 @@ export function ParkTravel() {
   const stat = (big, small) => (
     <div className="rounded-2xl border border-white/10 bg-black/30 p-4 backdrop-blur-sm"><p className="text-2xl font-bold text-white">{big}</p><p className="mt-0.5 text-sm text-ink-2">{small}</p></div>
   );
+  const { rate: PARK_RATE, ride: PARK_RIDE, addons: PARK_ADDONS } = useParkPrices();
   const ride2 = PARK_RIDE * 2;
   return (
     <>

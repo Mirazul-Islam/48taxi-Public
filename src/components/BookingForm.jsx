@@ -5,7 +5,7 @@ import AddressInput, { addrText } from './AddressInput.jsx';
 import { YHZ, isYhzText } from '../lib/maps.js';
 import { tours, airlines, luggageTypes } from '../data/content.js';
 import { business } from '../data/site.js';
-import { VEHICLES, DEFAULT_VEHICLE, ADDONS, PRICING, WAITING_TERMS, HOURS, hourlyRate, hourlyClassFor, tourPrice, quote, vehiclesWith } from '../lib/pricing.js';
+import { VEHICLES, DEFAULT_VEHICLE, HOURS, hourlyRate, hourlyClassFor, tourPrice, quote, vehiclesWith, extrasRates, waitingRates, waitingTerms } from '../lib/pricing.js';
 import { useRates } from '../lib/rates.js';
 import { QuoteBreakdown, useRoute, displayLines } from './Pricing.jsx';
 import { money } from '../data/fares.js';
@@ -25,12 +25,13 @@ const SERVICE = [
   ['tours', 'Tour', 'Private Nova Scotia tours', 'star'],
 ];
 const STEPS = ['Trip', 'Ride', 'Details & pay'];
-const SEATS = [['highback', 'Highback booster', ADDONS.seat], ['backless', 'Backless booster', ADDONS.seat], ['infant', 'Infant rear-facing seat', ADDONS.infantSeat]];
-const PET_KEYS = ['petDog', 'petCat'];
+// Prices come from the office's rates (admin Prices tab): see extrasRates in pricing.js.
+const SEATS = [['highback', 'Highback booster', 'seat'], ['backless', 'Backless booster', 'seat'], ['infant', 'Infant rear-facing seat', 'infant_seat']];
+const PET_KEYS = ['petDog', 'petCat', 'petOther'];
+const PET_CARRIERS = ['Soft carrier', 'Hard carrier or crate', 'No carrier (on a leash)'].map((c) => [c, c]);
 const OVERSIZE_KEYS = ['oversize', 'golf'];
 const BAG_TYPES = luggageTypes.filter(([k]) => !PET_KEYS.includes(k));
 const PET_TYPES = luggageTypes.filter(([k]) => PET_KEYS.includes(k));
-const luggagePrice = (k) => (PET_KEYS.includes(k) ? ADDONS.pet : OVERSIZE_KEYS.includes(k) ? ADDONS.oversize : 0);
 const sum = (o, keys) => keys.reduce((t, k) => t + (o[k] || 0), 0);
 const paxNumber = (p) => (p === '8+' ? 8 : Number(p) || 1);
 
@@ -209,12 +210,25 @@ export default function BookingForm() {
   const pets = ask.pets ? luggage : {};
   const seatsUsed = ask.kids ? seats : {};
   const assistBags = ask.help ? v.assistBags : '';
-  const luggageText = useMemo(() => [...(ask.bags ? BAG_TYPES : []), ...(ask.pets ? PET_TYPES : [])].filter(([k]) => luggage[k]).map(([k, l]) => `${l} × ${luggage[k]}`).join(', '), [luggage, ask.bags, ask.pets]);
+  const petCount = sum(pets, PET_KEYS);
+  const [petKind, setPetKind] = useState('');
+  const [petCarrier, setPetCarrier] = useState('');
+  const luggageText = useMemo(() => {
+    const bagText = (ask.bags ? BAG_TYPES : []).filter(([k]) => luggage[k]).map(([k, l]) => `${l} × ${luggage[k]}`);
+    const petText = (ask.pets ? PET_TYPES : []).filter(([k]) => luggage[k])
+      .map(([k, l]) => `${k === 'petOther' && petKind.trim() ? `Other pet (${petKind.trim().slice(0, 60)})` : l} × ${luggage[k]}`);
+    const carrier = PET_CARRIERS.find(([c]) => c === petCarrier)?.[1];
+    if (petText.length && carrier) petText[petText.length - 1] += ` (${carrier.toLowerCase()})`;
+    return [...bagText, ...(petText.length ? [`Pets: ${petText.join(', ')}`] : [])].join(', ');
+  }, [luggage, ask.bags, ask.pets, petKind, petCarrier]);
   const seatText = useMemo(() => (ask.kids ? SEATS.filter(([k]) => seats[k]).map(([k, l]) => `${l} × ${seats[k]}`).join(', ') : ''), [seats, ask.kids]);
 
   // Live price: the driving distance comes from the route lookup, everything else from the pricing guide.
   // Hourly charters and tours use the office's rates (set in the admin app).
   const rates = useRates();
+  const ex = extrasRates(rates);
+  const wait = waitingRates(rates);
+  const luggagePrice = (k) => (PET_KEYS.includes(k) ? ex.pet : OVERSIZE_KEYS.includes(k) ? ex.oversize : 0);
   const byDistance = !isHourly && !isTour;
   const hours = Math.round(Number(v.hours)) || 0;
   const tourName = isTour ? tours.find((t) => t.slug === v.tourPackage)?.name : '';
@@ -232,7 +246,7 @@ export default function BookingForm() {
     extrasOnly: !byDistance,
     base,
     rates,
-    extras: { meetGreet: isAirport && v.meetGreet, seats: seatsUsed, wakeUpCall: v.wakeUpCall, assistBags, pets: sum(pets, PET_KEYS), oversize: sum(bags, OVERSIZE_KEYS) },
+    extras: { meetGreet: isAirport && v.meetGreet, seats: seatsUsed, wakeUpCall: v.wakeUpCall, assistBags, pets: petCount, oversize: sum(bags, OVERSIZE_KEYS) },
   });
   const estimateText = `${q.exact ? 'Estimated total' : 'From'} ${money(q.total)} CAD${q.km ? ` (${q.km} km)` : ''}: ${displayLines(q, v.vehicle, roundTrip).map((l) => `${l.label} ${money(l.amount)}`).join('; ')}`;
 
@@ -289,12 +303,13 @@ export default function BookingForm() {
       dropoffAddress: addrText(dropoff),
       stops: stopList.map(addrText),
       luggage: luggageText,
+      petCarrier: ask.pets && petCount ? petCarrier : '',
       childSeats: seatText,
       tourPackage: isTour ? (tourName || v.tourPackage) : '',
       hours: isHourly ? String(hours) : '',
       airportDirection: isAirport ? (v.airportDirection === 'from' ? 'From YHZ to destination' : 'From pickup to YHZ') : '',
       estimate: estimateText,
-      assistBags: { door: `Yes, to the door ($${ADDONS.assistBags})`, heavy: `Yes, stairs or 4+ heavy bags ($${ADDONS.assistBagsHeavy})` }[assistBags] || '',
+      assistBags: { door: `Yes, to the door (${money(ex.assist_door)})`, heavy: `Yes, stairs or 4+ heavy bags (${money(ex.assist_heavy)})` }[assistBags] || '',
       meetGreet: isAirport && v.meetGreet ? true : '',
       returnPickupAddress: roundTrip ? addrText(diffReturn ? addr.retPickup : dropoff) : '',
       returnDropoffAddress: roundTrip ? addrText(diffReturn ? addr.retDropoff : pickup) : '',
@@ -303,7 +318,7 @@ export default function BookingForm() {
       priceInput: byDistance ? JSON.stringify({
         vehicle: v.vehicle, stops: stopList.length, roundTrip, meetGreet: Boolean(isAirport && v.meetGreet),
         seats: (seatsUsed.highback || 0) + (seatsUsed.backless || 0), infantSeats: seatsUsed.infant || 0,
-        wakeUpCall: Boolean(v.wakeUpCall), assistBags, pets: sum(pets, PET_KEYS), oversize: sum(bags, OVERSIZE_KEYS),
+        wakeUpCall: Boolean(v.wakeUpCall), assistBags, pets: petCount, oversize: sum(bags, OVERSIZE_KEYS),
       }) : '',
     }, payNow ? card : null);
   };
@@ -497,29 +512,41 @@ export default function BookingForm() {
                 {BAG_TYPES.map(([k, l]) => <ItemCounter key={k} id={k} label={l} note={luggagePrice(k) ? `+${money(luggagePrice(k))} each` : 'Free'} value={luggage[k] || 0} onChange={(n) => setLuggage({ ...luggage, [k]: n })} />)}
               </div>
             </YesNo>
-            <YesNo id="ask-kids" question="Need a child or booster seat?" sub={`Boosters ${money(ADDONS.seat)}, infant seats ${money(ADDONS.infantSeat)}`} value={ask.kids} onChange={setAskKey('kids')}>
+            <YesNo id="ask-kids" question="Need a child or booster seat?" sub={`Boosters ${money(ex.seat)}, infant seats ${money(ex.infant_seat)}`} value={ask.kids} onChange={setAskKey('kids')}>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                {SEATS.map(([k, l, price]) => <ItemCounter key={k} id={k} label={l} note={`${money(price)} each`} value={seats[k] || 0} onChange={(n) => setSeats({ ...seats, [k]: n })} />)}
+                {SEATS.map(([k, l, key]) => <ItemCounter key={k} id={k} label={l} note={`${money(ex[key])} each`} value={seats[k] || 0} onChange={(n) => setSeats({ ...seats, [k]: n })} />)}
               </div>
             </YesNo>
-            <YesNo id="ask-pets" question="Travelling with a pet?" sub={`In a carrier, ${money(ADDONS.pet)} each (covers cleaning)`} value={ask.pets} onChange={setAskKey('pets')}>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {PET_TYPES.map(([k, l]) => <ItemCounter key={k} id={k} label={l} note={`+${money(ADDONS.pet)} each`} value={luggage[k] || 0} onChange={(n) => setLuggage({ ...luggage, [k]: n })} />)}
+            <YesNo id="ask-pets" question="Travelling with a pet?" sub={`${money(ex.pet)} per pet (covers cleaning)`} value={ask.pets} onChange={setAskKey('pets')}>
+              <p className="label">What kind of pet?</p>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {PET_TYPES.map(([k, l]) => <ItemCounter key={k} id={k} label={l} note={`+${money(ex.pet)} each`} value={luggage[k] || 0} onChange={(n) => setLuggage({ ...luggage, [k]: n })} />)}
               </div>
+              {petCount > 0 && (
+                <div className="mt-4 space-y-4">
+                  {(luggage.petOther || 0) > 0 && (
+                    <Field label="Which animal?" required>
+                      {(id) => <input id={id} className="input" value={petKind} onChange={(e) => setPetKind(e.target.value)} required maxLength={60} placeholder="For example: rabbit, bird" />}
+                    </Field>
+                  )}
+                  <Pills name="petCarrier" label="How will your pet travel?" required value={petCarrier} onChange={setPetCarrier} options={PET_CARRIERS} />
+                  <p className="hint">Pets ride in the back. Larger dogs on a leash are welcome; tell us their size in the notes if you think we should send a bigger car.</p>
+                </div>
+              )}
             </YesNo>
             {isAirport && (
               <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${v.meetGreet ? 'border-brand-700/50 bg-brand-700/[0.05]' : 'border-line bg-black/20'}`}>
                 <input type="checkbox" checked={!!v.meetGreet} onChange={f.set('meetGreet')} className="mt-1 h-4 w-4 flex-none accent-brand-700" />
-                <span><span className="block font-semibold text-white">Meet & greet inside arrivals <span className="font-normal text-brand-700">+{money(ADDONS.meetGreet)}</span></span><span className="block text-sm text-ink-3">Your driver waits inside with a name sign and helps with your bags.</span></span>
+                <span><span className="block font-semibold text-white">Meet & greet inside arrivals <span className="font-normal text-brand-700">+{money(ex.meet_greet)}</span></span><span className="block text-sm text-ink-3">Your driver waits inside with a name sign and helps with your bags.</span></span>
               </label>
             )}
             <details className="group rounded-xl border border-line bg-black/20 p-4 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex cursor-pointer items-center justify-between font-semibold text-white">More options<span className="text-sm font-normal text-ink-3 group-open:hidden">Help with bags, wake-up call</span></summary>
               <div className="mt-4 space-y-4">
                 <YesNo id="ask-help" question="Need help with your bags?" sub="Your driver carries them for you." value={ask.help} onChange={setAskKey('help')}>
-                  <Pills name="assistBags" value={v.assistBags} onChange={(x) => f.put('assistBags', x)} required options={[['door', `To the door (${money(ADDONS.assistBags)})`], ['heavy', `Stairs or 4+ heavy bags (${money(ADDONS.assistBagsHeavy)})`]]} />
+                  <Pills name="assistBags" value={v.assistBags} onChange={(x) => f.put('assistBags', x)} required options={[['door', `To the door (${money(ex.assist_door)})`], ['heavy', `Stairs or 4+ heavy bags (${money(ex.assist_heavy)})`]]} />
                 </YesNo>
-                <Check f={f} name="wakeUpCall">Wake-up call before an early pickup ({money(ADDONS.wakeUpCall)})</Check>
+                <Check f={f} name="wakeUpCall">Wake-up call before an early pickup ({money(ex.wake_up)})</Check>
               </div>
             </details>
           </div>
@@ -590,11 +617,11 @@ export default function BookingForm() {
                 <span><b>Prepaid booking.</b> We’ll confirm the price, then email you a secure link to pay by card.</span>
               </p>
             )}
-            <p className="mt-3 text-xs text-ink-3">{WAITING_TERMS} Gratuity not included. See <Link to="/schedule/">all prices</Link>.</p>
+            <p className="mt-3 text-xs text-ink-3">{waitingTerms(rates)} Gratuity not included. See <Link to="/schedule/">all prices</Link>.</p>
           </div>
 
           <Check f={f} name="agreeTerms" required>
-            I agree to the <Link to="/refund-policy/">Terms of Service and Refund Policy</Link>, and that waiting time beyond the free waiting period ({PRICING.waiting.freeAirportMin} minutes after landing for airport pickups, {PRICING.waiting.freeOtherMin} minutes for other pickups) is billed at ${PRICING.waiting.perMinute.toFixed(2)} per minute and {payNow ? 'charged to the card I pay with' : 'added to my fare'}, along with any additional services used during the ride.
+            I agree to the <Link to="/refund-policy/">Terms of Service and Refund Policy</Link>, and that waiting time beyond the free waiting period ({wait.free_airport_min} minutes after landing for airport pickups, {wait.free_other_min} minutes for other pickups) is billed at ${wait.per_minute.toFixed(2)} per minute and {payNow ? 'charged to the card I pay with' : 'added to my fare'}, along with any additional services used during the ride.
           </Check>
           <FormStatus f={f} />
         </div>

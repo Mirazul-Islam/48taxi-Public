@@ -1,21 +1,32 @@
 import { useMemo, useState } from 'react';
 import { useForm, Input, Select, Textarea, Honeypot, FormStatus, SubmitButton } from './form-kit.jsx';
 import { business, telHref } from '../data/site.js';
+import { parkRates, DEFAULT_RATES } from '../lib/pricing.js';
+import { useRates } from '../lib/rates.js';
 
 /* Park & Travel: park at our Sackville yard, ride to Halifax Stanfield with 48 Taxi.
    The request lands in Netlify Forms and, when the admin app is connected, in its bookings list
    as an airport ride (see netlify/functions/submission-created.mjs). Nothing is charged here. */
 
-export const PARK_RATE = 1; // per day, standard car or SUV, with a 48 Taxi ride
-export const PARK_RIDE = 48; // flat, each way, before tax
-export const PARK_ADDONS = [
-  ['wash', 'Exterior hand wash', 39, 'Wash, rinse and dry. Road salt and winter grime removed before you get back.'],
-  ['interior', 'Interior cleaning', 69, 'Vacuum, wipe down of dash, console and door panels, glass cleaned inside.'],
-  ['detail', 'Full detail, inside and out', 149, 'Everything above plus mats shampooed, trim dressed and a wax finish.'],
-  ['winter', 'Winter ready pickup', 20, 'Snow and ice cleared and the car started to warm up before you arrive.'],
-  ['battery', 'Battery check and boost', 25, 'We make sure it starts before you land, not after.'],
-  ['fuel', 'Fuel top up on return', 15, 'Service fee only. Fuel is billed at the pump price on your receipt.'],
+// Prices are set by the office in the admin app (Prices tab → Park & Travel); these are the defaults.
+const ADDON_TEXT = [
+  ['wash', 'Exterior hand wash', 'Wash, rinse and dry. Road salt and winter grime removed before you get back.'],
+  ['interior', 'Interior cleaning', 'Vacuum, wipe down of dash, console and door panels, glass cleaned inside.'],
+  ['detail', 'Full detail, inside and out', 'Everything above plus mats shampooed, trim dressed and a wax finish.'],
+  ['winter', 'Winter ready pickup', 'Snow and ice cleared and the car started to warm up before you arrive.'],
+  ['battery', 'Battery check and boost', 'We make sure it starts before you land, not after.'],
+  ['fuel', 'Fuel top up on return', 'Service fee only. Fuel is billed at the pump price on your receipt.'],
 ];
+/** Park & Travel prices from the office's rates: { rate, ride, addons: [[key, label, price, text]] }. */
+export function parkPrices(rates) {
+  const p = parkRates(rates);
+  return { rate: p.per_day, ride: p.ride, addons: ADDON_TEXT.map(([k, l, t]) => [k, l, p[k], t]) };
+}
+export function useParkPrices() {
+  return parkPrices(useRates());
+}
+export const PARK_RATE = DEFAULT_RATES.park.per_day;
+export const PARK_RIDE = DEFAULT_RATES.park.ride;
 const RIDES = [['both', 'Both ways, to and from YHZ', 2], ['to', 'To the airport only', 1], ['from', 'From the airport only', 1], ['none', 'No ride, I have my own way', 0]];
 const VTYPES = ['Car or sedan', 'SUV or crossover', 'Pickup truck', 'Van or minivan', 'Oversized, trailer or RV'];
 const money = (n) => `$${Number(n).toLocaleString('en-CA', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
@@ -35,6 +46,7 @@ function Step({ n, title, children, className = 'grid gap-4 sm:grid-cols-2' }) {
 export function ParkTravelForm() {
   const f = useForm('park-travel', { rides: 'both', vehicleType: 'Car or sedan', passengers: '1', bags: '1' });
   const [addons, setAddons] = useState([]);
+  const { rate: PARK_RATE, ride: PARK_RIDE, addons: PARK_ADDONS } = useParkPrices();
   const v = f.values;
   const today = new Date().toISOString().slice(0, 10);
   const days = useMemo(() => {
@@ -98,7 +110,7 @@ export function ParkTravelForm() {
           <Input f={f} name="make" label="Make (optional)" />
           <Input f={f} name="model" label="Model (optional)" />
           <Input f={f} name="colour" label="Colour (optional)" />
-          {large && <p className="rounded-xl bg-brand-50 p-3 text-sm sm:col-span-2">A vehicle this size takes more than one standard spot, so the daily rate is a little higher than $1. Send the form and we’ll call with the exact price, or call <a href={telHref}>{business.phone.display}</a>.</p>}
+          {large && <p className="rounded-xl bg-brand-50 p-3 text-sm sm:col-span-2">A vehicle this size takes more than one standard spot, so the daily rate is a little higher than {money(PARK_RATE)}. Send the form and we’ll call with the exact price, or call <a href={telHref}>{business.phone.display}</a>.</p>}
         </Step>
         <details className="card group">
           <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-white">

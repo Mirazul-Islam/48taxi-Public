@@ -1,7 +1,8 @@
 // 48 Taxi & Limo pricing: the ONE place fares are worked out.
 // Used by the booking form, the fare estimator, the price pages and the Netlify fare-estimate
 // function. The office sets the numbers in the admin app (Prices tab): per km, minimum, long
-// trips, extra stops, each car's surcharge, hourly rates and tour prices. The site loads them
+// trips, extra stops, each car's surcharge, extras (seats, pets, meet & greet…), waiting time,
+// hourly rates, each tour's price and Park & Travel. The site loads them
 // (src/lib/rates.js) and passes them in as `rates`; the numbers below are the defaults until then.
 // The admin works website prices out again with the same rules (its src/shared/rates.ts).
 // Source: "48 Taxi & Limo: Pricing Guide" (proposed November 2026).
@@ -45,10 +46,18 @@ export const HOURLY_CLASSES = [
 export const DEFAULT_RATES = {
   distance: { per_km: PRICING.perKm, minimum: PRICING.minimumFare, long_km: PRICING.longDistanceKm, long_per_km: 2.5, per_stop: PRICING.perStop },
   surcharges: Object.fromEntries(VEHICLES.map((v) => [v.model, v.surcharge])),
+  // Extras, waiting time and Park & Travel: keys as in the admin's src/shared/rates.ts.
+  extras: { meet_greet: 20, seat: 10, infant_seat: 15, wake_up: 2, assist_door: 10, assist_heavy: 20, pet: 10, oversize: 10, delivery: 15 },
+  waiting: { per_minute: 0.75, free_airport_min: 30, free_other_min: 10 },
   hourly: { sedan: 60, compact_suv: 70, suv: 90, luxury_suv: 150 },
   tour_default: 200,
   tours: {},
+  park: { per_day: 1, ride: 48, wash: 39, interior: 69, detail: 149, winter: 20, battery: 25, fuel: 15 },
 };
+/** Extras (meet & greet, seats, pets…), waiting time and Park & Travel prices, from the office's rates. */
+export const extrasRates = (rates) => ({ ...DEFAULT_RATES.extras, ...(rates?.extras || {}) });
+export const waitingRates = (rates) => ({ ...DEFAULT_RATES.waiting, ...(rates?.waiting || {}) });
+export const parkRates = (rates) => ({ ...DEFAULT_RATES.park, ...(rates?.park || {}) });
 /** Per km, minimum, long trips and stops, from the office's rates. */
 export const distanceRates = (rates) => ({ ...DEFAULT_RATES.distance, ...(rates?.distance || {}) });
 export const hourlyClassFor = (model) => HOURLY_CLASSES.find((c) => c.cars.includes(model)) || HOURLY_CLASSES[0];
@@ -68,38 +77,41 @@ export const vehicleFor = (model, rates) => {
 /** The cars with the office's surcharges. */
 export const vehiclesWith = (rates) => VEHICLES.map((v) => vehicleFor(v.model, rates));
 
-export const ADDONS = {
-  meetGreet: 20,
-  seat: 10, // child / booster seat, per seat
-  infantSeat: 15, // infant rear-facing seat
-  wakeUpCall: 2,
-  delivery: 15, // per drop during a ride
-  assistBags: 10, // to the door
-  assistBagsHeavy: 20, // stairs, or 4+ heavy bags
-  pet: 10, // per pet carrier, covers cleaning
-  oversize: 10, // sports / oversize item or golf bag
-};
+const usd = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
-// Price list as shown on the website.
-export const ADDON_LIST = [
-  ['Extra stop', '$5 per stop', 'Add $10 if the stop runs over 5 minutes'],
-  ['Meet & greet', '$20', 'Driver parks and waits inside arrivals with a name sign'],
-  ['Child / booster seat', '$10 per seat', 'Infant rear-facing seat $15'],
-  ['Wake-up call', '$2', ''],
-  ['Deliveries', '$15 per drop', 'During a ride. A standalone delivery uses the normal fare formula'],
-  ['Assist with bags', '$10', 'To the door. $20 for stairs or 4 or more heavy bags'],
-  ['Pet carrier (dog or cat)', '$10 per pet', 'Covers cleaning'],
-  ['Sports / oversize item, golf bag', '$10 per item', ''],
-  ['Personal item, carry-on, check-in bags', 'Free', 'Standard luggage is included'],
-  ['Stroller, garment case', 'Free', ''],
-];
+/** Price list as shown on the website, from the office's rates. */
+export function addonList(rates) {
+  const e = extrasRates(rates);
+  const d = distanceRates(rates);
+  return [
+    ['Extra stop', `${usd(d.per_stop)} per stop`, `Add $${PRICING.longStopExtra} if the stop runs over 5 minutes`],
+    ['Meet & greet', usd(e.meet_greet), 'Driver parks and waits inside arrivals with a name sign'],
+    ['Child / booster seat', `${usd(e.seat)} per seat`, `Infant rear-facing seat ${usd(e.infant_seat)}`],
+    ['Wake-up call', usd(e.wake_up), ''],
+    ['Deliveries', `${usd(e.delivery)} per drop`, 'During a ride. A standalone delivery uses the normal fare formula'],
+    ['Assist with bags', usd(e.assist_door), `To the door. ${usd(e.assist_heavy)} for stairs or 4 or more heavy bags`],
+    ['Pet (dog, cat or other)', `${usd(e.pet)} per pet`, 'Covers cleaning'],
+    ['Sports / oversize item, golf bag', `${usd(e.oversize)} per item`, ''],
+    ['Personal item, carry-on, check-in bags', 'Free', 'Standard luggage is included'],
+    ['Stroller, garment case', 'Free', ''],
+  ];
+}
 
-export const WAITING_LIST = [
-  ['Airport pickup', '30 minutes after the flight lands', '$0.75/min ($45/hour)'],
-  ['All other pickups', '10 minutes after the scheduled time', '$0.75/min ($45/hour)'],
-];
+/** Waiting time rows for the price pages. */
+export function waitingList(rates) {
+  const w = waitingRates(rates);
+  const after = `$${w.per_minute.toFixed(2)}/min (${usd(Math.round(w.per_minute * 60 * 100) / 100)}/hour)`;
+  return [
+    ['Airport pickup', `${w.free_airport_min} minutes after the flight lands`, after],
+    ['All other pickups', `${w.free_other_min} minutes after the scheduled time`, after],
+  ];
+}
 
-export const WAITING_TERMS = 'Waiting time beyond the free waiting period (30 minutes after landing for airport pickups, 10 minutes for other pickups) is billed at $0.75 per minute, and is added to the fare along with any additional services used during the ride.';
+/** The waiting-time sentence under the booking form's price. */
+export function waitingTerms(rates) {
+  const w = waitingRates(rates);
+  return `Waiting time beyond the free waiting period (${w.free_airport_min} minutes after landing for airport pickups, ${w.free_other_min} minutes for other pickups) is billed at $${w.per_minute.toFixed(2)} per minute, and is added to the fare along with any additional services used during the ride.`;
+}
 
 const cents = (n) => Math.round(n * 100) / 100;
 
@@ -142,16 +154,17 @@ export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTr
   }
   add(`${v.model} surcharge${legs > 1 ? ' × 2 legs' : ''}`, v.surcharge * legs, 'vehicle');
   add(`Extra stops × ${stops}`, stops * d.per_stop, 'stops');
-  if (extras.meetGreet) add('Meet & greet', ADDONS.meetGreet);
+  const e = extrasRates(rates);
+  if (extras.meetGreet) add('Meet & greet', e.meet_greet);
   const s = extras.seats || {};
   const std = (s.highback || 0) + (s.backless || 0);
-  add(`Booster seats × ${std}`, std * ADDONS.seat);
-  add(`Infant seats × ${s.infant || 0}`, (s.infant || 0) * ADDONS.infantSeat);
-  if (extras.wakeUpCall) add('Wake-up call', ADDONS.wakeUpCall);
-  if (extras.assistBags === 'door') add('Assist with bags', ADDONS.assistBags);
-  if (extras.assistBags === 'heavy') add('Assist with bags (stairs / 4+ heavy bags)', ADDONS.assistBagsHeavy);
-  add(`Pet carriers × ${extras.pets || 0}`, (extras.pets || 0) * ADDONS.pet);
-  add(`Sports / oversize items × ${extras.oversize || 0}`, (extras.oversize || 0) * ADDONS.oversize);
+  add(`Booster seats × ${std}`, std * e.seat);
+  add(`Infant seats × ${s.infant || 0}`, (s.infant || 0) * e.infant_seat);
+  if (extras.wakeUpCall) add('Wake-up call', e.wake_up);
+  if (extras.assistBags === 'door') add('Assist with bags', e.assist_door);
+  if (extras.assistBags === 'heavy') add('Assist with bags (stairs / 4+ heavy bags)', e.assist_heavy);
+  add(`Pets × ${extras.pets || 0}`, (extras.pets || 0) * e.pet);
+  add(`Sports / oversize items × ${extras.oversize || 0}`, (extras.oversize || 0) * e.oversize);
 
   // Hourly and tours: the set price plus extras. Without a price (a custom tour) only the extras.
   const shown = base || extrasOnly ? lines.filter((l) => l.kind === 'extra') : lines;

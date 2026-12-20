@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { VEHICLES, DEFAULT_VEHICLE, ADDON_LIST, WAITING_LIST, EXAMPLE_TRIPS, tripFare, quote } from '../lib/pricing.js';
+import { VEHICLES, DEFAULT_VEHICLE, addonList, waitingList, EXAMPLE_TRIPS, tripFare, quote } from '../lib/pricing.js';
 import { requestRoute } from '../lib/estimate.js';
 import { mapsFailed, isYhzText } from '../lib/maps.js';
 import AddressInput, { isPicked, addrText } from './AddressInput.jsx';
@@ -46,13 +46,14 @@ export function VehicleTable() {
 }
 
 export function AddonTable() {
+  const rates = useRates();
   return (
     <div className="overflow-hidden rounded-xl border border-line">
       <table className="table">
         <caption className="sr-only">Additional services</caption>
         <thead><tr><th>Service</th><th className="text-right">Price</th></tr></thead>
         <tbody>
-          {ADDON_LIST.map(([k, v, note]) => (
+          {addonList(rates).map(([k, v, note]) => (
             <tr key={k}><td><span className="text-white">{k}</span>{note && <span className="block text-sm text-ink-3">{note}</span>}</td><td className="whitespace-nowrap text-right font-semibold tabular-nums">{v}</td></tr>
           ))}
         </tbody>
@@ -62,12 +63,13 @@ export function AddonTable() {
 }
 
 export function WaitingTable() {
+  const rates = useRates();
   return (
     <div className="overflow-hidden rounded-xl border border-line">
       <table className="table">
         <caption className="sr-only">Waiting time</caption>
         <thead><tr><th>Pickup</th><th>Free waiting</th><th className="text-right">After that</th></tr></thead>
-        <tbody>{WAITING_LIST.map(([a, b, c]) => <tr key={a}><td className="text-white">{a}</td><td className="text-ink-2">{b}</td><td className="text-right tabular-nums">{c}</td></tr>)}</tbody>
+        <tbody>{waitingList(rates).map(([a, b, c]) => <tr key={a}><td className="text-white">{a}</td><td className="text-ink-2">{b}</td><td className="text-right tabular-nums">{c}</td></tr>)}</tbody>
       </table>
     </div>
   );

@@ -66,7 +66,7 @@ export const airlines = [
 
 export const luggageTypes = [
   ['personal', 'Personal item'], ['carryon', 'Small carry-on'], ['checkedMedium', 'Check-in (medium)'], ['checkedLarge', 'Check-in (large)'],
-  ['oversize', 'Sports / oversize'], ['garment', 'Garment case'], ['petDog', 'Pet carrier (dog)'], ['petCat', 'Pet carrier (cat)'],
+  ['oversize', 'Sports / oversize'], ['garment', 'Garment case'], ['petDog', 'Dog'], ['petCat', 'Cat'], ['petOther', 'Other pet'],
   ['golf', 'Golf bag'], ['stroller', 'Stroller'],
 ];
 

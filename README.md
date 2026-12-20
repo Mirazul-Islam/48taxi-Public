@@ -67,6 +67,19 @@ npm run frames -- path/to/clip.mp4 --frames 120 --focus 0.6
 
 Visitors with "reduce motion" turned on see a still photo with the call to action instead.
 
+## Prices come from the admin app
+
+Every price on the site (distance fares, car surcharges, extras such as seats, pets and meet &
+greet, waiting time, hourly rates, each tour, and Park & Travel) is set in the admin app's
+**Prices** tab. The site loads them through `/api/rates` (cached about a minute); the defaults in
+`src/lib/pricing.js` are used in the pre-rendered pages and if the admin can't be reached. Some
+sentences in the FAQs and guides have numbers written in; update those by hand if the rates change.
+
+**Pets:** the booking form asks Dog / Cat / Other pet (with "Which animal?" for other) and how the
+pet travels (soft carrier, hard carrier or crate, or on a leash). It goes to the office in the
+luggage line, e.g. "Pets: Dog × 1, Other pet (Rabbit) × 1 (hard carrier or crate)", at the
+office's price per pet.
+
 ## Vehicle, luggage and seat pictures (license before going public)
 
 The booking form and the homepage fleet use cut-out pictures (transparent backgrounds) in `public/images/car-*` and `public/images/item-*`. For this demo they were copied from the same sources the current 48taxi.co booking form uses. **They belong to those sites, so get permission or licensed replacements before the site goes public.** Model years follow the current site.
