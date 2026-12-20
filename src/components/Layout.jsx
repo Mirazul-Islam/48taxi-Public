@@ -156,7 +156,7 @@ export function Footer() {
           <address className="mt-8 space-y-3 text-[15px] not-italic">
             <a href={telHref} className="flex items-center gap-3 text-xl font-semibold text-white no-underline hover:text-brand-700"><Icon name="phone" className="h-5 w-5 text-brand-700" />{business.phone.display}</a>
             <a href={whatsappHref()} target="_blank" rel="noopener" className="flex items-center gap-3 text-ink-2 no-underline hover:text-white"><WhatsAppIcon className="h-5 w-5 text-[#25D366]" />WhatsApp {business.phone.display}</a>
-            <p className="pl-8 text-sm"><a href={`tel:${business.phone2.tel}`} className="text-ink-2 no-underline hover:text-white">{business.phone2.display}</a> · <a href={`tel:${business.tollFree.tel}`} className="text-ink-2 no-underline hover:text-white">{business.tollFree.display}</a></p>
+            <p className="pl-8 text-sm"><a href={`tel:${business.phone2.tel}`} className="text-ink-2 no-underline hover:text-white">{business.phone2.display}</a></p>
             <a href={`mailto:${business.email}`} className="flex items-center gap-3 text-ink-2 no-underline hover:text-white"><Icon name="mail" className="h-5 w-5 text-brand-700" />{business.email}</a>
             <span className="flex items-start gap-3"><Icon name="pin" className="mt-0.5 h-5 w-5 flex-none text-brand-700" />{fullAddress}</span>
             <span className="flex items-center gap-3"><Icon name="clock" className="h-5 w-5 text-brand-700" />{business.hours}</span>

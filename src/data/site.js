@@ -10,11 +10,10 @@ export const business = {
   tagline: 'Halifax taxi, airport transfers and limo service',
   phone: { display: '(902) 789-7777', tel: '+19027897777' },
   phone2: { display: '(902) 488-8882', tel: '+19024888882' },
-  tollFree: { display: '1 (866) 482-9090', tel: '+18664829090' },
   email: 'info@48taxi.co',
   address: {
-    street: '344 Sackville Drive',
-    locality: 'Lower Sackville',
+    street: '169 Regency Park Drive',
+    locality: 'Halifax',
     region: 'NS',
     regionName: 'Nova Scotia',
     country: 'CA',
@@ -51,3 +50,6 @@ export const telHref = `tel:${business.phone.tel}`;
 // WhatsApp uses the main number. Optional message pre-fills the chat.
 export const whatsappHref = (text = 'Hi 48 Taxi, I’d like to book a ride.') => `https://wa.me/${business.phone.tel.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 export const fullAddress = `${business.address.street}, ${business.address.locality}, ${business.address.regionName}`;
+
+// The Park & Travel lot is a separate place from the office.
+export const parkLotAddress = '344 Sackville Drive, Lower Sackville, Nova Scotia';

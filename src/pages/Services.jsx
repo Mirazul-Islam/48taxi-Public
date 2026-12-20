@@ -4,7 +4,7 @@ import { faqsFor } from '../lib/seo.js';
 import { vehicles, hotels } from '../data/content.js';
 import { groupDiscount, fareNotes } from '../data/fares.js';
 import { useHourlyList } from '../lib/rates.js';
-import { business, telHref, fullAddress } from '../data/site.js';
+import { business, telHref, parkLotAddress } from '../data/site.js';
 import { ParkTravelForm, useParkPrices } from '../components/ParkTravelForm.jsx';
 
 /* ---------------- /park-and-travel/ ---------------- */
@@ -18,7 +18,7 @@ export function ParkTravel() {
   return (
     <>
       <PageHero path={path} eyebrow="Park & Travel · Sackville, Nova Scotia" title="Park & Travel near Halifax airport for $1 a day" img="sackville-yard-winter" imgAlt="The gated Park & Travel yard at 344 Sackville Drive in winter" actions={false}>
-        <p>Leave your car for a dollar a day and we drive you to the terminal. Park in our private, gated, camera-monitored yard at <b className="text-white">{fullAddress}</b>, then ride to Halifax Stanfield (YHZ) with 48 Taxi &amp; Limo for a flat <b className="text-white">${PARK_RIDE} plus tax</b>. No contract, no paperwork, no reservation minimum.</p>
+        <p>Leave your car for a dollar a day and we drive you to the terminal. Park in our private, gated, camera-monitored yard at <b className="text-white">{parkLotAddress}</b>, then ride to Halifax Stanfield (YHZ) with 48 Taxi &amp; Limo for a flat <b className="text-white">${PARK_RIDE} plus tax</b>. No contract, no paperwork, no reservation minimum.</p>
         <div className="mt-7 flex flex-wrap gap-3"><a href="#reserve" className="btn-primary">Reserve your spot</a><CallButton /></div>
         <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">{stat(`$${PARK_RATE} / day`, 'Standard car, with a 48 Taxi ride')}{stat(`$${PARK_RIDE} + tax`, 'Flat ride to YHZ, each way')}{stat('20 min', 'From our gate to the terminal')}{stat('24 hours', 'Get back to your car any time')}</div>
       </PageHero>

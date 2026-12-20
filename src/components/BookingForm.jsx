@@ -452,7 +452,8 @@ export default function BookingForm() {
                     <>
                       <Input f={f} name="returnDate" type="date" label="Return date" required min={v.pickupDate || today || undefined} />
                       <Input f={f} name="returnTime" type="time" label="Return pickup time" required />
-                      {isAirport && v.airportDirection === 'to' && <Input f={f} name="returnFlightNumber" label="Return flight number" inputMode="numeric" className="sm:col-span-2" hint="So we can track your flight home." />}
+                      {isAirport && <Input f={f} name="returnFlightNumber" label="Return flight number" required autoCapitalize="characters" placeholder="e.g. AC 603" className="sm:col-span-2"
+                        hint={v.airportDirection === 'to' ? 'Your flight back to Halifax. We track it so your driver is there when you land.' : 'Your flight out of Halifax, so we time your pickup.'} />}
                       <label className="flex items-center gap-3 text-[15px] text-ink-2 sm:col-span-2">
                         <input type="checkbox" checked={diffReturn} onChange={(e) => setDiffReturn(e.target.checked)} className="h-4 w-4 accent-brand-700" />
                         Coming back from a different address
