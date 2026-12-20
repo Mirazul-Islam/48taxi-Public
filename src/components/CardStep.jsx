@@ -76,16 +76,32 @@ async function mountBox(publishableKey, node, options, onReady, onBroken) {
   return { stripe, elements, destroy: () => el.destroy() };
 }
 
+/** Tells the office why a card didn't go through (shown on the booking in the admin app). Best effort. */
+function reportFailure(api, error) {
+  if (!api) return;
+  const body = JSON.stringify({ message: String(error?.message || error || '').slice(0, 300), code: error?.decline_code || error?.code || '', type: error?.type || '' });
+  fetch(`${api}/failed`, { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {});
+}
+
 /** Puts the hold on the card (or pays) for the booking behind a pay link, with the card in the box. */
 async function chargeBooking({ stripe, elements }, api) {
   const { clientSecret } = await call(`${api}/intent`, 'POST');
-  const r = await stripe.confirmPayment({
-    elements,
-    clientSecret,
-    redirect: 'if_required',
-    confirmParams: { return_url: `${api}/return` },
-  });
-  if (r.error) return { ok: false, validation: r.error.type === 'validation_error', message: r.error.message || 'The payment didn’t go through.' };
+  let r;
+  try {
+    r = await stripe.confirmPayment({
+      elements,
+      clientSecret,
+      redirect: 'if_required',
+      confirmParams: { return_url: `${api}/return` },
+    });
+  } catch (e) {
+    reportFailure(api, e);
+    throw e;
+  }
+  if (r.error) {
+    if (r.error.type !== 'validation_error') reportFailure(api, r.error);
+    return { ok: false, validation: r.error.type === 'validation_error', message: r.error.message || 'The payment didn’t go through.' };
+  }
   const p = await call(`${api}/confirm`, 'POST').catch(() => null);
   return { ok: true, ref: p?.ref || '' };
 }
