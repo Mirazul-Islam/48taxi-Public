@@ -4,6 +4,17 @@
 import { FORMS } from '../../src/lib/forms.js';
 import { adminBase, adminConfigured, sendToAdmin } from '../lib/admin.mjs';
 
+/** The admin's payment link for this booking, on the admin address this site is set up with. */
+export function payLinkOn(admin, payUrl) {
+  if (!admin || typeof payUrl !== 'string') return null;
+  try {
+    const m = /^\/pay\/([\w-]{20,64})\/?$/.exec(new URL(payUrl).pathname);
+    return m ? `${admin}/pay/${m[1]}` : null;
+  } catch {
+    return null;
+  }
+}
+
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
@@ -41,8 +52,10 @@ export default async (req) => {
     const returnUrl = `${new URL(req.url).origin}/book-now/`;
     const { ref, payUrl, amountCents } = await sendToAdmin({ ...fields, returnUrl });
     const admin = adminBase();
-    // Only ever send the customer on to the admin app's own payment page.
-    const safePay = typeof payUrl === 'string' && payUrl.startsWith(`${admin}/pay/`) ? payUrl : null;
+    // Only ever send the customer on to the admin app's own payment page: take the link's token and
+    // put it on the admin address we know (the admin may build links on another address of its own,
+    // such as its Netlify URL or a custom domain).
+    const safePay = payLinkOn(admin, payUrl);
     return json(200, { ok: true, ref, payUrl: safePay, amountCents: Number.isInteger(amountCents) ? amountCents : null });
   } catch (e) {
     console.error('Could not reach the admin app:', e.message);
