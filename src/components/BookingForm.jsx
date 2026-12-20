@@ -5,9 +5,9 @@ import AddressInput, { addrText } from './AddressInput.jsx';
 import { YHZ, isYhzText } from '../lib/maps.js';
 import { tours, airlines, luggageTypes } from '../data/content.js';
 import { business } from '../data/site.js';
-import { VEHICLES, DEFAULT_VEHICLE, HOURS, hourlyRate, hourlyClassFor, tourPrice, quote, vehiclesWith, extrasRates, waitingRates, waitingTerms } from '../lib/pricing.js';
+import { VEHICLES, DEFAULT_VEHICLE, HOURS, hourlyRate, hourlyClassFor, tourPrice, quote, travelLine, baseRates, vehiclesWith, extrasRates, waitingRates, waitingTerms } from '../lib/pricing.js';
 import { useRates } from '../lib/rates.js';
-import { QuoteBreakdown, useRoute, displayLines } from './Pricing.jsx';
+import { QuoteBreakdown, useRoute, useBaseTravel, displayLines } from './Pricing.jsx';
 import { money } from '../data/fares.js';
 import { Cutout, ItemCounter } from './Visuals.jsx';
 import { Icon } from './ui.jsx';
@@ -238,7 +238,11 @@ export default function BookingForm() {
   const priced = byDistance || Boolean(base);
   const stopList = stops.filter((x) => addrText(x).trim());
   const route = useRoute({ pickup, dropoff, stops: stopList, vehicle: v.vehicle, roundTrip, enabled: byDistance });
+  // Distance from our base to the pickup and from the drop-off back (hourly and tours too).
+  const baseTrip = useBaseTravel({ pickup, end: dropoff, rates, enabled: byDistance || Boolean(base) });
+  const travel = baseTrip.status === 'ok' ? travelLine(rates, baseTrip.toKm, baseTrip.fromKm, roundTrip ? 2 : 1) : null;
   const q = quote({
+    travel,
     km: route.status === 'ok' ? route.km : null,
     vehicle: v.vehicle,
     stops: stopList.length,
@@ -348,7 +352,8 @@ export default function BookingForm() {
     : isHourly ? 'Time over what you booked is billed at the same hourly rate.'
       : isTour ? 'Private tour for your group, with pickup and drop-off included.'
     : route.status === 'unavailable' ? 'We couldn’t measure this route automatically. You pay the price shown now; if the exact fare is higher, we add the difference to your card after the ride.'
-      : roundTrip && diffReturn ? 'The return leg is priced as the same distance; we’ll adjust if your return addresses differ.' : undefined;
+      : roundTrip && diffReturn ? 'The return leg is priced as the same distance; we’ll adjust if your return addresses differ.'
+      : baseTrip.status === 'unavailable' ? `Pickups and drop-offs more than ${baseRates(rates).free_km} km from our base add $${baseRates(rates).per_km}/km; we’ll confirm it before charging.` : undefined;
 
   // A one-line price shown under steps 1 and 2.
   const pricePeek = !v.serviceType ? null

@@ -45,6 +45,8 @@ export const HOURLY_CLASSES = [
 ];
 export const DEFAULT_RATES = {
   distance: { per_km: PRICING.perKm, minimum: PRICING.minimumFare, long_km: PRICING.longDistanceKm, long_per_km: 2.5, per_stop: PRICING.perStop },
+  // Distance from our base: km past free_km to the pickup (and back from the drop-off), at per_km.
+  base: { address: '169 Regency Park Drive, Halifax, NS', free_km: 20, per_km: 2, back: true, airport: false },
   surcharges: Object.fromEntries(VEHICLES.map((v) => [v.model, v.surcharge])),
   // Extras, waiting time and Park & Travel: keys as in the admin's src/shared/rates.ts.
   extras: { meet_greet: 20, seat: 10, infant_seat: 15, wake_up: 2, assist_door: 10, assist_heavy: 20, pet: 10, oversize: 10, delivery: 15 },
@@ -59,6 +61,21 @@ export const extrasRates = (rates) => ({ ...DEFAULT_RATES.extras, ...(rates?.ext
 export const waitingRates = (rates) => ({ ...DEFAULT_RATES.waiting, ...(rates?.waiting || {}) });
 export const parkRates = (rates) => ({ ...DEFAULT_RATES.park, ...(rates?.park || {}) });
 /** Per km, minimum, long trips and stops, from the office's rates. */
+export const baseRates = (rates) => ({ ...DEFAULT_RATES.base, ...(rates?.base || {}) });
+
+/**
+ * The distance-from-base line for a quote, or null when there's nothing to add. toKm: base to the
+ * pickup; fromKm: drop-off back to base (only counted when the office charges the drive back).
+ * Worked out the same way as travelCents() in the admin's src/shared/rates.ts.
+ */
+export function travelLine(rates, toKm, fromKm, legs = 1) {
+  const b = baseRates(rates);
+  const over = (km) => (km && km > b.free_km ? km - b.free_km : 0);
+  const km = over(toKm) + (b.back ? over(fromKm) : 0);
+  if (!km || !b.per_km) return null;
+  return { label: `Distance from our base: ${(Math.round(km * 10) / 10).toFixed(1)} km past the free ${b.free_km} km × $${b.per_km}${legs > 1 ? ' × 2 rides' : ''}`, amount: km * b.per_km * legs };
+}
+
 export const distanceRates = (rates) => ({ ...DEFAULT_RATES.distance, ...(rates?.distance || {}) });
 export const hourlyClassFor = (model) => HOURLY_CLASSES.find((c) => c.cars.includes(model)) || HOURLY_CLASSES[0];
 export const hourlyRate = (rates, model) => (rates || DEFAULT_RATES).hourly[hourlyClassFor(model).key] ?? DEFAULT_RATES.hourly[hourlyClassFor(model).key];
@@ -135,7 +152,7 @@ export function tripFare(km, model, rates) {
  *   instead of by distance (the quote is then exact, with only the extras added).
  * Each line has a kind: 'distance' | 'vehicle' | 'stops' | 'base' | 'extra'.
  */
-export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTrip = false, extras = {}, extrasOnly = false, base = null, rates = null }) {
+export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTrip = false, extras = {}, extrasOnly = false, base = null, travel = null, rates = null }) {
   const v = vehicleFor(vehicle, rates);
   const d = distanceRates(rates);
   const legs = roundTrip ? 2 : 1;
@@ -169,6 +186,8 @@ export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTr
   // Hourly and tours: the set price plus extras. Without a price (a custom tour) only the extras.
   const shown = base || extrasOnly ? lines.filter((l) => l.kind === 'extra') : lines;
   if (base) shown.unshift({ label: base.label, amount: cents(base.amount), kind: 'base' });
+  // Distance from our base, for every kind of ride (unless it's only the extras of an unpriced tour).
+  if (travel && (base || !extrasOnly)) shown.push({ label: travel.label, amount: cents(travel.amount), kind: 'travel' });
   const total = cents(shown.reduce((t, l) => t + l.amount, 0));
   return { lines: shown, total, exact: base ? true : known, km: known && !base ? km : null, extrasOnly: extrasOnly && !base };
 }

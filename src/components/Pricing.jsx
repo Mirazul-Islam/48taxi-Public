@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { VEHICLES, DEFAULT_VEHICLE, addonList, waitingList, EXAMPLE_TRIPS, tripFare, quote } from '../lib/pricing.js';
+import { VEHICLES, DEFAULT_VEHICLE, addonList, waitingList, EXAMPLE_TRIPS, tripFare, quote, baseRates } from '../lib/pricing.js';
 import { requestRoute } from '../lib/estimate.js';
 import { mapsFailed, isYhzText } from '../lib/maps.js';
 import AddressInput, { isPicked, addrText } from './AddressInput.jsx';
@@ -126,6 +126,33 @@ export function useRoute({ pickup, dropoff, stops = [], vehicle, roundTrip, enab
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return route;
+}
+
+/**
+ * Distance from our base: the drive from the office to the pickup and from the drop-off back.
+ * Returns { status: 'idle' | 'loading' | 'ok' | 'unavailable', toKm, fromKm }.
+ */
+export function useBaseTravel({ pickup, end, rates, enabled = true }) {
+  const b = baseRates(rates);
+  const [state, setState] = useState({ status: 'idle', toKm: null, fromKm: null });
+  const last = end && addrText(end).trim() ? end : pickup;
+  const counted = (a) => b.airport || !isYhzText(addrText(a));
+  const ready = enabled && b.per_km > 0 && routable(pickup) && routable(last);
+  const key = ready ? [b.address, b.back, b.airport, pointKey(pickup), pointKey(last)].join('|') : '';
+  useEffect(() => {
+    if (!key) { setState({ status: 'idle', toKm: null, fromKm: null }); return undefined; }
+    let live = true;
+    setState((x) => ({ ...x, status: 'loading' }));
+    const t = setTimeout(async () => {
+      const to = counted(pickup) ? await requestRoute({ pickup: b.address, dropoff: pickup }) : { km: 0 };
+      const from = b.back && counted(last) ? await requestRoute({ pickup: last, dropoff: b.address }) : { km: 0 };
+      if (!live) return;
+      setState(to && from ? { status: 'ok', toKm: to.km, fromKm: from.km } : { status: 'unavailable', toKm: null, fromKm: null });
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return state;
 }
 
 /** Link into the booking form with the trip already filled in (addresses keep their map position). */
