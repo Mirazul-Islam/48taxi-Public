@@ -20,6 +20,7 @@ const nav = [
     ],
   },
   { to: '/guides/', label: 'Guides' },
+  { to: '/my-reservation/', label: 'My reservation' },
   { to: '/contact/', label: 'Contact' },
 ];
 
@@ -121,7 +122,7 @@ const footerCols = [
     title: 'Rides',
     links: [
       ['/halifax-airport-taxi/', 'Halifax airport taxi'], ['/halifax-limo-service/', 'Limo service'], ['/airport-shuttle-halifax/', 'Airport shuttle alternative'], ['/park-and-travel/', 'Park & Travel, Sackville'],
-      ['/tour/', 'Tours'], ['/tour/peggys-cove/', 'Peggy’s Cove tour'], ['/corporate-hotel-transportation/', 'Corporate & hotels'], ['/book-now/', 'Book now'],
+      ['/tour/', 'Tours'], ['/tour/peggys-cove/', 'Peggy’s Cove tour'], ['/corporate-hotel-transportation/', 'Corporate & hotels'], ['/book-now/', 'Book now'], ['/my-reservation/', 'My reservation'],
     ],
   },
   {
@@ -142,7 +143,7 @@ const footerCols = [
     title: 'Company',
     links: [
       ['/about/', 'About'], ['/careers/', 'Careers'], ['/affiliate/', 'Affiliates & partners'], ['/contact/', 'Contact'],
-      ['/privacy-policy/', 'Privacy policy'], ['/refund-policy/', 'Refund policy & terms'], ['/return-policy-cancellation-policy/', 'Vouchers & cancellations'],
+      ['/privacy-policy/', 'Privacy policy'], ['/refund-policy/', 'Refund policy & terms'], ['/return-policy-cancellation-policy/', 'Ride credit & cancellations'],
     ],
   },
 ];

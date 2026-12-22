@@ -66,6 +66,14 @@
 
 # Friendly aliases people (and old links) are likely to type
 [[redirects]]
+  from = "/my-booking/*"
+  to = "/my-reservation/"
+  status = 301
+[[redirects]]
+  from = "/reservation/*"
+  to = "/my-reservation/"
+  status = 301
+[[redirects]]
   from = "/prices/*"
   to = "/schedule/"
   status = 301

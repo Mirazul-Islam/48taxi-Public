@@ -332,6 +332,7 @@ export default function BookingForm() {
       <div ref={payRef} role="status" className="rounded-xl border border-green-700/50 bg-green-950/60 p-5">
         <p className="font-semibold text-green-100">Booking request sent. Thank you!</p>
         <p className="mt-1 text-green-100">Your booking number is <b>{paidRef}</b>. Your card is held, not charged: we’ll confirm your ride shortly by your preferred contact method, and only charge your card once it’s confirmed. If we can’t take it, the hold is released.</p>
+        {paidRef !== 'received' && <p className="mt-2 text-green-100"><Link to={`/my-reservation/?ref=${encodeURIComponent(paidRef)}`} className="font-semibold text-green-100">Check, reschedule or cancel this ride</Link></p>}
         <button type="button" className="mt-3 text-sm font-semibold text-green-100 underline" onClick={() => window.location.assign(window.location.pathname)}>Book another ride</button>
       </div>
     );
@@ -344,7 +345,7 @@ export default function BookingForm() {
     );
   }
   if (f.status === 'done') {
-    return <FormStatus f={f} title="Booking request received" done="Thanks! We’ll confirm your ride and price shortly, then email you a secure link to pay by card. Nothing has been charged yet." />;
+    return <FormStatus f={f} title="Booking request received" done={priced && promo && payCents < 50 ? 'Thanks! Your code covers the whole price, so there’s nothing to pay. We’ll confirm your ride shortly.' : 'Thanks! We’ll confirm your ride and price shortly, then email you a secure link to pay by card. Nothing has been charged yet.'} />;
   }
 
   const priceNote = isTour && !base
@@ -627,7 +628,7 @@ export default function BookingForm() {
           </div>
 
           <Check f={f} name="agreeTerms" required>
-            I agree to the <Link to="/refund-policy/">Terms of Service and Refund Policy</Link>, and that waiting time beyond the free waiting period ({wait.free_airport_min} minutes after landing for airport pickups, {wait.free_other_min} minutes for other pickups) is billed at ${wait.per_minute.toFixed(2)} per minute and {payNow ? 'charged to the card I pay with' : 'added to my fare'}, along with any additional services used during the ride.
+            I agree to the <Link to="/refund-policy/">Terms of Service and Refund Policy</Link>, including that cancelled rides get credit and not refunds, and that waiting time beyond the free waiting period ({wait.free_airport_min} minutes after landing for airport pickups, {wait.free_other_min} minutes for other pickups) is billed at ${wait.per_minute.toFixed(2)} per minute and {payNow ? 'charged to the card I pay with' : 'added to my fare'}, along with any additional services used during the ride.
           </Check>
           <FormStatus f={f} />
         </div>
