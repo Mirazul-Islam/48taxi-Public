@@ -73,10 +73,10 @@ export default function Reservation() {
 
   return (
     <>
-      <PageHero path="/my-reservation/" eyebrow="Your ride" title="My reservation" actions={false}>
+      <PageHero path="/my-reservation/" eyebrow="Your ride" title="My reservation" actions={false} compact>
         Enter your confirmation number and last name to see how your ride is going, or to ask us to cancel or reschedule it.
       </PageHero>
-      <section className="py-10 sm:py-14">
+      <section className="py-5 sm:py-10">
         <div className="wrap grid gap-8 lg:grid-cols-[1fr_320px]">
           <div className="min-w-0 space-y-6">
             <form className="card p-5 sm:p-8" onSubmit={(e) => { e.preventDefault(); look(); }}>

@@ -24,7 +24,19 @@ export function VehicleTable() {
   const rates = useRates();
   return (
     <div className="overflow-x-auto rounded-xl border border-line">
-      <table className="table min-w-[560px]">
+      {/* Phones: one row per car, so the price is never off the side of the screen. */}
+      <div className="sm:hidden">
+        <p className="border-b border-line px-4 py-3 text-sm text-ink-3">Example: YHZ to downtown Halifax</p>
+        <ul>
+          {VEHICLES.map((v) => (
+            <li key={v.model} className="flex items-center justify-between gap-4 border-b border-white/[0.06] px-4 py-3.5">
+              <span className="min-w-0"><span className="block font-medium text-white">{v.model}</span><span className="block text-sm text-ink-3">{v.cls} · up to {v.pax}</span></span>
+              <span className="flex-none text-lg font-semibold tabular-nums text-white">{money(tripFare(EXAMPLE.km, v.model, rates))}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <table className="table hidden min-w-[560px] sm:table">
         <caption className="sr-only">Vehicles and an example fare</caption>
         <thead>
           <tr><th>Class</th><th>Vehicle</th><th>Passengers</th><th className="text-right">YHZ to downtown Halifax</th></tr>
@@ -40,7 +52,7 @@ export function VehicleTable() {
           ))}
         </tbody>
       </table>
-      <p className="border-t border-line px-4 py-3 text-sm text-ink-3">Example one-way fares. Passenger counts are typical seating; vehicle selection depends on availability. Use the fare calculator for your exact trip.</p>
+      <p className="px-4 py-3 text-sm text-ink-3 sm:border-t sm:border-line">Example one-way fares. Passenger counts are typical seating; vehicle selection depends on availability. Use the fare calculator for your exact trip.</p>
     </div>
   );
 }
@@ -98,7 +110,7 @@ export function QuoteBreakdown({ q, minutes, note, vehicle, roundTrip }) {
         <p className="display text-4xl text-white">{money(q.total)} <span className="font-sans text-sm text-ink-3">CAD</span></p>
       </div>
       <p className="mt-2 text-sm text-ink-3">
-        {q.km ? `For your ${q.km} km route${minutes ? ` (about ${minutes} min drive)` : ''}.` : q.exact ? '' : 'Enter both addresses to see your exact fare.'}
+        {q.km ? `For your ${q.km} km route${minutes ? ` (about ${minutes} min drive)` : ''}.` : q.exact ? '' : 'Pick both addresses from the list to see your exact fare.'}
         {note ? `${q.km || !q.exact ? ' ' : ''}${note}` : ''}
       </p>
     </div>
