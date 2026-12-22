@@ -34,7 +34,7 @@ function HeroBooking() {
     navigate(`/book-now/?${q.toString()}`);
   };
   const tabs = [['airport', 'Airport'], ['p2p', 'City ride'], ['hourly', 'By the hour']];
-  const fieldCls = 'w-full bg-transparent text-[15px] text-white placeholder:text-ink-3 focus:outline-none';
+  const fieldCls = 'w-full min-w-0 bg-transparent text-[16px] sm:text-[15px] text-white placeholder:text-ink-3 focus:outline-none';
   return (
     <form onSubmit={submit} className="glass fade-up rounded-[28px] p-2 sm:p-2.5" style={{ '--d': '700ms' }} aria-label="Start a booking">
       <div role="tablist" aria-label="Ride type" className="flex gap-1 p-1">
@@ -42,26 +42,26 @@ function HeroBooking() {
           <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)} className={`rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${mode === k ? 'bg-white text-paper' : 'text-ink-2 hover:text-white'}`}>{l}</button>
         ))}
       </div>
-      <div className="grid gap-1 rounded-[22px] bg-black/35 p-1.5 md:grid-cols-[1.3fr_1.3fr_1fr_0.8fr_auto]">
-        <label className="rounded-2xl px-4 py-3 transition-colors focus-within:bg-white/[0.06] hover:bg-white/[0.04]">
+      <div className="grid gap-1 rounded-[22px] bg-black/35 p-1.5 max-md:grid-cols-2 md:grid-cols-[1.3fr_1.3fr_1fr_0.8fr_auto]">
+        <label className="rounded-2xl px-4 py-2.5 max-md:col-span-2 md:py-3 transition-colors focus-within:bg-white/[0.06] hover:bg-white/[0.04]">
           <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-sand">Pickup</span>
           <AddressInput className={fieldCls} placeholder={mode === 'airport' ? 'Address, or YHZ' : 'Pickup address'} value={v.pickup} onChange={setAddr('pickup')} airport={mode === 'airport'} />
         </label>
-        <label className="rounded-2xl px-4 py-3 transition-colors focus-within:bg-white/[0.06] hover:bg-white/[0.04]">
+        <label className="rounded-2xl px-4 py-2.5 max-md:col-span-2 md:py-3 transition-colors focus-within:bg-white/[0.06] hover:bg-white/[0.04]">
           <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-sand">{mode === 'hourly' ? 'Plan / notes' : 'Drop-off'}</span>
           {mode === 'hourly'
             ? <input className={fieldCls} placeholder="e.g. wedding, 4 hours" value={addrText(v.dropoff)} onChange={(e) => setAddr('dropoff')({ text: e.target.value })} />
             : <AddressInput className={fieldCls} placeholder={mode === 'airport' ? 'Halifax Stanfield, or YHZ' : 'Destination'} value={v.dropoff} onChange={setAddr('dropoff')} airport={mode === 'airport'} />}
         </label>
-        <label className="rounded-2xl px-4 py-3 transition-colors focus-within:bg-white/[0.06] hover:bg-white/[0.04]">
+        <label className="min-w-0 rounded-2xl px-4 py-2.5 md:py-3 transition-colors focus-within:bg-white/[0.06] hover:bg-white/[0.04]">
           <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-sand">Date</span>
           <input type="date" className={fieldCls} value={v.date} onChange={set('date')} />
         </label>
-        <label className="rounded-2xl px-4 py-3 transition-colors focus-within:bg-white/[0.06] hover:bg-white/[0.04]">
+        <label className="min-w-0 rounded-2xl px-4 py-2.5 md:py-3 transition-colors focus-within:bg-white/[0.06] hover:bg-white/[0.04]">
           <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-sand">Time</span>
           <input type="time" className={fieldCls} value={v.time} onChange={set('time')} />
         </label>
-        <button type="submit" className="btn-primary m-1 min-h-[56px] rounded-[18px] px-7">See fare <Arrow /></button>
+        <button type="submit" className="btn-primary m-1 max-md:col-span-2 min-h-[52px] md:min-h-[56px] rounded-[18px] px-7">See fare <Arrow /></button>
       </div>
     </form>
   );
@@ -94,23 +94,24 @@ function Hero() {
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/55 via-35% to-transparent to-70%" />
         <div className="absolute inset-0 bg-gradient-to-r from-paper/75 via-paper/25 to-transparent lg:from-paper lg:via-paper/40 lg:via-20% lg:to-transparent lg:to-50%" />
       </div>
-      <div className="wrap pb-10 pt-36 sm:pb-14">
+      <div className="wrap pb-24 pt-[5.5rem] sm:pb-14 sm:pt-36">
         <div className="flex items-end justify-between gap-10">
           <div className="max-w-4xl">
-            <p className="eyebrow fade-up" style={{ '--d': '100ms' }}>Halifax · Dartmouth · Halifax Stanfield (YHZ)</p>
+            <p className="eyebrow fade-up max-sm:!hidden" style={{ '--d': '100ms' }}>Halifax · Dartmouth · Halifax Stanfield (YHZ)</p>
             <MaskTitle
               text="Halifax taxi & airport limo,|<em>always on time.</em>"
-              className="display mt-6 text-[3.1rem] sm:text-[5.2rem] lg:text-[7rem]"
+              className="display text-[2.7rem] sm:mt-6 sm:text-[5.2rem] lg:text-[7rem]"
               delay={200}
             />
-            <p className="lede fade-up mt-7 max-w-xl" style={{ '--d': '550ms' }}>
-              A locally owned taxi and chauffeur company. Rides to Halifax Stanfield, private tours, and
-              long-distance trips across Nova Scotia, any hour of the day, with the price shown before you book.
+            <p className="lede fade-up mt-3 max-w-xl !text-[15px] !leading-normal sm:mt-7 sm:!text-lg sm:!leading-relaxed" style={{ '--d': '550ms' }}>
+              <span className="sm:hidden">Rides any hour of the day, with the price shown before you book.</span>
+              <span className="hidden sm:inline">A locally owned taxi and chauffeur company. Rides to Halifax Stanfield, private tours, and
+              long-distance trips across Nova Scotia, any hour of the day, with the price shown before you book.</span>
             </p>
           </div>
           <Badge />
         </div>
-        <div className="mt-10"><HeroBooking /></div>
+        <div className="mt-5 sm:mt-10"><HeroBooking /></div>
         <div className="fade-up mt-6 flex flex-wrap items-center justify-between gap-4" style={{ '--d': '850ms' }}>
           <Ratings />
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -181,10 +182,10 @@ function SectionHead({ num, eyebrow, title, intro, right }) {
 function Services() {
   const [active, setActive] = useState(0);
   return (
-    <section className="py-24 sm:py-32">
+    <section className="py-14 sm:py-32">
       <div className="wrap">
         <SectionHead num="01" eyebrow="Services" title="Every ride, <em>handled.</em>" intro="From a 5 a.m. run to YHZ to a day on the Cabot Trail, one call or one form gets it done." right={<Link to="/halifax-limo-service/" className="link-arrow">Limo & chauffeur service <Arrow /></Link>} />
-        <div className="mt-16 grid gap-12 lg:grid-cols-[1.15fr_1fr]">
+        <div className="mt-8 grid gap-12 sm:mt-16 lg:grid-cols-[1.15fr_1fr]">
           <ol className="border-t border-white/10">
             {popularServices.map((s, i) => (
               <li key={s.title} data-reveal style={{ '--d': `${i * 60}ms` }}>
@@ -226,16 +227,16 @@ function Fleet() {
   const ref = useRef(null);
   const go = (d) => ref.current?.scrollBy({ left: d * (ref.current.clientWidth * 0.8), behavior: 'smooth' });
   return (
-    <section className="py-24 sm:py-32">
+    <section className="py-14 sm:py-32">
       <div className="wrap">
         <SectionHead num="02" eyebrow="The fleet" title="Chosen for <em>comfort.</em>" intro="Clean, modern sedans, SUVs and minivans. Every vehicle insured, every driver licensed and carefully selected." right={
-          <div className="flex gap-2">
+          <div className="hidden gap-2 sm:flex">
             <button type="button" onClick={() => go(-1)} aria-label="Previous vehicles" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-brand-700 hover:text-brand-700"><Arrow className="h-4 w-4 rotate-180" /></button>
             <button type="button" onClick={() => go(1)} aria-label="Next vehicles" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-brand-700 hover:text-brand-700"><Arrow className="h-4 w-4" /></button>
           </div>
         } />
       </div>
-      <div ref={ref} className="no-scrollbar mt-14 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 sm:px-8 lg:px-[max(2rem,calc((100vw_-_76rem)/2_+_2rem))] scroll-px-5 sm:scroll-px-8 lg:scroll-px-[max(2rem,calc((100vw_-_76rem)/2_+_2rem))]">
+      <div ref={ref} className="no-scrollbar mt-8 flex sm:mt-14 snap-x snap-mandatory gap-5 overflow-x-auto px-5 sm:px-8 lg:px-[max(2rem,calc((100vw_-_76rem)/2_+_2rem))] scroll-px-5 sm:scroll-px-8 lg:scroll-px-[max(2rem,calc((100vw_-_76rem)/2_+_2rem))]">
         {VEHICLES.filter((v) => images[v.img]).map((v, i) => (
           <article key={v.model} className="group spotlight relative w-[82vw] flex-none snap-start overflow-hidden rounded-[28px] border border-white/[0.08] bg-card sm:w-[420px]" data-reveal style={{ '--d': `${Math.min(i, 3) * 90}ms` }}>
             {/* showroom stage: warm key light, floor reflection, soft contact shadow */}
@@ -272,8 +273,8 @@ function HowItWorks() {
     ['Arrive, rested', 'Door to door in a clean, quiet car. Bags handled; you just sit back.'],
   ];
   return (
-    <section className="border-t border-white/[0.06] py-24 sm:py-32">
-      <div className="wrap grid gap-14 lg:grid-cols-2">
+    <section className="border-t border-white/[0.06] py-14 sm:py-32">
+      <div className="wrap grid gap-10 sm:gap-14 lg:grid-cols-2">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <p className="eyebrow" data-reveal="fade"><span className="num">03</span>How it works</p>
           <h2 className="h-section mt-5" data-reveal>Four steps. <em>Zero stress.</em></h2>
@@ -282,10 +283,10 @@ function HowItWorks() {
         </div>
         <ol className="relative border-l border-white/10 pl-10">
           {steps.map(([t, d], i) => (
-            <li key={t} className="relative pb-14 last:pb-0" data-reveal style={{ '--d': `${i * 80}ms` }}>
+            <li key={t} className="relative pb-8 last:pb-0 sm:pb-14" data-reveal style={{ '--d': `${i * 80}ms` }}>
               <span className="absolute -left-[3.05rem] top-1 flex h-5 w-5 items-center justify-center rounded-full border border-brand-700 bg-paper"><span className="h-1.5 w-1.5 rounded-full bg-brand-700" /></span>
               <p className="text-sm tabular-nums text-brand-700">Step 0{i + 1}</p>
-              <h3 className="display mt-2 text-4xl sm:text-5xl">{t}</h3>
+              <h3 className="display mt-1 text-3xl sm:mt-2 sm:text-5xl">{t}</h3>
               <p className="mt-3 max-w-md text-ink-2">{d}</p>
             </li>
           ))}
@@ -299,8 +300,8 @@ function HowItWorks() {
 function Tours() {
   const fan = ['peggys-cove-lighthouse', 'lunenburg-harbour', 'golf-cabot-cliffs'];
   return (
-    <section className="py-24 sm:py-32">
-      <div className="wrap grid items-center gap-16 lg:grid-cols-2">
+    <section className="py-10 sm:py-32">
+      <div className="wrap grid items-center gap-6 sm:gap-16 lg:grid-cols-2">
         <div className="group relative mx-auto aspect-square w-full max-w-[520px]" data-reveal="scale">
           {fan.map((n, i) => (
             <div key={n} className={`absolute inset-[12%] overflow-hidden rounded-[24px] border border-white/10 shadow-2xl transition-transform duration-700 ease-out ${[
@@ -343,13 +344,13 @@ function Testimonials() {
   }, [list.length]);
   const r = list[i];
   return (
-    <section className="border-t border-white/[0.06] bg-night py-24 sm:py-32">
+    <section className="border-t border-white/[0.06] bg-night py-14 sm:py-32">
       <div className="wrap">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <p className="eyebrow" data-reveal="fade"><span className="num">05</span>What riders say</p>
           <div data-reveal><Ratings /></div>
         </div>
-        <figure className="mt-12 min-h-[300px] sm:min-h-[260px]" aria-live="polite">
+        <figure className="mt-8 min-h-[340px] sm:mt-12 sm:min-h-[260px]" aria-live="polite">
           <Stars className="h-5 w-5" />
           <blockquote key={i} className="display fade-up mt-6 max-w-5xl text-[2rem] leading-[1.15] text-white sm:text-5xl">“{r.text.length > 230 ? `${r.text.slice(0, r.text.lastIndexOf(' ', 230))}…` : r.text}”</blockquote>
           <figcaption className="mt-8 text-[15px]"><span className="font-semibold text-white">{r.name}</span> <span className="text-ink-3">· {r.meta}</span></figcaption>
@@ -379,14 +380,15 @@ export default function Home() {
       <HowItWorks />
       <Tours />
       <Testimonials />
-      <section className="border-t border-white/[0.06] py-16" aria-label="Hotels we serve">
+      <section className="border-t border-white/[0.06] py-10 sm:py-16" aria-label="Hotels we serve">
         <p className="wrap eyebrow">Trusted by guests of Halifax’s best hotels</p>
         <div className="mt-8 text-2xl text-ink-3 [&_.display]:text-ink-2">
           <Ticker items={hotels.map((h) => <span key={h} className="display">{h}</span>)} speed="70s" />
         </div>
         <div className="wrap mt-8"><Link to="/corporate-hotel-transportation/" className="link-arrow">Corporate & hotel accounts <Arrow /></Link></div>
       </section>
-      <section className="border-t border-white/[0.06] py-16">
+      {/* Phones skip this one to keep the page short: golf trips are on the tours page. */}
+      <section className="hidden border-t border-white/[0.06] py-16 sm:block">
         <div className="wrap">
           <p className="eyebrow">Golf getaways</p>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

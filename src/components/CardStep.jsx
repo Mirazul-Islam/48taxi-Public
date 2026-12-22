@@ -69,7 +69,11 @@ async function mountBox(publishableKey, node, options, onReady, onBroken) {
   const stripe = await loadStripe(publishableKey);
   if (!stripe || !node) throw new Error('The secure card box couldn’t load.');
   const elements = stripe.elements({ loader: 'never', appearance: APPEARANCE, ...options });
-  const el = elements.create('payment', { layout: { type: 'tabs', defaultCollapsed: false } });
+  const el = elements.create('payment', {
+    layout: { type: 'tabs', defaultCollapsed: false },
+    // Link's sign-up asks for the name, email and phone again, right under our own fields.
+    wallets: { link: 'never' },
+  });
   el.on('ready', onReady);
   el.on('loaderror', (e) => onBroken(e.error?.message || 'The secure card box couldn’t load.'));
   el.mount(node);

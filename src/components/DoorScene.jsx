@@ -236,7 +236,7 @@ export default function DoorScene() {
   }
 
   return (
-    <section ref={root} className="door-scene relative h-[250vh] sm:h-[290vh]" aria-labelledby="door-title">
+    <section ref={root} className="door-scene relative h-[165vh] sm:h-[290vh]" aria-labelledby="door-title">
       <div ref={$('sticky')} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
         {/* camera */}
         <div ref={$('cam')} className="absolute inset-0 will-change-transform">

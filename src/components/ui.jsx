@@ -122,7 +122,8 @@ export function MaskTitle({ text, as: Tag = 'h1', className = '', delay = 0 }) {
 }
 
 /** Inner-page hero: cinematic photo backdrop, giant serif title, glass actions. */
-export function PageHero({ path, eyebrow, title, children, img, imgAlt, actions = true }) {
+export function PageHero({ path, eyebrow, title, children, img, imgAlt, actions = true, compact = false }) {
+  // compact: pages people come to for a form, so the form starts near the top.
   return (
     <section className="relative isolate overflow-hidden border-b border-white/[0.06]">
       {img && (
@@ -134,11 +135,11 @@ export function PageHero({ path, eyebrow, title, children, img, imgAlt, actions 
         </div>
       )}
       {!img && <div aria-hidden="true" className="absolute -right-40 -top-40 -z-10 h-[520px] w-[520px] rounded-full bg-brand-700/10 blur-3xl" />}
-      <div className="wrap pb-14 pt-28 sm:pb-20 sm:pt-36 lg:pb-24">
+      <div className={`wrap ${compact ? 'pb-6 pt-[5.5rem] sm:pb-10 sm:pt-28' : 'pb-10 pt-24 sm:pb-20 sm:pt-36 lg:pb-24'}`}>
         <Breadcrumbs path={path} />
-        {eyebrow && <p className="eyebrow fade-up mt-10" style={{ '--d': '80ms' }}>{eyebrow}</p>}
-        <MaskTitle text={title} className="display mt-5 max-w-4xl text-[2.9rem] sm:text-7xl lg:text-[5.4rem]" delay={120} />
-        {children && <div className="lede fade-up mt-6 max-w-2xl" style={{ '--d': '420ms' }}>{children}</div>}
+        {eyebrow && <p className={`eyebrow fade-up ${compact ? '!hidden' : 'mt-6 sm:mt-10'}`} style={{ '--d': '80ms' }}>{eyebrow}</p>}
+        <MaskTitle text={title} className={`display max-w-4xl ${compact ? 'mt-4 text-[2.3rem] sm:text-6xl' : 'mt-4 text-[2.7rem] sm:mt-5 sm:text-7xl lg:text-[5.4rem]'}`} delay={120} />
+        {children && <div className={`lede fade-up max-w-2xl ${compact ? 'mt-3 !text-[15px] sm:!text-lg' : 'mt-5 sm:mt-6'}`} style={{ '--d': '420ms' }}>{children}</div>}
         {actions && (
           <div className="fade-up mt-8 flex flex-wrap gap-3" style={{ '--d': '520ms' }}>
             <BookButton />

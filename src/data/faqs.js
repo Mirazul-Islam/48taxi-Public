@@ -7,7 +7,7 @@ const airport = [
   ['What happens if my flight is delayed?', 'When you give us your flight details, we monitor your arrival and adjust the pickup time. Waiting is free for 30 minutes after your flight actually lands; after that it is $0.75 per minute.'],
   ['Where do I meet my driver at Halifax Stanfield?', 'After baggage claim, go to the Ground Transportation desk in the arrivals area and check in with your name. Staff call your driver to the pre-arranged pickup zone. With meet & greet, your driver waits inside arrivals with a name sign.'],
   ['Do you have child and booster seats?', 'Yes. Highback boosters, backless boosters and infant car seats are available on request when you book. Booster seats are $10 each and an infant rear-facing seat is $15.'],
-  ['How do I pay?', 'Cash, Visa, Mastercard, American Express and debit are accepted.'],
+  ['How do I pay?', 'Rides booked on our website are paid by card: Visa, Mastercard, American Express or debit. To pay in cash, call us to book.'],
 ];
 
 export const faqs = {
