@@ -16,7 +16,7 @@ const RETIRED = { '/parkfly/': '/park-and-travel/', '/truck-container-parking/':
 const files = [];
 const walk = (d) => readdirSync(d).forEach((f) => { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : p.endsWith('index.html') && files.push(p); });
 walk(dist);
-const urlOf = (f) => `/${relative(dist, f).replace(/index\.html$/, '')}`.replace(/\/+/g, '/');
+const urlOf = (f) => `/${relative(dist, f).replace(/\\/g, '/').replace(/index\.html$/, '')}`.replace(/\/+/g, '/');
 const urls = new Set(files.map(urlOf));
 
 const errors = [];

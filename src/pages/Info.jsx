@@ -175,7 +175,7 @@ export function Legal({ path, title, blocks, eyebrow = 'Policies' }) {
 export const PrivacyPolicy = () => <Legal path="/privacy-policy/" title="Privacy policy" blocks={legal.privacy} />;
 export const RefundPolicy = () => <Legal path="/refund-policy/" title="Airport service refund, cancellation & terms of service" blocks={legal.refund} />;
 export const CancellationPolicy = () => (
-  <Legal path="/return-policy-cancellation-policy/" title="Returns & cancellations" blocks={[{ t: 'h2', x: 'Voucher policy' }, ...legal.cancellation, { t: 'p', x: 'See also our full Refund, Cancellation & Terms of Service.' }]} />
+  <Legal path="/return-policy-cancellation-policy/" title="Returns & cancellations" blocks={[{ t: 'h2', x: 'Ride credit policy' }, ...legal.cancellation, { t: 'p', x: 'See also our full Refund, Cancellation & Terms of Service.' }]} />
 );
 
 

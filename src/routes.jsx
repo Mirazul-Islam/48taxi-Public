@@ -11,6 +11,7 @@ const mods = {
   tours: { src: 'src/pages/Tours.jsx', load: () => import('./pages/Tours.jsx') },
   areas: { src: 'src/pages/Areas.jsx', load: () => import('./pages/Areas.jsx') },
   info: { src: 'src/pages/Info.jsx', load: () => import('./pages/Info.jsx') },
+  reservation: { src: 'src/pages/Reservation.jsx', load: () => import('./pages/Reservation.jsx') },
   guides: { src: 'src/pages/Guides.jsx', load: () => import('./pages/Guides.jsx') },
 };
 
@@ -18,6 +19,7 @@ const table = {
   '/': ['home', 'default'],
   '/about/': ['info', 'About'],
   '/book-now/': ['info', 'BookNow'],
+  '/my-reservation/': ['reservation', 'default'],
   '/careers/': ['info', 'Careers'],
   '/contact/': ['info', 'Contact'],
   '/affiliate/': ['info', 'Affiliate'],
