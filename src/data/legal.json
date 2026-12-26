@@ -303,24 +303,52 @@
    "x": "Cancellation Policy"
   },
   {
-   "t": "li",
-   "x": "More than 24 hours before pickup: Eligible for a 100% company voucher for future travel."
+   "t": "p",
+   "x": "To cancel, send a request from the My reservation page on our website with your confirmation number and last name, or call us. Your ride stays booked until we approve the request. The time we receive your request decides how much credit you get:"
   },
   {
    "t": "li",
-   "x": "12–24 hours before pickup: A 25% cancellation fee applies. The remaining balance will be issued as a company voucher."
+   "x": "24 hours or more before pickup: credit for 100% of the amount you paid."
   },
   {
    "t": "li",
-   "x": "Less than 12 hours before pickup: A 50% cancellation fee applies, with the remaining balance issued as a voucher."
+   "x": "Less than 24 hours before pickup: credit for 80% of the amount you paid."
+  },
+  {
+   "t": "li",
+   "x": "Once your driver is on the way or the pickup time has passed, a ride can’t be cancelled online. Please call us."
+  },
+  {
+   "t": "li",
+   "x": "If your card is only on hold and your booking isn’t confirmed yet, we release the hold and you aren’t charged. No credit is needed."
+  },
+  {
+   "t": "li",
+   "x": "For a round trip, notice is counted from the first ride still to come. If one ride is already done, credit is for the ride that is left."
   },
   {
    "t": "h2",
-   "x": "Refund Method"
+   "x": "No Refunds, Credit Only"
   },
   {
    "t": "p",
-   "x": "All approved refunds are provided exclusively as company vouchers for future transportation services. 48Taxi & Limousine does not issue monetary refunds, and funds will not be returned to credit cards, debit cards, or any other form of payment. Vouchers may carry an expiration date and must be presented at the time of booking."
+   "x": "48Taxi & Limousine does not issue monetary refunds. When a cancellation is approved, we give you credit for a future ride. Funds are not returned to credit cards, debit cards, or any other form of payment."
+  },
+  {
+   "t": "li",
+   "x": "Credit is valid for one year from the date it is issued. After that it expires."
+  },
+  {
+   "t": "li",
+   "x": "Credit is valid only as long as 48Taxi & Limousine remains in business. If the business closes, unused credit has no value and cannot be redeemed or exchanged for cash."
+  },
+  {
+   "t": "li",
+   "x": "Credit is issued as a code. Each code can be used once, for one ride, and must be given at the time of booking. If the ride costs less than the credit, the remaining balance is not kept."
+  },
+  {
+   "t": "li",
+   "x": "Credit cannot be exchanged for cash, sold, or transferred to another person."
   },
   {
    "t": "h2",
@@ -356,7 +384,7 @@
   },
   {
    "t": "p",
-   "x": "Service is considered rendered once the cancellation window has passed, regardless of whether the passenger enters the vehicle. By confirming your reservation, you agree to all applicable rates, fees, and terms outlined in this policy."
+   "x": "Service is considered rendered once the driver is on the way or the pickup time has passed, regardless of whether the passenger enters the vehicle. By confirming your reservation, you agree to all applicable rates, fees, and terms outlined in this policy."
   },
   {
    "t": "h2",
@@ -364,7 +392,7 @@
   },
   {
    "t": "p",
-   "x": "Requests to modify a reservation must be communicated as soon as possible. While we will make every effort to accommodate changes, they are subject to vehicle availability and may result in additional charges."
+   "x": "To change the date or time of a ride, send a reschedule request from the My reservation page on our website, or call us. Requests must be made as soon as possible and are not final until we approve them. While we will make every effort to accommodate changes, they are subject to vehicle availability and may result in additional charges."
   },
   {
    "t": "h2",
@@ -432,29 +460,33 @@
   },
   {
    "t": "p",
-   "x": "All approved refunds are issued as company vouchers only. No monetary refunds are provided."
+   "x": "No monetary refunds are provided. Approved cancellations are issued as ride credit only, valid for one year and only as long as the business remains in operation."
   }
  ],
  "cancellation": [
   {
    "t": "li",
-   "x": "Validity: All issued vouchers are valid for 31 days from the date of issue."
+   "x": "Validity: Credit is valid for one year from the date of issue, and only as long as 48Taxi & Limousine remains in business."
   },
   {
    "t": "li",
-   "x": "Non-Cashable & Non-Transferable: Vouchers cannot be exchanged for cash, sold, or transferred to another person. They can only be redeemed for a 48Taxi service."
+   "x": "How much: Cancel 24 hours or more before pickup and you get credit for 100% of what you paid. Cancel with less than 24 hours’ notice and you get 80%."
   },
   {
    "t": "li",
-   "x": "Single Use: Vouchers can only be applied to one trip. If the value of the trip is less than the voucher amount, the remaining balance cannot be refunded, credited, or reused."
+   "x": "Non-Cashable & Non-Transferable: Credit cannot be exchanged for cash, sold, or transferred to another person. It can only be redeemed for a 48Taxi service."
   },
   {
    "t": "li",
-   "x": "Additional Charges: If the cost of your trip exceeds the voucher value, you are responsible for paying the difference directly to the driver."
+   "x": "Single Use: Each credit can only be applied to one trip. If the value of the trip is less than the credit, the remaining balance cannot be refunded, credited, or reused."
   },
   {
    "t": "li",
-   "x": "Cancellations: If you cancel a trip or if a trip is cancelled after payment or deposit, the amount will be converted into a voucher (valid for one trip only, within 31 days)."
+   "x": "Additional Charges: If the cost of your trip is more than the credit, you pay the difference."
+  },
+  {
+   "t": "li",
+   "x": "Approval: Cancel and reschedule requests are reviewed by our team. Your ride stays as booked until we approve the request."
   }
  ],
  "truckAgreement": [

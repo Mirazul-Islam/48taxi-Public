@@ -84,10 +84,14 @@ export function Header() {
             <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" /></span>
             {business.phone.display}
           </a>
+          {/* For people who already booked, so it sits apart from the sales links. */}
+          <NavLink to="/my-reservation/" className={({ isActive }) => `hidden items-center gap-1.5 whitespace-nowrap px-1 text-[14px] font-medium no-underline transition-colors hover:text-white lg:flex ${isActive ? 'text-white' : 'text-ink-2'}`}>
+            <Icon name="calendar" className="h-4 w-4 text-brand-700" /> My reservation
+          </NavLink>
           <a href={whatsappHref()} target="_blank" rel="noopener" aria-label={`Chat on WhatsApp at ${business.phone.display}`} title="Chat on WhatsApp" className="group hidden h-[42px] w-[42px] items-center justify-center rounded-full border border-white/15 text-white transition-colors hover:border-[#25D366] hover:bg-[#25D366]/10 sm:flex">
             <WhatsAppIcon className="h-[19px] w-[19px] text-[#25D366] transition-transform duration-300 group-hover:scale-110" />
           </a>
-          <Link to="/book-now/" className="btn-primary hidden min-h-[42px] px-5 text-[14px] sm:inline-flex">Book a ride <Arrow /></Link>
+          <Link to="/book-now/" className="btn-primary hidden min-h-[42px] whitespace-nowrap px-5 text-[14px] sm:inline-flex">Book a ride <span className="contents lg:hidden xl:contents"><Arrow /></span></Link>
           <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 lg:hidden">
             <span className="relative block h-3 w-5">
               <span className={`absolute left-0 h-px w-5 bg-white transition-all duration-300 ${open ? 'top-1.5 rotate-45' : 'top-0'}`} />
@@ -99,15 +103,18 @@ export function Header() {
 
       {/* Mobile menu: full-screen overlay with large serif links */}
       <div id="mobile-menu" className={`fixed inset-0 top-[72px] h-[calc(100dvh-72px)] overflow-y-auto bg-paper px-6 pb-10 pt-6 transition-all duration-500 lg:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`}>
+        <div className="mb-3 grid grid-cols-2 gap-3">
+          <Link to="/book-now/" className="btn-primary px-3">Book a ride</Link>
+          <Link to="/my-reservation/" className="btn-ghost whitespace-nowrap px-3"><Icon name="calendar" className="h-4 w-4 text-brand-700" /> My reservation</Link>
+        </div>
         <nav aria-label="Mobile">
           {[...nav.filter((n) => !n.children), ...nav.find((n) => n.children).children, { to: '/about/', label: 'About' }].map((n, i) => (
-            <Link key={n.to} to={n.to} className="display flex items-center justify-between border-b border-white/[0.08] py-4 text-[2rem] text-white no-underline transition-all duration-500" style={{ transitionDelay: open ? `${80 + i * 35}ms` : '0ms', transform: open ? 'none' : 'translateY(14px)', opacity: open ? 1 : 0 }}>
+            <Link key={n.to} to={n.to} className="display flex items-center justify-between border-b border-white/[0.08] py-3 text-[1.7rem] text-white no-underline transition-all duration-500" style={{ transitionDelay: open ? `${80 + i * 35}ms` : '0ms', transform: open ? 'none' : 'translateY(14px)', opacity: open ? 1 : 0 }}>
               {n.label}<Icon name="arrowUpRight" className="h-5 w-5 text-brand-700" />
             </Link>
           ))}
         </nav>
         <div className="mt-8 grid grid-cols-2 gap-3">
-          <Link to="/book-now/" className="btn-primary col-span-2">Book a ride <Arrow /></Link>
           <a href={telHref} className="btn-ghost"><Icon name="phone" className="h-4 w-4" /> Call 24/7</a>
           <a href={whatsappHref()} target="_blank" rel="noopener" className="btn-ghost"><WhatsAppIcon className="h-[18px] w-[18px] text-[#25D366]" /> WhatsApp</a>
         </div>
@@ -121,7 +128,7 @@ const footerCols = [
     title: 'Rides',
     links: [
       ['/halifax-airport-taxi/', 'Halifax airport taxi'], ['/halifax-limo-service/', 'Limo service'], ['/airport-shuttle-halifax/', 'Airport shuttle alternative'], ['/park-and-travel/', 'Park & Travel, Sackville'],
-      ['/tour/', 'Tours'], ['/tour/peggys-cove/', 'Peggy’s Cove tour'], ['/corporate-hotel-transportation/', 'Corporate & hotels'], ['/book-now/', 'Book now'],
+      ['/tour/', 'Tours'], ['/tour/peggys-cove/', 'Peggy’s Cove tour'], ['/corporate-hotel-transportation/', 'Corporate & hotels'], ['/book-now/', 'Book now'], ['/my-reservation/', 'My reservation'],
     ],
   },
   {
@@ -142,7 +149,7 @@ const footerCols = [
     title: 'Company',
     links: [
       ['/about/', 'About'], ['/careers/', 'Careers'], ['/affiliate/', 'Affiliates & partners'], ['/contact/', 'Contact'],
-      ['/privacy-policy/', 'Privacy policy'], ['/refund-policy/', 'Refund policy & terms'], ['/return-policy-cancellation-policy/', 'Vouchers & cancellations'],
+      ['/privacy-policy/', 'Privacy policy'], ['/refund-policy/', 'Refund policy & terms'], ['/return-policy-cancellation-policy/', 'Ride credit & cancellations'],
     ],
   },
 ];
@@ -206,6 +213,9 @@ export function Footer() {
 
 /** Sticky call/book bar on phones: most taxi bookings start on mobile. */
 export function MobileActionBar() {
+  // The booking form has its own buttons; the bar would only cover them.
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/book-now')) return null;
   return (
     <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-[1fr_auto_1.15fr] gap-1.5 rounded-full border border-white/10 bg-paper/90 p-1.5 shadow-2xl backdrop-blur-md sm:hidden">
       <a href={telHref} className="btn min-h-[44px] px-3 text-ink"><Icon name="phone" className="h-4 w-4" /> Call</a>

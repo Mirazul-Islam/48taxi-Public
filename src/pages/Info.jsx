@@ -10,10 +10,10 @@ export function BookNow() {
   const path = '/book-now/';
   return (
     <>
-      <PageHero path={path} eyebrow="Ride with us" title="Book a ride" actions={false}>
-        Book an airport transfer, point-to-point ride, hourly charter or Nova Scotia tour. We’ll confirm by email, phone or text. Travelling within a few hours? Call <a href={telHref}>{business.phone.display}</a>.
+      <PageHero path={path} eyebrow="Ride with us" title="Book a ride" actions={false} compact>
+        <span className="hidden sm:inline">Book an airport transfer, point-to-point ride, hourly charter or Nova Scotia tour. We’ll confirm by email, phone or text. </span>Travelling within a few hours? Call <a href={telHref}>{business.phone.display}</a>.
       </PageHero>
-      <section className="py-10 sm:py-14">
+      <section className="py-5 sm:py-10">
         <div className="wrap grid gap-10 lg:grid-cols-[1fr_300px]">
           <div className="card p-5 sm:p-8"><BookingForm /></div>
           <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
@@ -22,7 +22,7 @@ export function BookNow() {
               <a href={telHref} className="mt-2 flex items-center gap-2 text-xl font-bold no-underline"><Icon name="phone" />{business.phone.display}</a>
               <p className="mt-1 text-sm text-ink-3">Real dispatchers, 24/7.</p>
             </div>
-            <div className="card"><p className="font-semibold">Good to know</p><Checklist className="mt-3 text-sm text-ink-2" items={['Flight tracking on airport trips', 'No charge for verified flight delays', 'Child & booster seats on request', 'Cash, credit and debit accepted']} /></div>
+            <div className="card"><p className="font-semibold">Good to know</p><Checklist className="mt-3 text-sm text-ink-2" items={['Flight tracking on airport trips', 'No charge for verified flight delays', 'Child & booster seats on request', 'Pay online by credit or debit card']} /></div>
             <div className="card"><Ratings /></div>
           </aside>
         </div>
@@ -175,7 +175,7 @@ export function Legal({ path, title, blocks, eyebrow = 'Policies' }) {
 export const PrivacyPolicy = () => <Legal path="/privacy-policy/" title="Privacy policy" blocks={legal.privacy} />;
 export const RefundPolicy = () => <Legal path="/refund-policy/" title="Airport service refund, cancellation & terms of service" blocks={legal.refund} />;
 export const CancellationPolicy = () => (
-  <Legal path="/return-policy-cancellation-policy/" title="Returns & cancellations" blocks={[{ t: 'h2', x: 'Voucher policy' }, ...legal.cancellation, { t: 'p', x: 'See also our full Refund, Cancellation & Terms of Service.' }]} />
+  <Legal path="/return-policy-cancellation-policy/" title="Returns & cancellations" blocks={[{ t: 'h2', x: 'Ride credit policy' }, ...legal.cancellation, { t: 'p', x: 'See also our full Refund, Cancellation & Terms of Service.' }]} />
 );
 
 

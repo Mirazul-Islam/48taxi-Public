@@ -7,7 +7,7 @@ const airport = [
   ['What happens if my flight is delayed?', 'When you give us your flight details, we monitor your arrival and adjust the pickup time. Waiting is free for 30 minutes after your flight actually lands; after that it is $0.75 per minute.'],
   ['Where do I meet my driver at Halifax Stanfield?', 'After baggage claim, go to the Ground Transportation desk in the arrivals area and check in with your name. Staff call your driver to the pre-arranged pickup zone. With meet & greet, your driver waits inside arrivals with a name sign.'],
   ['Do you have child and booster seats?', 'Yes. Highback boosters, backless boosters and infant car seats are available on request when you book. Booster seats are $10 each and an infant rear-facing seat is $15.'],
-  ['How do I pay?', 'Cash, Visa, Mastercard, American Express and debit are accepted.'],
+  ['How do I pay?', 'Rides booked on our website are paid by card: Visa, Mastercard, American Express or debit. To pay in cash, call us to book.'],
 ];
 
 export const faqs = {
@@ -40,7 +40,8 @@ export const faqs = {
   '/faq/': [
     ...airport,
     ['Do you drive outside Halifax?', 'Yes. We drive anywhere in Nova Scotia, New Brunswick and PEI. Enter your destination in the fare calculator to see the price before you book. Tolls are extra.'],
-    ['What is your cancellation policy for airport trips?', 'More than 24 hours before pickup you receive a 100% company voucher. Between 12 and 24 hours a 25% fee applies, and under 12 hours a 50% fee applies, with the rest issued as a voucher. Vouchers are valid for 31 days.'],
+    ['What is your cancellation policy for airport trips?', 'We don’t give refunds, only credit. Ask 24 hours or more before pickup and you get credit for 100% of what you paid; with less notice you get 80%. Credit is valid for one year, as long as 48Taxi & Limo stays in business, and works for one ride. Our team approves each request.'],
+    ['How do I check, reschedule or cancel my ride?', 'Open My reservation on our website and enter your confirmation number and last name to see if your ride is confirmed, your driver is on the way or the ride is complete. To reschedule or cancel, also enter the phone number or email you booked with. We review every request and get back to you.'],
     ['Is there a charge for waiting?', 'Waiting is free for 30 minutes after your flight lands for airport pickups, and for 10 minutes after the scheduled time for other pickups. After that it is $0.75 per minute ($45 per hour).'],
     ['Do you offer group discounts?', 'Up to 20% off the regular price to anywhere outside HRM for seniors, military, students, weddings, proms, conferences and university teams.'],
     ['Are you open 24/7?', 'Yes. Call (902) 789-7777 at any hour, or book online.'],

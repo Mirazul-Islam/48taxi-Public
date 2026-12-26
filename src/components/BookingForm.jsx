@@ -24,6 +24,8 @@ const SERVICE = [
   ['hourly', 'By the hour', 'Driver stays with you', 'clock'],
   ['tours', 'Tour', 'Private Nova Scotia tours', 'star'],
 ];
+// One car of each kind to choose from first; "See all" shows the rest.
+const TOP_CARS = ['Toyota Camry', 'Toyota Highlander', 'Honda Odyssey', 'Cadillac Escalade'];
 const STEPS = ['Trip', 'Ride', 'Details & pay'];
 // Prices come from the office's rates (admin Prices tab): see extrasRates in pricing.js.
 const SEATS = [['highback', 'Highback booster', 'seat'], ['backless', 'Backless booster', 'seat'], ['infant', 'Infant rear-facing seat', 'infant_seat']];
@@ -340,6 +342,7 @@ export default function BookingForm() {
       <div ref={payRef} role="status" className="rounded-xl border border-green-700/50 bg-green-950/60 p-5">
         <p className="font-semibold text-green-100">Booking request sent. Thank you!</p>
         <p className="mt-1 text-green-100">Your booking number is <b>{paidRef}</b>. Your card is held, not charged: we’ll confirm your ride shortly by your preferred contact method, and only charge your card once it’s confirmed. If we can’t take it, the hold is released.</p>
+        {paidRef !== 'received' && <p className="mt-2 text-green-100"><Link to={`/my-reservation/?ref=${encodeURIComponent(paidRef)}`} className="font-semibold text-green-100">Check, reschedule or cancel this ride</Link></p>}
         <button type="button" className="mt-3 text-sm font-semibold text-green-100 underline" onClick={() => window.location.assign(window.location.pathname)}>Book another ride</button>
       </div>
     );
@@ -352,7 +355,7 @@ export default function BookingForm() {
     );
   }
   if (f.status === 'done') {
-    return <FormStatus f={f} title="Booking request received" done="Thanks! We’ll confirm your ride and price shortly, then email you a secure link to pay by card. Nothing has been charged yet." />;
+    return <FormStatus f={f} title="Booking request received" done={priced && promo && payCents < 50 ? 'Thanks! Your code covers the whole price, so there’s nothing to pay. We’ll confirm your ride shortly.' : 'Thanks! We’ll confirm your ride and price shortly, then email you a secure link to pay by card. Nothing has been charged yet.'} />;
   }
 
   const priceNote = isTour && !base
@@ -370,11 +373,15 @@ export default function BookingForm() {
       : route.status === 'ok' ? `${money(q.total)}${q.km ? ` · ${q.km} km` : ''}${route.minutes ? ` · about ${route.minutes} min` : ''}`
         : route.status === 'loading' ? 'Measuring your route…'
           : route.status === 'unavailable' ? `From ${money(q.total)}`
-            : 'Your price appears once both addresses are chosen';
+            : 'Pick both addresses from the list to see your price';
 
   const when = v.pickupDate && v.pickupTime
     ? new Date(`${v.pickupDate}T${v.pickupTime}`).toLocaleString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
     : '';
+  const [allCars, setAllCars] = useState(false);
+  const carsThatFit = vehiclesWith(rates).filter((x) => !fits.length || fits.some((y) => y.model === x.model));
+  const topCars = carsThatFit.filter((x) => TOP_CARS.includes(x.model) || x.model === v.vehicle);
+  const cars = allCars || topCars.length < 2 ? carsThatFit : topCars;
   const service = SERVICE.find(([k]) => k === v.serviceType);
 
   return (
@@ -498,8 +505,8 @@ export default function BookingForm() {
 
           <div>
             <p className="label" id="vehicle-label">Vehicle{fits.length < VEHICLES.length && pax < 8 ? <span className="font-normal text-ink-3"> · showing cars for {pax} passengers</span> : null}</p>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" role="radiogroup" aria-labelledby="vehicle-label">
-              {vehiclesWith(rates).filter((x) => !fits.length || fits.some((y) => y.model === x.model)).map((x) => {
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="radiogroup" aria-labelledby="vehicle-label">
+              {cars.map((x) => {
                 const on = v.vehicle === x.model;
                 return (
                   <label key={x.model} className={`group relative cursor-pointer overflow-hidden rounded-xl border text-[15px] transition-all duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-700 ${on ? 'border-brand-700 bg-brand-700/[0.08] shadow-[0_10px_40px_-18px_rgba(253,152,0,0.6)]' : 'border-line bg-black/20 hover:border-white/30'}`}>
@@ -510,13 +517,16 @@ export default function BookingForm() {
                     </span>
                     <span className="block px-3 pb-3 pt-1">
                       <span className={`block leading-tight ${on ? 'font-semibold text-white' : 'text-ink'}`}>{x.model}</span>
-                      <span className="mt-1 flex items-center justify-between gap-1 text-xs text-ink-3"><span>{x.cls} · {x.pax} seats</span><span className={x.surcharge ? 'text-brand-700' : ''}>{x.surcharge ? `+${money(x.surcharge)}` : 'Base fare'}</span></span>
+                      <span className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs text-ink-3"><span>{x.cls} · {x.pax} seats</span><span className={x.surcharge ? 'text-brand-700' : ''}>{x.surcharge ? `+${money(x.surcharge)}` : 'Base fare'}</span></span>
                     </span>
                     {on && <span aria-hidden="true" className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-onaccent"><Icon name={'check'} className="h-3 w-3" /></span>}
                   </label>
                 );
               })}
             </div>
+            {cars.length < carsThatFit.length && (
+              <button type="button" onClick={() => setAllCars(true)} className="btn-ghost mt-3 w-full">See all {carsThatFit.length} cars</button>
+            )}
             <p className="hint">Vehicle depends on availability; you’re never charged more than the price shown.</p>
           </div>
 
@@ -636,7 +646,7 @@ export default function BookingForm() {
           </div>
 
           <Check f={f} name="agreeTerms" required>
-            I agree to the <Link to="/refund-policy/">Terms of Service and Refund Policy</Link>, and that waiting time beyond the free waiting period ({wait.free_airport_min} minutes after landing for airport pickups, {wait.free_other_min} minutes for other pickups) is billed at ${wait.per_minute.toFixed(2)} per minute and {payNow ? 'charged to the card I pay with' : 'added to my fare'}, along with any additional services used during the ride.
+            I agree to the <Link to="/refund-policy/">Terms of Service and Refund Policy</Link>, including that cancelled rides get credit and not refunds, and that waiting time beyond the free waiting period ({wait.free_airport_min} minutes after landing for airport pickups, {wait.free_other_min} minutes for other pickups) is billed at ${wait.per_minute.toFixed(2)} per minute and {payNow ? 'charged to the card I pay with' : 'added to my fare'}, along with any additional services used during the ride.
           </Check>
           <FormStatus f={f} />
         </div>

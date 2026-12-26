@@ -20,23 +20,29 @@ export default function AddressInput({ value, onChange, id, name, placeholder = 
 
   useEffect(() => onMapsFailure(() => setBroken(true)), []);
 
+  const [loading, setLoading] = useState(false);
   const start = () => {
     const el = ref.current;
     if (!el || el.__l48ac || mapsFailed()) return;
     el.__l48ac = true;
+    setLoading(true);
     loadMaps()
       .then(() => { el.__l48off = attachAutocomplete(el, (p) => cb.current(p)); setLive(true); })
-      .catch(() => setBroken(true));
+      .catch(() => setBroken(true))
+      .finally(() => setLoading(false));
   };
+  // An address handed over as plain text (a link, or typed on another page) needs picking too.
+  const unpicked = !!addrText(value).trim() && !picked;
+  useEffect(() => { if (unpicked) start(); }, [unpicked]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => ref.current?.__l48off?.(), []);
 
   // When suggestions work, an address must be picked from them so the fare can be calculated.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const needPick = live && !broken && addrText(value).trim() && !picked;
+    const needPick = (live || loading) && !broken && unpicked;
     el.setCustomValidity(needPick ? 'Please choose the address from the suggestions so we can price your ride.' : '');
-  }, [live, broken, value, picked]);
+  }, [live, loading, broken, unpicked]);
 
   return (
     <div className="relative">
@@ -63,8 +69,8 @@ export default function AddressInput({ value, onChange, id, name, placeholder = 
           <Icon name="plane" className="h-3.5 w-3.5" /> YHZ
         </button>
       )}
-      {live && !broken && addrText(value).trim() && !picked && (
-        <p className="hint">Choose your address from the suggestions.</p>
+      {live && !broken && unpicked && (
+        <p className="hint !text-amber-200">Type your address and pick it from the list, so we can price your ride.</p>
       )}
     </div>
   );
