@@ -265,6 +265,8 @@ export default function BookingForm() {
 
   // A promo code the customer applied (checked with the booking system; it works the discount out
   // again when the booking is saved).
+  // Show every car, not just one of each kind (kept up here: hooks can't follow the early returns below).
+  const [allCars, setAllCars] = useState(false);
   const [promo, setPromo] = useState(null); // { code, label, percentOff, amountOffCents }
   const totalCents = Math.round(q.total * 100);
   const discountCents = promo ? Math.min(totalCents, promo.percentOff ? Math.round((totalCents * promo.percentOff) / 100) : promo.amountOffCents || 0) : 0;
@@ -378,7 +380,6 @@ export default function BookingForm() {
   const when = v.pickupDate && v.pickupTime
     ? new Date(`${v.pickupDate}T${v.pickupTime}`).toLocaleString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
     : '';
-  const [allCars, setAllCars] = useState(false);
   const carsThatFit = vehiclesWith(rates).filter((x) => !fits.length || fits.some((y) => y.model === x.model));
   const topCars = carsThatFit.filter((x) => TOP_CARS.includes(x.model) || x.model === v.vehicle);
   const cars = allCars || topCars.length < 2 ? carsThatFit : topCars;
