@@ -266,11 +266,18 @@ export default function BookingForm() {
   const [promo, setPromo] = useState(null); // { code, label, percentOff, amountOffCents }
   const totalCents = Math.round(q.total * 100);
   const discountCents = promo ? Math.min(totalCents, promo.percentOff ? Math.round((totalCents * promo.percentOff) / 100) : promo.amountOffCents || 0) : 0;
-  const payCents = totalCents - discountCents;
+  const fareCents = totalCents - discountCents;
+  // An optional tip for the driver, on the price before any promo code; held and charged with the ride.
+  const [tipChoice, setTipChoice] = useState('0'); // '0' | '10' | '15' | '20' | 'other'
+  const [tipOther, setTipOther] = useState('');
+  const tipCents = tipChoice === 'other'
+    ? Math.min(Math.round((Number(tipOther) || 0) * 100), 50000, totalCents)
+    : Math.round((totalCents * Number(tipChoice)) / 100);
+  const payCents = fareCents + tipCents;
 
   // Website bookings are prepaid. Rides priced by distance are secured when booked, card box right
   // in the form: the card is held for the price, and charged once the office confirms the ride.
-  const payNow = priced && payCents >= 50;
+  const payNow = priced && fareCents >= 50;
   const paid = (ref) => {
     setPaidRef(ref || 'received');
     if (ref) window.history.replaceState(null, '', `${window.location.pathname}?paid=${encodeURIComponent(ref)}`);
@@ -318,6 +325,7 @@ export default function BookingForm() {
       returnPickupAddress: roundTrip ? addrText(diffReturn ? addr.retPickup : dropoff) : '',
       returnDropoffAddress: roundTrip ? addrText(diffReturn ? addr.retDropoff : pickup) : '',
       coupon: promo?.code || '',
+      tip: payNow && tipCents > 0 ? (tipCents / 100).toFixed(2) : '',
       // What was picked, so the booking system can work the price out again on its side.
       priceInput: byDistance ? JSON.stringify({
         vehicle: v.vehicle, stops: stopList.length, roundTrip, meetGreet: Boolean(isAirport && v.meetGreet),
@@ -604,7 +612,8 @@ export default function BookingForm() {
             ) : (
               <p className="text-[15px] text-ink-3">{isTour ? 'We’ll price your custom tour and email you a secure link to pay.' : 'Choose how many hours to see your price.'} Any extras you add will appear here.</p>
             )}
-            <PromoCode promo={promo} setPromo={setPromo} amountCents={priced ? totalCents : 0} discountCents={discountCents} payCents={payCents} />
+            <PromoCode promo={promo} setPromo={setPromo} amountCents={priced ? totalCents : 0} discountCents={discountCents} payCents={fareCents} hideTotal={payNow && tipCents > 0} />
+            {payNow && <Tip choice={tipChoice} setChoice={setTipChoice} other={tipOther} setOther={setTipOther} baseCents={totalCents} tipCents={tipCents} payCents={payCents} />}
             {payNow && (
               <InlineCard
                 ref={cardRef}
@@ -654,9 +663,46 @@ export default function BookingForm() {
   );
 }
 
+/* ---------- tip ---------- */
+
+const TIP_CHOICES = [['0', 'No tip'], ['10', '10%'], ['15', '15%'], ['20', '20%'], ['other', 'Other']];
+
+function Tip({ choice, setChoice, other, setOther, baseCents, tipCents, payCents }) {
+  return (
+    <fieldset className="mt-4 border-t border-line pt-4">
+      <legend className="sr-only">Tip for your driver</legend>
+      <p className="flex items-baseline justify-between gap-3">
+        <span className="font-semibold text-white">Tip for your driver</span>
+        <span className="text-sm text-ink-3">Optional</span>
+      </p>
+      <div className="mt-2 grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Tip for your driver">
+        {TIP_CHOICES.map(([k, label]) => (
+          <button key={k} type="button" role="radio" aria-checked={choice === k} onClick={() => setChoice(k)}
+            className={`flex min-h-12 flex-col items-center justify-center rounded-lg border px-1 py-1.5 text-sm font-semibold leading-tight transition-colors ${choice === k ? 'border-brand-700 bg-brand-700/15 text-white' : 'border-line text-ink-2 hover:border-ink-3'}`}>
+            <span className={k === '0' ? 'text-[13px]' : ''}>{label}</span>
+            {k !== '0' && k !== 'other' && <span className="text-[11px] font-normal tabular-nums text-ink-3">{money(Math.round((baseCents * Number(k)) / 100) / 100)}</span>}
+          </button>
+        ))}
+      </div>
+      {choice === 'other' && (
+        <label className="mt-3 flex items-center gap-2">
+          <span className="text-sm text-ink-2">Tip amount</span>
+          <input inputMode="decimal" autoFocus value={other} onChange={(e) => setOther(e.target.value.replace(/[^\d.]/g, '').slice(0, 6))}
+            className="field min-w-0 flex-1" placeholder="$ e.g. 10" aria-label="Tip amount in dollars" />
+        </label>
+      )}
+      {tipCents > 0 && (
+        <p className="mt-3 flex items-center justify-between gap-3 font-semibold text-white">
+          <span>You pay, with tip</span><span className="text-lg tabular-nums">{money(payCents / 100)}</span>
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
 /* ---------- promo code ---------- */
 
-function PromoCode({ promo, setPromo, amountCents, discountCents, payCents }) {
+function PromoCode({ promo, setPromo, amountCents, discountCents, payCents, hideTotal }) {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -690,7 +736,7 @@ function PromoCode({ promo, setPromo, amountCents, discountCents, payCents }) {
           </span>
           {amountCents > 0 && <span className="flex-none whitespace-nowrap tabular-nums text-green-300">−{money(discountCents / 100)}</span>}
         </p>
-        {amountCents > 0 && (
+        {amountCents > 0 && !hideTotal && (
           <p className="mt-2 flex items-center justify-between gap-3 font-semibold text-white">
             <span>You pay</span><span className="text-lg tabular-nums">{money(payCents / 100)}</span>
           </p>

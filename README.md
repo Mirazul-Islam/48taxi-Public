@@ -81,6 +81,9 @@ every km past the free distance (defaults: $2/km past 20 km each way) as its own
 rides, hourly and tours. Airport ends are free unless the office switches them on. The admin
 measures it again before holding the card.
 
+**Tip:** when the booking is paid by card, the price box offers an optional tip for the driver
+(No tip, 10%, 15%, 20% or Other). It's added to the card hold; a promo code never comes off it.
+
 **Pets:** the booking form asks Dog / Cat / Other pet (with "Which animal?" for other) and how the
 pet travels (soft carrier, hard carrier or crate, or on a leash). It goes to the office in the
 luggage line, e.g. "Pets: Dog × 1, Other pet (Rabbit) × 1 (hard carrier or crate)", at the
