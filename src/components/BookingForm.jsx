@@ -34,6 +34,10 @@ const PET_CARRIERS = ['Soft carrier', 'Hard carrier or crate', 'No carrier (on a
 const OVERSIZE_KEYS = ['oversize', 'golf'];
 const BAG_TYPES = luggageTypes.filter(([k]) => !PET_KEYS.includes(k));
 const PET_TYPES = luggageTypes.filter(([k]) => PET_KEYS.includes(k));
+// A flight number has at least one digit; the airline code ("AC") is optional.
+const FLIGHT_NO = { pattern: '[A-Za-z0-9 \\-]*[0-9][A-Za-z0-9 \\-]*', title: 'Enter the flight number from your ticket, for example 602', maxLength: 12, autoCapitalize: 'characters', autoComplete: 'off' };
+// Not just spaces.
+const SOME_TEXT = { pattern: '.*\\S.*', title: 'Enter the airline’s name', maxLength: 60 };
 const sum = (o, keys) => keys.reduce((t, k) => t + (o[k] || 0), 0);
 const paxNumber = (p) => (p === '8+' ? 8 : Number(p) || 1);
 
@@ -164,6 +168,7 @@ export default function BookingForm() {
   const [ask, setAsk] = useState({ bags: false, kids: false, pets: false, help: false });
   const setAskKey = (k) => (val) => setAsk((a) => ({ ...a, [k]: val }));
   const [diffReturn, setDiffReturn] = useState(false);
+  const [returnOther, setReturnOther] = useState(''); // return airline typed in when it's not on the list
 
   // Pre-fill from links like /book-now/?service=tours&package=peggys-cove-coastal-stops (kept from the old site).
   useEffect(() => {
@@ -206,6 +211,11 @@ export default function BookingForm() {
   const pickup = isAirport && v.airportDirection === 'from' ? YHZ : addr.pickup;
   const dropoff = isAirport && v.airportDirection === 'to' ? YHZ : addr.dropoff;
   const pax = paxNumber(v.passengers);
+  // Flight details go with airport rides only (they may be left over from a service picked earlier).
+  const otherAirline = isAirport && v.airline === 'Other' ? (v.otherAirline || '').trim() : '';
+  const flightNumber = isAirport ? (v.flightNumber || '').trim() : '';
+  const returnAirline = !isAirport || !roundTrip ? '' : v.returnAirline === 'Other' ? returnOther.trim() : v.returnAirline || '';
+  const returnFlightNumber = isAirport && roundTrip ? (v.returnFlightNumber || '').trim() : '';
 
   // Only what the customer said yes to is counted and sent.
   const bags = ask.bags ? luggage : {};
@@ -323,6 +333,11 @@ export default function BookingForm() {
       tourPackage: isTour ? (tourName || v.tourPackage) : '',
       hours: isHourly ? String(hours) : '',
       airportDirection: isAirport ? (v.airportDirection === 'from' ? 'From YHZ to destination' : 'From pickup to YHZ') : '',
+      airline: isAirport ? v.airline : '',
+      otherAirline,
+      flightNumber,
+      returnAirline,
+      returnFlightNumber,
       estimate: estimateText,
       assistBags: { door: `Yes, to the door (${money(ex.assist_door)})`, heavy: `Yes, stairs or 4+ heavy bags (${money(ex.assist_heavy)})` }[assistBags] || '',
       meetGreet: isAirport && v.meetGreet ? true : '',
@@ -456,9 +471,10 @@ export default function BookingForm() {
 
                   {isAirport && (
                     <>
-                      <Select f={f} name="airline" label="Airline" placeholder="Choose airline (optional)" options={airlines} />
-                      <Input f={f} name="flightNumber" label="Flight number" inputMode="numeric" placeholder="e.g. 602" hint="We track it and adjust for delays." />
-                      {v.airline === 'Other' && <Input f={f} name="otherAirline" label="Airline name" className="sm:col-span-2" />}
+                      <p className="-mb-1 text-sm text-ink-3 sm:col-span-2">{v.airportDirection === 'from' ? 'The flight you’re arriving on. We track it and adjust for delays.' : 'The flight you’re catching, so we get you there on time.'}</p>
+                      <Select f={f} name="airline" label="Airline" required placeholder="Choose airline" options={airlines} />
+                      <Input f={f} name="flightNumber" label="Flight number" required placeholder="e.g. 602" {...FLIGHT_NO} />
+                      {v.airline === 'Other' && <Input f={f} name="otherAirline" label="Airline name" required className="sm:col-span-2" {...SOME_TEXT} />}
                     </>
                   )}
 
@@ -473,8 +489,18 @@ export default function BookingForm() {
                     <>
                       <Input f={f} name="returnDate" type="date" label="Return date" required min={v.pickupDate || today || undefined} />
                       <Input f={f} name="returnTime" type="time" label="Return pickup time" required />
-                      {isAirport && <Input f={f} name="returnFlightNumber" label="Return flight number" required autoCapitalize="characters" placeholder="e.g. AC 603" className="sm:col-span-2"
-                        hint={v.airportDirection === 'to' ? 'Your flight back to Halifax. We track it so your driver is there when you land.' : 'Your flight out of Halifax, so we time your pickup.'} />}
+                      {isAirport && (
+                        <>
+                          <p className="-mb-1 text-sm text-ink-3 sm:col-span-2">{v.airportDirection === 'to' ? 'Your flight back to Halifax. We track it so your driver is there when you land.' : 'Your flight out of Halifax, so we time your pickup.'}</p>
+                          <Select f={f} name="returnAirline" label="Return airline" required placeholder="Choose airline" options={airlines} />
+                          <Input f={f} name="returnFlightNumber" label="Return flight number" required placeholder="e.g. 603" {...FLIGHT_NO} />
+                          {v.returnAirline === 'Other' && (
+                            <Field label="Return airline name" required className="sm:col-span-2">
+                              {(id) => <input id={id} className="field" value={returnOther} onChange={(e) => setReturnOther(e.target.value)} required {...SOME_TEXT} />}
+                            </Field>
+                          )}
+                        </>
+                      )}
                       <label className="flex items-center gap-3 text-[15px] text-ink-2 sm:col-span-2">
                         <input type="checkbox" checked={diffReturn} onChange={(e) => setDiffReturn(e.target.checked)} className="h-4 w-4 accent-brand-700" />
                         Coming back from a different address
@@ -587,6 +613,7 @@ export default function BookingForm() {
                 <p className="font-semibold text-white">{service?.[1]}{isTour && v.tourPackage ? `: ${tours.find((t) => t.slug === v.tourPackage)?.name || 'Custom tour'}` : ''}{roundTrip ? ' · return trip' : ''}</p>
                 {when && <p className="text-ink-2">{when}</p>}
                 <p className="text-ink-2"><span className="break-words">{addrText(pickup) || 'Pickup'}</span>{addrText(dropoff) ? <> <Icon name={'arrow'} className="mx-1 inline h-3.5 w-3.5 align-[-2px] text-ink-3" /> <span className="break-words">{addrText(dropoff)}</span></> : null}</p>
+                {flightNumber && <p className="text-sm text-ink-3">Flight: {otherAirline || v.airline} {flightNumber}{returnFlightNumber ? ` · Return flight: ${returnAirline} ${returnFlightNumber}` : ''}</p>}
                 {stopList.length > 0 && <p className="text-sm text-ink-3">{stopList.length} stop{stopList.length > 1 ? 's' : ''} on the way</p>}
               </div>
               <button type="button" onClick={() => go(1)} className="flex-none text-sm font-semibold text-brand-700">Edit</button>

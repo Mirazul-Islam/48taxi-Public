@@ -29,6 +29,8 @@ export const PARK_RATE = DEFAULT_RATES.park.per_day;
 export const PARK_RIDE = DEFAULT_RATES.park.ride;
 const RIDES = [['both', 'Both ways, to and from YHZ', 2], ['to', 'To the airport only', 1], ['from', 'From the airport only', 1], ['none', 'No ride, I have my own way', 0]];
 const VTYPES = ['Car or sedan', 'SUV or crossover', 'Pickup truck', 'Van or minivan', 'Oversized, trailer or RV'];
+// One box for both: needs the airline (letters) and the flight number (digits).
+const FLIGHT = { required: true, placeholder: 'e.g. Air Canada 602', pattern: '(?=.*[A-Za-z]).*[0-9].*', title: 'Enter the airline and flight number, for example Air Canada 602', maxLength: 60, autoComplete: 'off' };
 const money = (n) => `$${Number(n).toLocaleString('en-CA', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
 function Step({ n, title, children, className = 'grid gap-4 sm:grid-cols-2' }) {
@@ -99,8 +101,8 @@ export function ParkTravelForm() {
           {v.rides !== 'none' && <>
             <Select f={f} name="passengers" label="Passengers" options={['1', '2', '3', '4', '5', '6', '7 or more']} />
             <Select f={f} name="bags" label="Bags" options={['0', '1', '2', '3', '4', '5 or more']} />
-            {v.rides !== 'from' && <Input f={f} name="departingFlight" label="Departing flight (optional)" />}
-            {v.rides !== 'to' && <Input f={f} name="returningFlight" label="Returning flight (optional)" hint="We track it. Land early or late and your driver adjusts." />}
+            {v.rides !== 'from' && <Input f={f} name="departingFlight" label="Departing airline and flight number" {...FLIGHT} />}
+            {v.rides !== 'to' && <Input f={f} name="returningFlight" label="Returning airline and flight number" {...FLIGHT} hint="We track it. Land early or late and your driver adjusts." />}
           </>}
           {v.rides === 'none' && <p className="rounded-xl bg-brand-50 p-3 text-sm sm:col-span-2">The $1 a day rate comes with a 48 Taxi ride. Without one, standard parking rates apply: send the form and we’ll call with a price.</p>}
         </Step>
