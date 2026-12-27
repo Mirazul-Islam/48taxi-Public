@@ -77,11 +77,6 @@ sentences in the FAQs and guides have numbers written in; update those, and `DEF
 car surcharges in `src/lib/pricing.js`, by hand if the rates change. The airport fare tables take
 their distances from `src/data/routes.js` and their prices from the office's rates.
 
-**HST:** prices are before HST. The calculator and booking form add 14% as its own line, on the fare and
-extras after any promo code, never on the tip. The form sends it in `hst`; the admin works it out again and
-adds it to the card hold. The rate is `HST_PERCENT` in `src/lib/pricing.js` and in the admin's
-`src/shared/money.ts`: change both together.
-
 **Tip:** when the booking is paid by card, the price box offers an optional tip for the driver
 (No tip, 10%, 15%, 20% or Other). It's added to the card hold; a promo code never comes off it.
 
@@ -177,7 +172,7 @@ These are taken from the current site, but they conflict or are unclear:
 1. **Address:** footer, contact page and Google business details use **169 Regency Park Drive, Halifax, NS** (the office). The Park & Travel page uses the lot at **344 Sackville Drive, Lower Sackville**.
 2. **Hours:** the site says 24/7, but the old schema said Mon–Sun 09:00–17:00. This build uses **24/7**.
 3. **Main phone:** (902) 789-7777 is primary, with (902) 488-8882 shown as the second number. The old toll-free 1 (866) number was removed on request.
-4. **Pricing** follows the November 2026 pricing guide and lives in one file, `src/lib/pricing.js`: the higher of $48 or $2/km plus the vehicle surcharge, extras, and waiting time. The old flat fare tables (by area, by zone, and long distance) were removed. The office sets the per-km rate, minimum fare, long-trip rate, extra-stop price, each car's surcharge, hourly rates (from $60/hour) and tour prices ($200) in the admin app's Prices tab, and the admin re-checks website prices against them on its server; the website loads them through `/api/rates` (defaults in `DEFAULT_RATES` in `src/lib/pricing.js`, also used in a few FAQ and guide sentences, which don't update by themselves). Not covered by the guide, so kept as they were: the 15% minimum gratuity on prepaid and billed trips, and the 20% group discount outside HRM. Prices are before HST, which is added at checkout.
+4. **Pricing** follows the November 2026 pricing guide and lives in one file, `src/lib/pricing.js`: the higher of $48 or $2/km plus the vehicle surcharge, extras, and waiting time. The old flat fare tables (by area, by zone, and long distance) were removed. The office sets the per-km rate, minimum fare, long-trip rate, extra-stop price, each car's surcharge, hourly rates (from $60/hour) and tour prices ($200) in the admin app's Prices tab, and the admin re-checks website prices against them on its server; the website loads them through `/api/rates` (defaults in `DEFAULT_RATES` in `src/lib/pricing.js`, also used in a few FAQ and guide sentences, which don't update by themselves). Not covered by the guide, so kept as they were: the 15% minimum gratuity on prepaid and billed trips, and the 20% group discount outside HRM. Ride, tour and hourly prices include HST (nothing is added at checkout). Park & Travel prices are before tax.
 5. **Per-person fares** ($20 / $30 / $60) were removed: no longer offered.
 6. **Charging extras after the ride** works: the card used at booking is saved, and the office charges waiting time and extras from the admin app (the customer gets an email each time). The booking form's consent still says extras are "added to my fare"; the pricing guide's "charged to my card on file" wording now fits too.
 7. **Hotel list** on the homepage and Corporate page: confirm each is a current partner.
