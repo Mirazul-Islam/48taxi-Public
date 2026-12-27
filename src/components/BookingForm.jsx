@@ -665,7 +665,7 @@ export default function BookingForm() {
                 <span><b>Prepaid booking.</b> We’ll confirm the price, then email you a secure link to pay by card.</span>
               </p>
             )}
-            <p className="mt-3 text-xs text-ink-3">{waitingTerms(rates)} Gratuity not included. See <Link to="/schedule/">all prices</Link>.</p>
+            <p className="mt-3 text-xs text-ink-3">{waitingTerms(rates)} HST is included; gratuity isn’t. See <Link to="/schedule/">all prices</Link>.</p>
           </div>
 
           <Check f={f} name="agreeTerms" required>

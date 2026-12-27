@@ -89,7 +89,7 @@ export function Limo() {
       <PageHero path={path} eyebrow="Chauffeured limousine service" title="Halifax limo service" img="chauffeur-door" imgAlt="Chauffeur opening the rear door of a black car">
         Luxury, reliability and professionalism. Book a chauffeured Cadillac Escalade, Chevy Suburban or Lincoln for airport transfers, weddings, proms, corporate travel or an hourly charter anywhere in Nova Scotia.
       </PageHero>
-      <Section title="Limo rates" intro="Point-to-point limo rides are priced by distance and vehicle, and you see the exact fare before you book. Hourly charters:">
+      <Section title="Limo rates" intro="Point-to-point limo rides are priced by distance and vehicle, and you see the exact fare before you book. Hourly charters, HST included:">
         <HourlyTiles />
         <p className="mt-4 text-sm text-ink-3">{fareNotes.general}</p>
         <p className="mt-4 text-ink-2">Flying in or out? See prices for our <Link to="/halifax-airport-limo/">Halifax airport limo service</Link>.</p>

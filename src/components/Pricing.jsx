@@ -53,7 +53,7 @@ export function VehicleTable() {
           ))}
         </tbody>
       </table>
-      <p className="px-4 py-3 text-sm text-ink-3 sm:border-t sm:border-line">Example one-way fares. Passenger counts are typical seating; vehicle selection depends on availability. Use the fare calculator for your exact trip.</p>
+      <p className="px-4 py-3 text-sm text-ink-3 sm:border-t sm:border-line">Example one-way fares, HST included. Passenger counts are typical seating; vehicle selection depends on availability. Use the fare calculator for your exact trip.</p>
     </div>
   );
 }
@@ -80,7 +80,7 @@ export function RouteFares({ places, cars = [['Sedan', 'Toyota Camry'], ['Miniva
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-sm text-ink-3">Typical one-way fares to the centre of each place, before gratuity and extras. Your exact price depends on your address, and you see it before you book.</p>
+      <p className="mt-3 text-sm text-ink-3">Typical one-way fares to the centre of each place, HST included, before gratuity and extras. Your exact price depends on your address, and you see it before you book.</p>
     </div>
   );
 }
@@ -103,7 +103,7 @@ export function TownFares({ place }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-sm text-ink-3">For the {Math.round(r.km)} km drive to central {place}, usually {r.time}, before gratuity and extras. The price is per vehicle, not per person. Your exact fare depends on your address.</p>
+      <p className="mt-3 text-sm text-ink-3">For the {Math.round(r.km)} km drive to central {place}, usually {r.time}, HST included, before gratuity and extras. The price is per vehicle, not per person. Your exact fare depends on your address.</p>
     </div>
   );
 }
@@ -114,7 +114,7 @@ export function AddonTable() {
     <div className="overflow-hidden rounded-xl border border-line">
       <table className="table">
         <caption className="sr-only">Additional services</caption>
-        <thead><tr><th>Service</th><th className="text-right">Price</th></tr></thead>
+        <thead><tr><th>Service</th><th className="text-right">Price, HST included</th></tr></thead>
         <tbody>
           {addonList(rates).map(([k, v, note]) => (
             <tr key={k}><td><span className="text-white">{k}</span>{note && <span className="block text-sm text-ink-3">{note}</span>}</td><td className="whitespace-nowrap text-right font-semibold tabular-nums">{v}</td></tr>
@@ -158,7 +158,7 @@ export function QuoteBreakdown({ q, minutes, note, vehicle, roundTrip }) {
       </dl>
       <div className="mt-3 flex items-baseline justify-between gap-4 border-t border-white/15 pt-3">
         <p className="font-semibold text-white">{q.exact ? 'Estimated total' : 'From'}</p>
-        <p className="display text-4xl text-white">{money(q.total)} <span className="font-sans text-sm text-ink-3">CAD</span></p>
+        <p className="display text-4xl text-white">{money(q.total)} <span className="font-sans text-sm text-ink-3">CAD, HST included</span></p>
       </div>
       <p className="mt-2 text-sm text-ink-3">
         {q.km ? `For your ${q.km} km route${minutes ? ` (about ${minutes} min drive)` : ''}.` : q.exact ? '' : 'Pick both addresses from the list to see your exact fare.'}
@@ -257,7 +257,7 @@ export function FareEstimator({ defaultFrom = null, defaultTo = null, defaultVeh
         <div className="mt-5 flex flex-wrap gap-3">
           <Link to={bookingLink({ pickup: from, dropoff: to, vehicle, roundTrip: round })} className="btn-primary">Book this ride</Link>
         </div>
-        <p className="mt-4 text-xs text-ink-3">Add child seats, meet &amp; greet and other extras when you book. Waiting time beyond the free period is $0.75/min. Gratuity not included.</p>
+        <p className="mt-4 text-xs text-ink-3">Add child seats, meet &amp; greet and other extras when you book. Waiting time beyond the free period is $0.75/min. HST is included; gratuity isn’t.</p>
       </div>
     </div>
   );

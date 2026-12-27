@@ -11,6 +11,8 @@ const parkTravel = (days) => days * 1 + 48 * 2;
 
 const fare = (km, model = 'Toyota Camry') => `$${Math.round(tripFare(km, model))}`;
 const van = (km) => fare(km, 'Dodge Caravan');
+// Park & Travel prices are before tax; the airport's parking rates and our fares include HST.
+const parkTaxed = (days) => Math.round(parkTravel(days) * 1.14);
 const yhzCity = 38; // Halifax Stanfield ↔ downtown Halifax, the distance used across the site
 
 export const guides = {
@@ -38,7 +40,7 @@ export const guides = {
               ['Downtown Halifax', 'about 45 km', fare(45), van(45)],
             ],
           } },
-          'These are our regular fares for one way, before any extras. Enter your pickup address in the [booking form](/book-now/) to see your exact price, then book and pay online. The same fares apply in the other direction on your return day.',
+          'These are our regular fares for one way, HST included, before any extras. Enter your pickup address in the [booking form](/book-now/) to see your exact price, then book and pay online. The same fares apply in the other direction on your return day.',
         ],
       },
       {
@@ -118,7 +120,7 @@ export const guides = {
               ['Halifax cruise port', `${yhzCity} km`, fare(yhzCity), van(yhzCity)],
             ],
           } },
-          'Distances are approximate. Your exact fare depends on the address and shows in the [fare calculator](/schedule/) before you book.',
+          'Fares include HST and distances are approximate. Your exact fare depends on the address and shows in the [fare calculator](/schedule/) before you book.',
         ],
       },
       {
@@ -165,11 +167,11 @@ export const guides = {
         h: 'Parking vs a ride there and back',
         body: [
           { table: {
-            head: ['Trip length', 'Airport Exterior Economy', '48 Taxi Park & Travel (rides included)', 'Ride from downtown Halifax, both ways'],
+            head: ['Trip length (all with tax)', 'Airport Exterior Economy', '48 Taxi Park & Travel (rides included)', 'Ride from downtown Halifax, both ways'],
             rows: [
-              ['3 days', '$75', `$${parkTravel(3)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
-              ['1 week', '$150', `$${parkTravel(7)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
-              ['2 weeks', '$300', `$${parkTravel(14)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
+              ['3 days', '$75', `$${parkTaxed(3)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
+              ['1 week', '$150', `$${parkTaxed(7)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
+              ['2 weeks', '$300', `$${parkTaxed(14)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
             ],
           } },
           `The ride column is two sedan fares (${fare(yhzCity)} each way) before extras and gratuity. From Bedford or other places closer to the airport the fare is lower; enter your address in the [fare calculator](/schedule/) to see yours.`,
@@ -182,7 +184,7 @@ export const guides = {
         body: [
           { list: [
             '**Weekend trip, travelling alone, living near the airport:** parking is usually cheaper.',
-            `**One week:** close. A ride both ways from downtown costs about the same as the Exterior Economy lot. If you’d rather drive part of the way, [Park & Travel](/park-and-travel/) in Sackville is about $${parkTravel(7)} for the week, rides included.`,
+            `**One week:** close. A ride both ways from downtown costs about the same as the Exterior Economy lot. If you’d rather drive part of the way, [Park & Travel](/park-and-travel/) in Sackville is about $${parkTaxed(7)} for the week, rides and tax included.`,
             '**Two weeks or longer:** a ride both ways usually costs less than parking, and you don’t come home to a snowed-in car in winter.',
             '**Family or group:** one minivan or SUV fare covers everyone and the luggage.',
             '**Late-night return:** your driver is waiting when you land, instead of a walk to the lot.',

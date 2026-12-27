@@ -2,7 +2,7 @@
 // They render on the page AND feed FAQPage structured data, so keep both in sync here only.
 
 const airport = [
-  ['How much is a taxi from Halifax to the airport?', 'Halifax Stanfield (YHZ) to downtown Halifax is about $76 in a Toyota Corolla or Camry, $81 in a Highlander, $86 in a minivan and $121 in a Cadillac Escalade. Enter your address in the booking form or fare calculator to see your exact price before you book.'],
+  ['How much is a taxi from Halifax to the airport?', 'Halifax Stanfield (YHZ) to downtown Halifax is about $76 in a Toyota Corolla or Camry, $81 in a Highlander, $86 in a minivan and $121 in a Cadillac Escalade, HST included. Enter your address in the booking form or fare calculator to see your exact price before you book.'],
   ['Can I book a taxi to Halifax airport in advance?', 'Yes. Book online any time or call (902) 789-7777, 24/7. You see your price before you book, choose your vehicle, and can add child seats or a meet & greet.'],
   ['What happens if my flight is delayed?', 'When you give us your flight details, we monitor your arrival and adjust the pickup time. Waiting is free for 30 minutes after your flight actually lands; after that it is $0.75 per minute.'],
   ['Where do I meet my driver at Halifax Stanfield?', 'After baggage claim, go to the Ground Transportation desk in the arrivals area and check in with your name. Staff call your driver to the pre-arranged pickup zone. With meet & greet, your driver waits inside arrivals with a name sign.'],
@@ -17,7 +17,7 @@ export const faqs = {
     ['Do airport taxis go to Truro, Wolfville or Lunenburg?', 'Yes. We drive from Halifax Stanfield to anywhere in Nova Scotia. The fare table on this page lists typical prices for the towns we’re asked about most.'],
   ],
   '/halifax-airport-limo/': [
-    ['How much does an airport limousine cost in Halifax?', 'Between Halifax Stanfield and downtown Halifax, a Cadillac Escalade is about $121 and a Chevy Suburban about $96, one way for the whole vehicle. An executive sedan is about $76. Gratuity and extras are not included, and you see the exact price before you book.'],
+    ['How much does an airport limousine cost in Halifax?', 'Between Halifax Stanfield and downtown Halifax, a Cadillac Escalade is about $121 and a Chevy Suburban about $96, one way for the whole vehicle. An executive sedan is about $76. HST is included. Gratuity and extras are not included, and you see the exact price before you book.'],
     ['Are airport limousines worth the expense?', 'It depends on the trip. For one person with a carry-on, a sedan does the same job for less. A luxury SUV makes more sense when you are meeting a client, travelling as a group of up to six with luggage, or want a more special arrival.'],
     ['Do you have stretch limousines?', 'No. Our limo service uses chauffeured luxury and executive vehicles: Cadillac Escalade, Chevy Suburban and Lincoln.'],
     ['Will the driver meet me inside the airport?', 'Yes, if you add meet & greet for $20. Your driver waits inside arrivals with a name sign and helps with your bags.'],
@@ -37,6 +37,7 @@ export const faqs = {
     ['How much is a limo in Halifax?', 'Hourly chauffeured service is $60 per hour in a sedan, $70 in a compact SUV or minivan, $115 in a Chevy Suburban and $160 in a Cadillac Escalade. Point-to-point limo rides are priced by distance and vehicle; YHZ to downtown Halifax is about $121 in a Cadillac Escalade. Groups travelling outside HRM can save up to 20%.'],
     ['What vehicles do you have?', 'Executive sedans (Lincoln MKS, Toyota Camry), mid-size SUVs (Lincoln MKX, Toyota Highlander), full-size SUVs (Cadillac Escalade, Chevy Suburban) and minivans (Honda Odyssey, Dodge Caravan). Vehicle selection depends on availability.'],
     ['Do you do weddings and proms?', 'Yes. Weddings, proms, galas and conferences are some of our most common bookings, and wedding and prom groups qualify for our group discount on trips outside HRM.'],
+    ['Is HST included in your prices?', 'Yes. Ride, tour and hourly prices on this site include HST, so no tax is added at checkout.'],
     ['Is gratuity included?', 'Gratuity is not included. A minimum 15% gratuity surcharge applies to prepaid and billed reservations.'],
   ],
   '/airport-shuttle-halifax/': [
@@ -66,13 +67,13 @@ export const faqs = {
   ],
   '/guides/halifax-airport-to-downtown/': [
     ['How long does it take to get from Halifax airport to downtown?', 'Usually 30 to 40 minutes by car. The airport is about 38 km from downtown Halifax by Highway 102.'],
-    ['How much is a taxi from Halifax airport to downtown?', 'A pre-booked 48Taxi sedan is $76 to downtown Halifax, and $86 in a minivan or SUV. You see the exact price before you book.'],
+    ['How much is a taxi from Halifax airport to downtown?', 'A pre-booked 48Taxi sedan is $76 to downtown Halifax, and $86 in a minivan or SUV, HST included. You see the exact price before you book.'],
     ['Is there a bus from Halifax airport to downtown?', 'Yes. Halifax Transit Route 320 runs between the airport and downtown Halifax. Halifax Stanfield lists the adult cash fare as $4.75, and tickets are sold at the Ground Transportation booth in Arrivals.'],
     ['Where do Uber and Lyft pick up at Halifax airport?', 'In the designated rideshare area on the ground transportation curb outside Arrivals, on the main level of the terminal.'],
   ],
   '/guides/halifax-airport-parking-vs-taxi/': [
     ['How much is parking at Halifax airport?', 'Halifax Stanfield lists daily rates of $38 (Terminal Reserved), $32 (Terminal General) and $25 (Exterior Economy), including HST. Weekly rates are $192 (Terminal General) and $150 (Exterior Economy). Our Park & Travel lot in Sackville is $1 a day plus a $48 ride each way.'],
-    ['Is it cheaper to park at Halifax airport or take a taxi?', 'For a weekend, parking is usually cheaper if you live near the airport. For one week, a ride there and back from downtown Halifax ($152 in a sedan) costs about the same as the Exterior Economy lot ($150), and our Park & Travel lot in Sackville is about $103 with both rides. For two weeks or more, the ride usually costs less than airport parking.'],
+    ['Is it cheaper to park at Halifax airport or take a taxi?', 'For a weekend, parking is usually cheaper if you live near the airport. For one week, a ride there and back from downtown Halifax ($152 in a sedan) costs about the same as the Exterior Economy lot ($150), and our Park & Travel lot in Sackville is about $117 with both rides and tax. For two weeks or more, the ride usually costs less than airport parking.'],
   ],
   '/guides/halifax-cruise-port-guide/': [
     ['Where do cruise ships dock in Halifax?', 'At the Halifax Seaport, Piers 20 and 22, at the south end of the downtown waterfront next to the Canadian Museum of Immigration at Pier 21.'],
