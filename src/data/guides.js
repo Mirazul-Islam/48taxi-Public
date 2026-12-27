@@ -4,7 +4,7 @@
 // Body blocks: a string is a paragraph; { list: [...] }, { table: { head, rows } } and
 // { note: '...' } are the other kinds. Inside any text, [words](/path/) makes a link.
 // Fares come from the shared fare formula (src/lib/pricing.js), so they follow price changes.
-import { tripFare } from '../lib/pricing.js';
+import { tripFare, withHst } from '../lib/pricing.js';
 
 // 48 Taxi Park & Travel (Sackville): $1 a day plus a $48 ride each way, before tax.
 const parkTravel = (days) => days * 1 + 48 * 2;
@@ -12,6 +12,9 @@ const parkTravel = (days) => days * 1 + 48 * 2;
 const fare = (km, model = 'Toyota Camry') => `$${Math.round(tripFare(km, model))}`;
 const van = (km) => fare(km, 'Dodge Caravan');
 const yhzCity = 38; // Halifax Stanfield ↔ downtown Halifax, the distance used across the site
+// The airport's parking rates include HST, so our side of that comparison does too.
+const taxed = (dollars) => `$${Math.round(withHst(dollars))}`;
+const rideBoth = taxed(tripFare(yhzCity) * 2);
 
 export const guides = {
   'canadream-halifax-rv-taxi': {
@@ -38,7 +41,7 @@ export const guides = {
               ['Downtown Halifax', 'about 45 km', fare(45), van(45)],
             ],
           } },
-          'These are our regular fares for one way, before any extras. Enter your pickup address in the [booking form](/book-now/) to see your exact price, then book and pay online. The same fares apply in the other direction on your return day.',
+          'These are our regular fares for one way, before HST and any extras. Enter your pickup address in the [booking form](/book-now/) to see your exact price, then book and pay online. The same fares apply in the other direction on your return day.',
         ],
       },
       {
@@ -97,7 +100,7 @@ export const guides = {
           { table: {
             head: ['Option', 'Price', 'Good to know'],
             rows: [
-              ['Pre-booked car (48Taxi)', `${fare(yhzCity)} sedan to downtown`, 'Door to door, price fixed before you book, flight tracking, 30 minutes free waiting'],
+              ['Pre-booked car (48Taxi)', `${fare(yhzCity)} plus HST, sedan to downtown`, 'Door to door, price fixed before you book, flight tracking, 30 minutes free waiting'],
               ['Halifax Transit Route 320', '$4.75 cash (adult)', 'Airport to downtown, luggage allowed; tickets at the Ground Transportation booth in Arrivals'],
               ['Taxi or car service at the curb', 'Airport’s posted fares', 'Outside Arrivals; no booking, but no flight tracking either'],
               ['Uber or Lyft', 'Varies with demand', 'Pick-up area on the ground transportation curb outside Arrivals'],
@@ -118,7 +121,7 @@ export const guides = {
               ['Halifax cruise port', `${yhzCity} km`, fare(yhzCity), van(yhzCity)],
             ],
           } },
-          'Distances are approximate. Your exact fare depends on the address and shows in the [fare calculator](/schedule/) before you book.',
+          'Fares are before HST and distances are approximate. Your exact fare depends on the address and shows in the [fare calculator](/schedule/) before you book.',
         ],
       },
       {
@@ -144,7 +147,7 @@ export const guides = {
   'halifax-airport-parking-vs-taxi': {
     h1: 'Halifax airport parking vs a taxi: which costs less?',
     eyebrow: 'Airport',
-    intro: 'Parking at Halifax Stanfield costs $25 to $38 a day. For a short trip, driving yourself is usually cheaper. For a week it’s close, and for two weeks or more a ride there and back usually costs less. Or park with us in Sackville for $1 a day and ride the last 20 minutes.',
+    intro: 'Parking at Halifax Stanfield costs $25 to $38 a day. For a short trip, driving yourself is usually cheaper. For a week parking still costs a little less, and for two weeks or more a ride there and back usually costs less. Or park with us in Sackville for $1 a day and ride the last 20 minutes.',
     book: { label: 'Price your airport ride', to: '/book-now/?service=airport&direction=to' },
     sections: [
       {
@@ -165,14 +168,14 @@ export const guides = {
         h: 'Parking vs a ride there and back',
         body: [
           { table: {
-            head: ['Trip length', 'Airport Exterior Economy', '48 Taxi Park & Travel (rides included)', 'Ride from downtown Halifax, both ways'],
+            head: ['Trip length (all with HST)', 'Airport Exterior Economy', '48 Taxi Park & Travel (rides included)', 'Ride from downtown Halifax, both ways'],
             rows: [
-              ['3 days', '$75', `$${parkTravel(3)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
-              ['1 week', '$150', `$${parkTravel(7)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
-              ['2 weeks', '$300', `$${parkTravel(14)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
+              ['3 days', '$75', taxed(parkTravel(3)), rideBoth],
+              ['1 week', '$150', taxed(parkTravel(7)), rideBoth],
+              ['2 weeks', '$300', taxed(parkTravel(14)), rideBoth],
             ],
           } },
-          `The ride column is two sedan fares (${fare(yhzCity)} each way) before extras and gratuity. From Bedford or other places closer to the airport the fare is lower; enter your address in the [fare calculator](/schedule/) to see yours.`,
+          `The ride column is two sedan fares (${fare(yhzCity)} each way plus HST) before extras and gratuity. From Bedford or other places closer to the airport the fare is lower; enter your address in the [fare calculator](/schedule/) to see yours.`,
           `[Park & Travel](/park-and-travel/) is our own gated lot at 344 Sackville Drive: $1 a day for a standard car, plus a flat $48 ride to the terminal and back (before tax). It’s about 20 minutes from the airport.`,
           'Airport parking also leaves out the cost of driving 75 km or more there and back, and the time it takes to find a space and wait for a lot shuttle.',
         ],
@@ -182,7 +185,7 @@ export const guides = {
         body: [
           { list: [
             '**Weekend trip, travelling alone, living near the airport:** parking is usually cheaper.',
-            `**One week:** close. A ride both ways from downtown costs about the same as the Exterior Economy lot. If you’d rather drive part of the way, [Park & Travel](/park-and-travel/) in Sackville is about $${parkTravel(7)} for the week, rides included.`,
+            `**One week:** close. A ride both ways from downtown is about ${rideBoth} with HST, against $150 for the Exterior Economy lot. If you’d rather drive part of the way, [Park & Travel](/park-and-travel/) in Sackville is about ${taxed(parkTravel(7))} for the week, rides and HST included.`,
             '**Two weeks or longer:** a ride both ways usually costs less than parking, and you don’t come home to a snowed-in car in winter.',
             '**Family or group:** one minivan or SUV fare covers everyone and the luggage.',
             '**Late-night return:** your driver is waiting when you land, instead of a walk to the lot.',
@@ -204,7 +207,7 @@ export const guides = {
       {
         h: 'Cruise port to Halifax airport',
         body: [
-          `Starting or ending your cruise in Halifax? The ride between the port and Halifax Stanfield (YHZ) is about ${yhzCity} km and usually 30 to 40 minutes. A sedan is ${fare(yhzCity)} and a minivan or SUV ${van(yhzCity)}, for up to 7 people with cruise luggage.`,
+          `Starting or ending your cruise in Halifax? The ride between the port and Halifax Stanfield (YHZ) is about ${yhzCity} km and usually 30 to 40 minutes. A sedan is ${fare(yhzCity)} and a minivan or SUV ${van(yhzCity)}, plus HST, for up to 7 people with cruise luggage.`,
           'Leaving the ship: give yourself time for disembarkation before the pickup time, and book for when you expect to be off, not the docking time. Flying out the same day? Halifax Stanfield suggests arriving 2 hours before a domestic flight and 3 hours before an international one.',
         ],
       },
@@ -220,7 +223,7 @@ export const guides = {
               ['Lunenburg and Mahone Bay', 'Full day', 'About 100 km each way, only on a long port day'],
             ],
           } },
-          'A private tour is $200 for your group, or book by the hour from $60 an hour in a sedan. See [all tours](/tour/).',
+          'A private tour is $200 for your group, or book by the hour from $60 an hour in a sedan (plus HST). See [all tours](/tour/).',
         ],
       },
       {
@@ -257,7 +260,7 @@ export const guides = {
               ['Private driver or tour', 'Families, groups, cruise passengers', 'Your own pace, pickup at your hotel or the ship'],
             ],
           } },
-          `A one-way ride from downtown Halifax is about ${fare(44)} in a sedan. Most people book a private tour instead, so the driver waits and brings you back: $200 for your group. A half day covers the lighthouse, the village and photo stops along St. Margarets Bay.`,
+          `A one-way ride from downtown Halifax is about ${fare(44)} plus HST in a sedan. Most people book a private tour instead, so the driver waits and brings you back: $200 plus HST for your group. A half day covers the lighthouse, the village and photo stops along St. Margarets Bay.`,
         ],
       },
       {
@@ -299,9 +302,9 @@ export const guides = {
           { table: {
             head: ['Option', 'Price', 'Good to know'],
             rows: [
-              ['Private tour', '$200 per group', 'Your driver waits and you choose the stops'],
-              ['One-way ride to Lunenburg', `About ${fare(100)} sedan`, 'For staying over on the South Shore'],
-              ['One-way ride to Mahone Bay', `About ${fare(90)} sedan`, 'Distance-based, shown before you book'],
+              ['Private tour', '$200 per group + HST', 'Your driver waits and you choose the stops'],
+              ['One-way ride to Lunenburg', `About ${fare(100)} + HST, sedan`, 'For staying over on the South Shore'],
+              ['One-way ride to Mahone Bay', `About ${fare(90)} + HST, sedan`, 'Distance-based, shown before you book'],
             ],
           } },
           'Long distance fares follow the same formula as all our rides: the driving distance and your vehicle. Groups travelling outside HRM can save up to 20%.',

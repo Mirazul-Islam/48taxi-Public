@@ -5,7 +5,7 @@ import AddressInput, { addrText } from './AddressInput.jsx';
 import { YHZ, isYhzText } from '../lib/maps.js';
 import { tours, airlines, luggageTypes } from '../data/content.js';
 import { business } from '../data/site.js';
-import { VEHICLES, DEFAULT_VEHICLE, HOURS, hourlyRate, hourlyClassFor, tourPrice, quote, vehiclesWith, extrasRates, waitingRates, waitingTerms } from '../lib/pricing.js';
+import { VEHICLES, DEFAULT_VEHICLE, HOURS, hourlyRate, hourlyClassFor, tourPrice, quote, vehiclesWith, extrasRates, waitingRates, waitingTerms, hstCents } from '../lib/pricing.js';
 import { useRates } from '../lib/rates.js';
 import { QuoteBreakdown, useRoute, displayLines } from './Pricing.jsx';
 import { money } from '../data/fares.js';
@@ -283,7 +283,9 @@ export default function BookingForm() {
   const tipCents = tipChoice === 'other'
     ? Math.min(Math.round((Number(tipOther) || 0) * 100), 50000, totalCents)
     : Math.round((totalCents * Number(tipChoice)) / 100);
-  const payCents = fareCents + tipCents;
+  const taxCents = hstCents(fareCents); // HST: on the fare after any promo code, not on the tip
+  const rideCents = fareCents + taxCents;
+  const payCents = rideCents + tipCents;
 
   // Website bookings are prepaid. Rides priced by distance are secured when booked, card box right
   // in the form: the card is held for the price, and charged once the office confirms the ride.
@@ -340,6 +342,8 @@ export default function BookingForm() {
       returnPickupAddress: roundTrip ? addrText(diffReturn ? addr.retPickup : dropoff) : '',
       returnDropoffAddress: roundTrip ? addrText(diffReturn ? addr.retDropoff : pickup) : '',
       coupon: promo?.code || '',
+      // The HST shown to the customer. The booking system works it out again and adds it to the card hold.
+      hst: priced && taxCents > 0 ? (taxCents / 100).toFixed(2) : '',
       tip: payNow && tipCents > 0 ? (tipCents / 100).toFixed(2) : '',
       // What was picked, so the booking system can work the price out again on its side.
       priceInput: byDistance ? JSON.stringify({
@@ -549,7 +553,7 @@ export default function BookingForm() {
             {cars.length < carsThatFit.length && (
               <button type="button" onClick={() => setAllCars(true)} className="btn-ghost mt-3 w-full">See all {carsThatFit.length} cars</button>
             )}
-            <p className="hint">Vehicle depends on availability; you’re never charged more than the price shown.</p>
+            <p className="hint">Vehicle depends on availability; you’re never charged more than the total you see at checkout.</p>
           </div>
 
           <div className="space-y-3">
@@ -641,11 +645,11 @@ export default function BookingForm() {
             </div>
             {byDistance && route.status === 'loading' && <p className="mb-2 text-sm text-ink-3">Measuring your route…</p>}
             {q.lines.length ? (
-              <QuoteBreakdown q={q} vehicle={byDistance ? v.vehicle : undefined} roundTrip={roundTrip} minutes={route.status === 'ok' ? route.minutes : null} note={priceNote} />
+              <QuoteBreakdown q={q} vehicle={byDistance ? v.vehicle : undefined} roundTrip={roundTrip} minutes={route.status === 'ok' ? route.minutes : null} note={priceNote} promo={promo && discountCents ? { code: promo.code, cents: discountCents } : null} />
             ) : (
               <p className="text-[15px] text-ink-3">{isTour ? 'We’ll price your custom tour and email you a secure link to pay.' : 'Choose how many hours to see your price.'} Any extras you add will appear here.</p>
             )}
-            <PromoCode promo={promo} setPromo={setPromo} amountCents={priced ? totalCents : 0} discountCents={discountCents} payCents={fareCents} hideTotal={payNow && tipCents > 0} />
+            <PromoCode promo={promo} setPromo={setPromo} amountCents={priced ? totalCents : 0} />
             {payNow && <Tip choice={tipChoice} setChoice={setTipChoice} other={tipOther} setOther={setTipOther} baseCents={totalCents} tipCents={tipCents} payCents={payCents} />}
             {payNow && (
               <InlineCard
@@ -662,7 +666,7 @@ export default function BookingForm() {
             {!payNow && (
               <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm">
                 <Icon name={'lock'} className="mt-0.5 h-4 w-4 flex-none text-brand-700" />
-                <span><b>Prepaid booking.</b> We’ll confirm the price, then email you a secure link to pay by card.</span>
+                <span><b>Prepaid booking.</b> We’ll confirm the price, plus HST, then email you a secure link to pay by card.</span>
               </p>
             )}
             <p className="mt-3 text-xs text-ink-3">{waitingTerms(rates)} Gratuity not included. See <Link to="/schedule/">all prices</Link>.</p>
@@ -679,7 +683,7 @@ export default function BookingForm() {
       <div className="mt-8 border-t border-line pt-5">
         {step < 3 && pricePeek && (
           <p className="mb-4 flex items-center justify-between gap-3 text-sm">
-            <span className="text-ink-3">{byDistance && route.status === 'ok' ? 'Your price' : 'Price'}</span>
+            <span className="text-ink-3">{byDistance && route.status === 'ok' ? 'Your price' : 'Price'}, before HST</span>
             <span className={(byDistance && route.status === 'ok') || base ? 'text-lg font-semibold text-white tabular-nums' : 'text-right text-ink-2'} aria-live="polite">{pricePeek}</span>
           </p>
         )}
@@ -735,7 +739,7 @@ function Tip({ choice, setChoice, other, setOther, baseCents, tipCents, payCents
 
 /* ---------- promo code ---------- */
 
-function PromoCode({ promo, setPromo, amountCents, discountCents, payCents, hideTotal }) {
+function PromoCode({ promo, setPromo, amountCents }) {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -767,13 +771,7 @@ function PromoCode({ promo, setPromo, amountCents, discountCents, payCents, hide
             <Icon name={'check'} className="h-4 w-4 flex-none" />
             <span>Promo <b>{promo.code}</b> ({promo.label})</span>
           </span>
-          {amountCents > 0 && <span className="flex-none whitespace-nowrap tabular-nums text-green-300">−{money(discountCents / 100)}</span>}
         </p>
-        {amountCents > 0 && !hideTotal && (
-          <p className="mt-2 flex items-center justify-between gap-3 font-semibold text-white">
-            <span>You pay</span><span className="text-lg tabular-nums">{money(payCents / 100)}</span>
-          </p>
-        )}
         {!amountCents && <p className="mt-1 text-sm text-ink-3">We take it off when we confirm your price.</p>}
         <button type="button" onClick={() => setPromo(null)} className="mt-1 text-sm font-semibold text-ink-3 underline">Remove</button>
       </div>

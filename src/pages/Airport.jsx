@@ -267,7 +267,7 @@ function HourlyCard() {
   const list = useHourlyList();
   return (
     <div className="card">
-      <h3 className="font-semibold">Hourly charters</h3>
+      <h3 className="font-semibold">Hourly charters <span className="text-sm font-normal text-ink-3">plus HST</span></h3>
       <dl className="mt-3 divide-y divide-line">{list.map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-2"><dt>{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
     </div>
   );

@@ -10,7 +10,7 @@ import images from '../data/images.json';
 const townFare = (area) => {
   const { km } = routeTo(area.route);
   const f = (model) => `$${Math.round(tripFare(km, model))}`;
-  return `About ${f('Toyota Camry')} one way in a sedan, ${f('Honda Odyssey')} in a minivan and ${f('Cadillac Escalade')} in a Cadillac Escalade, for the whole vehicle. Gratuity and extras are not included. Enter your address in the fare calculator to see the exact price before you book.`;
+  return `About ${f('Toyota Camry')} one way in a sedan, ${f('Honda Odyssey')} in a minivan and ${f('Cadillac Escalade')} in a Cadillac Escalade, for the whole vehicle. HST, gratuity and extras are not included. Enter your address in the fare calculator to see the exact price before you book.`;
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

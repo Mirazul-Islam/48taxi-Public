@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { VEHICLES, DEFAULT_VEHICLE, addonList, waitingList, EXAMPLE_TRIPS, tripFare, quote } from '../lib/pricing.js';
+import { VEHICLES, DEFAULT_VEHICLE, addonList, waitingList, EXAMPLE_TRIPS, tripFare, quote, hstCents, HST_PERCENT } from '../lib/pricing.js';
 import { requestRoute } from '../lib/estimate.js';
 import { mapsFailed, isYhzText } from '../lib/maps.js';
 import AddressInput, { isPicked, addrText } from './AddressInput.jsx';
@@ -53,7 +53,7 @@ export function VehicleTable() {
           ))}
         </tbody>
       </table>
-      <p className="px-4 py-3 text-sm text-ink-3 sm:border-t sm:border-line">Example one-way fares. Passenger counts are typical seating; vehicle selection depends on availability. Use the fare calculator for your exact trip.</p>
+      <p className="px-4 py-3 text-sm text-ink-3 sm:border-t sm:border-line">Example one-way fares, plus HST. Passenger counts are typical seating; vehicle selection depends on availability. Use the fare calculator for your exact trip.</p>
     </div>
   );
 }
@@ -80,7 +80,7 @@ export function RouteFares({ places, cars = [['Sedan', 'Toyota Camry'], ['Miniva
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-sm text-ink-3">Typical one-way fares to the centre of each place, before gratuity and extras. Your exact price depends on your address, and you see it before you book.</p>
+      <p className="mt-3 text-sm text-ink-3">Typical one-way fares to the centre of each place, before HST, gratuity and extras. Your exact price depends on your address, and you see it before you book.</p>
     </div>
   );
 }
@@ -103,7 +103,7 @@ export function TownFares({ place }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-sm text-ink-3">For the {Math.round(r.km)} km drive to central {place}, usually {r.time}, before gratuity and extras. The price is per vehicle, not per person. Your exact fare depends on your address.</p>
+      <p className="mt-3 text-sm text-ink-3">For the {Math.round(r.km)} km drive to central {place}, usually {r.time}, before HST, gratuity and extras. The price is per vehicle, not per person. Your exact fare depends on your address.</p>
     </div>
   );
 }
@@ -114,7 +114,7 @@ export function AddonTable() {
     <div className="overflow-hidden rounded-xl border border-line">
       <table className="table">
         <caption className="sr-only">Additional services</caption>
-        <thead><tr><th>Service</th><th className="text-right">Price</th></tr></thead>
+        <thead><tr><th>Service</th><th className="text-right">Price + HST</th></tr></thead>
         <tbody>
           {addonList(rates).map(([k, v, note]) => (
             <tr key={k}><td><span className="text-white">{k}</span>{note && <span className="block text-sm text-ink-3">{note}</span>}</td><td className="whitespace-nowrap text-right font-semibold tabular-nums">{v}</td></tr>
@@ -147,18 +147,22 @@ export function displayLines(q, vehicle, roundTrip) {
   return [{ label, amount: Math.round(ride * 100) / 100 }, ...rest];
 }
 
-/* Price breakdown for a quote() result. */
-export function QuoteBreakdown({ q, minutes, note, vehicle, roundTrip }) {
+/* Price breakdown for a quote() result, with HST. promo: { code, cents } taken off before HST. */
+export function QuoteBreakdown({ q, minutes, note, vehicle, roundTrip, promo }) {
+  const fare = Math.round(q.total * 100) - (promo?.cents || 0);
+  const tax = hstCents(fare);
   return (
     <div aria-live="polite">
       <dl className="divide-y divide-white/[0.07] text-[15px]">
         {displayLines(q, vehicle, roundTrip).map((l) => (
           <div key={l.label} className="flex justify-between gap-4 py-2"><dt className="text-ink-2">{l.label}</dt><dd className="tabular-nums text-white">{money(l.amount)}</dd></div>
         ))}
+        {promo && <div className="flex justify-between gap-4 py-2 text-green-300"><dt>Promo {promo.code}</dt><dd className="whitespace-nowrap tabular-nums">−{money(promo.cents / 100)}</dd></div>}
+        <div className="flex justify-between gap-4 py-2"><dt className="text-ink-2">HST ({HST_PERCENT}%)</dt><dd className="tabular-nums text-white">{money(tax / 100)}</dd></div>
       </dl>
       <div className="mt-3 flex items-baseline justify-between gap-4 border-t border-white/15 pt-3">
-        <p className="font-semibold text-white">{q.exact ? 'Estimated total' : 'From'}</p>
-        <p className="display text-4xl text-white">{money(q.total)} <span className="font-sans text-sm text-ink-3">CAD</span></p>
+        <p className="font-semibold text-white">{q.exact ? 'Total with HST' : 'From, with HST'}</p>
+        <p className="display text-4xl text-white">{money((fare + tax) / 100)} <span className="font-sans text-sm text-ink-3">CAD</span></p>
       </div>
       <p className="mt-2 text-sm text-ink-3">
         {q.km ? `For your ${q.km} km route${minutes ? ` (about ${minutes} min drive)` : ''}.` : q.exact ? '' : 'Pick both addresses from the list to see your exact fare.'}

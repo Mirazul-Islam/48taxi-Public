@@ -21,6 +21,12 @@ export const PRICING = {
   waiting: { perMinute: 0.75, perHour: 45, freeAirportMin: 30, freeOtherMin: 10 },
 };
 
+// Nova Scotia HST. Every price here is before HST; it's added on the fare and extras after any
+// promo code, never on the tip. The admin app adds the same (HST_PERCENT in its src/shared/money.ts).
+export const HST_PERCENT = 14;
+export const hstCents = (cents) => Math.round((cents * HST_PERCENT) / 100);
+export const withHst = (dollars) => dollars * (1 + HST_PERCENT / 100);
+
 // Typical seating; vehicle selection depends on availability.
 export const VEHICLES = [
   // year: as listed on the current 48taxi.co booking form (blank where it shows none). img: picture in public/images.
