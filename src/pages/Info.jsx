@@ -4,6 +4,7 @@ import BookingForm from '../components/BookingForm.jsx';
 import { ContactForm, AffiliateForm } from '../components/Forms.jsx';
 import { faqsFor } from '../lib/seo.js';
 import legal from '../data/legal.json';
+import { PHOTO_CREDITS } from '../data/credits.js';
 import { business, telHref, smsHref, fullAddress, whatsappHref } from '../data/site.js';
 
 export function BookNow() {
@@ -168,15 +169,29 @@ export function FaqPage() {
   );
 }
 
-export function Legal({ path, title, blocks, eyebrow = 'Policies' }) {
+export function Legal({ path, title, blocks, eyebrow = 'Policies', children }) {
   return (
     <>
       <PageHero path={path} eyebrow={eyebrow} title={title} actions={false} />
-      <section className="py-10 sm:py-14"><div className="wrap"><Prose blocks={blocks} /></div></section>
+      <section className="py-10 sm:py-14"><div className="wrap"><Prose blocks={blocks} />{children}</div></section>
     </>
   );
 }
-export const PrivacyPolicy = () => <Legal path="/privacy-policy/" title="Privacy policy" blocks={legal.privacy} />;
+export const PrivacyPolicy = () => <Legal path="/privacy-policy/" title="Privacy policy" blocks={legal.privacy}>
+        {PHOTO_CREDITS.length > 0 && (
+          <p className="mt-10 text-xs text-ink-3">
+            Photo credits:{' '}
+            {PHOTO_CREDITS.map((c, i) => (
+              <span key={c.source}>
+                {i > 0 && ' · '}
+                <a href={c.source} rel="noopener" className="underline-offset-2 hover:underline">{c.what} by {c.author}</a>,{' '}
+                <a href={c.licenseUrl} rel="noopener license" className="underline-offset-2 hover:underline">{c.license}</a>
+                {c.edited !== false && ' (background removed)'}
+              </span>
+            ))}
+          </p>
+        )}
+</Legal>;
 export const RefundPolicy = () => <Legal path="/refund-policy/" title="Airport service refund, cancellation & terms of service" blocks={legal.refund} />;
 export const CancellationPolicy = () => (
   <Legal path="/return-policy-cancellation-policy/" title="Returns & cancellations" blocks={[{ t: 'h2', x: 'Ride credit policy' }, ...legal.cancellation, { t: 'p', x: 'See also our full Refund, Cancellation & Terms of Service.' }]} />

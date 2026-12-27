@@ -112,7 +112,7 @@ The booking form and the homepage fleet use cut-out pictures (transparent backgr
 | Highback booster | ellaandelliot.com |
 | Infant car seat | maxicosi.com |
 | Camry, MKS, Suburban, large suitcase, garment case, backless booster | sent by the owner |
-| Honda Odyssey (2018) | Wikimedia Commons, [photo by Kevauto](https://commons.wikimedia.org/wiki/File:2018_Honda_Odyssey_front_6.9.18.jpg), CC BY-SA 4.0, background removed. Free to use; the credit shows in the site footer (`src/data/credits.js`). |
+| Honda Odyssey (2018) | Wikimedia Commons, [photo by Kevauto](https://commons.wikimedia.org/wiki/File:2018_Honda_Odyssey_front_6.9.18.jpg), CC BY-SA 4.0, background removed. Free to use; the credit shows at the bottom of the privacy policy page (`src/data/credits.js`). |
 
 Supplied by the owner (December 2026): Toyota Camry, Lincoln MKS, Chevy Suburban, large check-in suitcase, garment case and backless booster. These are manufacturer product photos, so the same permission note applies. Every car and item now has a picture. To add one, drop a transparent PNG in and run:
 
