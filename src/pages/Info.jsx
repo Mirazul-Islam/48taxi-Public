@@ -4,7 +4,7 @@ import BookingForm from '../components/BookingForm.jsx';
 import { ContactForm, AffiliateForm } from '../components/Forms.jsx';
 import { faqsFor } from '../lib/seo.js';
 import legal from '../data/legal.json';
-import { business, telHref, fullAddress, whatsappHref } from '../data/site.js';
+import { business, telHref, smsHref, fullAddress, whatsappHref } from '../data/site.js';
 
 export function BookNow() {
   const path = '/book-now/';
@@ -18,9 +18,13 @@ export function BookNow() {
           <div className="card p-5 sm:p-8"><BookingForm /></div>
           <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
             <div className="card">
-              <p className="font-semibold">Prefer to talk?</p>
+              <p className="font-semibold">Prefer to talk or text?</p>
               <a href={telHref} className="mt-2 flex items-center gap-2 text-xl font-bold no-underline"><Icon name="phone" />{business.phone.display}</a>
-              <p className="mt-1 text-sm text-ink-3">Real dispatchers, 24/7.</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <a href={telHref} className="btn-ghost px-4">Call</a>
+                <a href={smsHref} className="btn-ghost px-4">Text</a>
+              </div>
+              <p className="mt-3 text-sm text-ink-3">Real dispatchers, 24/7.</p>
             </div>
             <div className="card"><p className="font-semibold">Good to know</p><Checklist className="mt-3 text-sm text-ink-2" items={['Flight tracking on airport trips', 'No charge for verified flight delays', 'Child & booster seats on request', 'Pay online by credit or debit card']} /></div>
             <div className="card"><Ratings /></div>
