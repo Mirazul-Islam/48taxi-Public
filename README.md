@@ -75,12 +75,6 @@ greet, waiting time, hourly rates, each tour, and Park & Travel) is set in the a
 `src/lib/pricing.js` are used in the pre-rendered pages and if the admin can't be reached. Some
 sentences in the FAQs and guides have numbers written in; update those by hand if the rates change.
 
-**Distance from our base:** the booking form measures the drive from the base (169 Regency Park
-Drive, set in the admin) to the pickup and from the drop-off back, and adds the office's rate for
-every km past the free distance (defaults: $2/km past 20 km each way) as its own price line, for
-rides, hourly and tours. Airport ends are free unless the office switches them on. The admin
-measures it again before holding the card.
-
 **Tip:** when the booking is paid by card, the price box offers an optional tip for the driver
 (No tip, 10%, 15%, 20% or Other). It's added to the card hold; a promo code never comes off it.
 
