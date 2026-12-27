@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PageHero, Section, Pic, Checklist, Faq, CtaBand, Reviews, Icon, RelatedGuides } from '../components/ui.jsx';
-import { FareEstimator, PricePromise, VehicleTable, AddonTable, WaitingTable } from '../components/Pricing.jsx';
+import { FareEstimator, PricePromise, VehicleTable, AddonTable, WaitingTable, RouteFares } from '../components/Pricing.jsx';
 import { YHZ } from '../lib/maps.js';
 import { fareNotes, groupDiscount } from '../data/fares.js';
 import { useHourlyList } from '../lib/rates.js';
@@ -33,14 +33,18 @@ export function AirportTaxi() {
   const path = '/halifax-airport-taxi/';
   return (
     <>
-      <PageHero path={path} eyebrow="Halifax Stanfield International Airport (YHZ)" title="Halifax airport taxi to and from YHZ" img="airport-traveller" imgAlt="Traveller with a suitcase walking to a waiting car at Halifax Stanfield airport">
-        Pre-booked airport taxis between Halifax Stanfield and Halifax, Dartmouth, Bedford, Sackville and the rest of Nova Scotia. We track your flight, wait if you’re delayed, and can meet you inside arrivals with a name sign.
+      <PageHero path={path} eyebrow="Halifax Stanfield International Airport (YHZ)" title="Halifax airport taxi and cab service" img="airport-traveller" imgAlt="Traveller with a suitcase walking to a waiting car at Halifax Stanfield airport">
+        Pre-booked airport cabs between Halifax Stanfield (YHZ) and Halifax, Dartmouth, Bedford, Sackville and the rest of Nova Scotia. We track your flight, wait if you’re delayed, and can meet you inside arrivals with a name sign.
       </PageHero>
       <Section title="Halifax airport taxi fares" intro={`See the full price before you book. ${fareNotes.payment}`}>
         <PricePromise />
         <div className="mt-6"><FareEstimator defaultTo={YHZ} fromPlaceholder="Your address, hotel or cruise terminal" /></div>
         <p className="mt-4 text-sm text-ink-3">{fareNotes.general}</p>
         <div className="mt-6 flex flex-wrap gap-3"><Link to="/book-now/?service=airport" className="btn-primary">Book an airport taxi</Link><Link to="/schedule/" className="btn-ghost">Estimate my fare</Link></div>
+      </Section>
+      <Section title="Halifax airport taxi rates" intro="What a cab from Halifax airport typically costs, one way, for the whole vehicle.">
+        <RouteFares />
+        <p className="mt-5 text-ink-2">Going downtown? Compare the taxi, bus and rideshare in our <Link to="/guides/halifax-airport-to-downtown/">airport to downtown guide</Link>. Want an Escalade or a driver with a name sign? See <Link to="/halifax-airport-limo/">Halifax airport limo service</Link>.</p>
       </Section>
       <Section title="Why travellers book 48Taxi for YHZ" className="bg-band">
         <div className="grid gap-8 lg:grid-cols-2">
@@ -68,6 +72,52 @@ export function AirportTaxi() {
       <RelatedGuides links={[['/guides/halifax-airport-to-downtown/', 'Halifax airport to downtown'], ['/guides/halifax-airport-parking-vs-taxi/', 'Airport parking vs a taxi'], ['/guides/canadream-halifax-rv-taxi/', 'CanaDream Halifax RV pickup']]} />
       <Faq items={faqsFor(path)} />
       <CtaBand title="Flying soon? Book your airport ride." />
+    </>
+  );
+}
+
+/* ---------------- /halifax-airport-limo/ ---------------- */
+const LIMO_CARS = [['Lincoln', 'Lincoln MKS'], ['Suburban', 'Chevy Suburban'], ['Escalade', 'Cadillac Escalade']];
+export function AirportLimo() {
+  const path = '/halifax-airport-limo/';
+  return (
+    <>
+      <PageHero path={path} eyebrow="Halifax Stanfield International Airport (YHZ)" title="Halifax airport limo service" img="airport-meet-greet" imgAlt="Chauffeur meeting a passenger at the airport">
+        A chauffeured Cadillac Escalade, Chevy Suburban or Lincoln between Halifax Stanfield and your hotel, office or home. We track your flight, your driver helps load the bags, and you see the price before you book.
+      </PageHero>
+      <Section title="Halifax airport limo rates" intro="Typical one-way prices for the whole vehicle, not per person.">
+        <RouteFares cars={LIMO_CARS} />
+        <div className="mt-6 flex flex-wrap gap-3"><Link to="/book-now/?service=airport&vehicle=Cadillac%20Escalade" className="btn-primary">Book an airport limo</Link><a href={telHref} className="btn-ghost">Call {business.phone.display}</a></div>
+      </Section>
+      <Section title="Your exact limo fare" className="bg-band">
+        <FareEstimator defaultTo={YHZ} defaultVehicle="Cadillac Escalade" fromPlaceholder="Your address, hotel or office" />
+      </Section>
+      <Section title="Limo or taxi: which should you book?" intro="Both are private, pre-booked and tracked to your flight. The difference is the vehicle.">
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="card"><h3 className="text-lg font-semibold">Book the limo when</h3><Checklist className="mt-4" items={['You are meeting a client, a speaker or an executive', 'Up to six or seven people are travelling with luggage', 'It’s a wedding, an anniversary or a trip worth starting well', 'You need a car waiting between meetings, by the hour']} /></div>
+          <div className="card"><h3 className="text-lg font-semibold">Book a sedan taxi when</h3><Checklist className="mt-4" items={['One to four people are travelling with normal luggage', 'You want the lowest fare for the same route', 'You only need to get from A to B']} /><Link to="/halifax-airport-taxi/" className="mt-5 inline-block font-semibold">Halifax airport taxi rates <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link></div>
+        </div>
+      </Section>
+      <Section title="What’s included" className="bg-band">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <Checklist className="text-[17px]" items={[
+            'Flight tracking for arrivals, with your airline and flight number',
+            '30 minutes of free waiting after your flight lands',
+            'Help loading your bags',
+            'Pickups at any hour, 24/7',
+            'Optional meet & greet: your driver waits inside arrivals with a name sign',
+            'Infant and booster seats on request',
+          ]} />
+          <Pic name="name-sign-yhz" alt="Chauffeur holding a passenger name sign at Halifax Stanfield arrivals" sizes="(min-width: 1024px) 420px, 100vw" imgClass="mx-auto h-auto w-full max-w-sm rounded-2xl object-cover" />
+        </div>
+      </Section>
+      <Section title="Meeting your chauffeur at Halifax Stanfield">
+        <PickupSteps />
+        <p className="mt-5 text-[15px]">Flying privately? We also pick up at private terminals. For weddings, proms and evenings out, see our <Link to="/halifax-limo-service/">Halifax limo service</Link>; for billed company travel, see <Link to="/corporate-hotel-transportation/">corporate accounts</Link>.</p>
+      </Section>
+      <Reviews only={['barb c', 'Dania Dabbas', 'Tom Howard']} title="What airport passengers say" />
+      <Faq items={faqsFor(path)} />
+      <CtaBand title="Book your Halifax airport limo." />
     </>
   );
 }
@@ -143,11 +193,14 @@ export function ServicesRates() {
           </div>
         </div>
       </Section>
-      <Section title="Group discounts">
+      <Section title="Halifax airport taxi rates by destination" intro="Typical one-way fares to or from Halifax Stanfield (YHZ).">
+        <RouteFares />
+      </Section>
+      <Section title="Group discounts" className="bg-band">
         <p className="text-ink-2">{groupDiscount.text}</p>
         <ul className="mt-4 flex flex-wrap gap-2">{groupDiscount.groups.map((g) => <li key={g} className="chip">{g}</li>)}</ul>
       </Section>
-      <Section title="Popular getaways" className="bg-band">
+      <Section title="Popular getaways">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
           {getaways.map((g) => (
             <div key={g.name} className="card p-4">
@@ -158,10 +211,10 @@ export function ServicesRates() {
           ))}
         </div>
       </Section>
-      <Section title="Airport pick-up" tight>
+      <Section title="Airport pick-up" className="bg-band" tight>
         <p className="max-w-3xl text-ink-2">When you arrive at the airport, go to the “Ground Transportation” booth in the arrivals area, to the right of the exit door. They will call your car to meet you by the “Pre-Arranged” sign. Your driver will greet you and escort you to your car. <Link to="/gti/">See pickup instructions with photos <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link></p>
       </Section>
-      <Section title="Travel tips" className="bg-band" tight>
+      <Section title="Travel tips" tight>
         <div className="grid gap-6 md:grid-cols-2">
           <div><h3 className="font-semibold">Plan ahead</h3><p className="mt-2 text-ink-2">During peak demand, allow a little extra time: poor weather (rain, snow) and rush hour, 7:30–9:00 a.m. and 3:30–5:30 p.m.</p></div>
           <div><h3 className="font-semibold">Halifax airport check-in times</h3><p className="mt-2 text-ink-2">Suggested airport arrival times are set by each airline and vary. Check with your airline for your specific flight before you come to the airport.</p></div>

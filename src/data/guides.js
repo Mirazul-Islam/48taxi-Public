@@ -61,7 +61,7 @@ export const guides = {
           { list: [
             'RV trips mean more bags. A **minivan or SUV** (6 to 7 seats) fits a family and its luggage more comfortably than a sedan.',
             'Travelling with children? Book **child or booster seats** for the taxi ride ($10 each, infant seats $15); your RV seats are a separate matter with CanaDream.',
-            'Want to shop on the way? Ask for an **extra stop** when you book ($5 per stop). Longer stops add waiting time, so for a big grocery run it’s usually easier to shop in the RV after pickup.',
+            'Want to shop on the way? Ask for an **extra stop** when you book ($20 per stop). Longer stops add waiting time, so for a big grocery run it’s usually easier to shop in the RV after pickup.',
           ] },
         ],
       },

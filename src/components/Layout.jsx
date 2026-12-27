@@ -11,6 +11,7 @@ const nav = [
   {
     label: 'Services',
     children: [
+      { to: '/halifax-airport-limo/', label: 'Airport limo', note: 'Chauffeured rides to and from YHZ' },
       { to: '/halifax-limo-service/', label: 'Limo service', note: 'Escalade, Suburban, Lincoln' },
       { to: '/airport-shuttle-halifax/', label: 'Airport shuttle', note: 'Door to door, groups welcome' },
       { to: '/park-and-travel/', label: 'Park & Travel', note: '$1/day in Sackville + ride to YHZ' },
@@ -127,7 +128,7 @@ const footerCols = [
   {
     title: 'Rides',
     links: [
-      ['/halifax-airport-taxi/', 'Halifax airport taxi'], ['/halifax-limo-service/', 'Limo service'], ['/airport-shuttle-halifax/', 'Airport shuttle alternative'], ['/park-and-travel/', 'Park & Travel, Sackville'],
+      ['/halifax-airport-taxi/', 'Halifax airport taxi'], ['/halifax-airport-limo/', 'Halifax airport limo'], ['/halifax-limo-service/', 'Limo service'], ['/airport-shuttle-halifax/', 'Airport shuttle alternative'], ['/park-and-travel/', 'Park & Travel, Sackville'],
       ['/tour/', 'Tours'], ['/tour/peggys-cove/', 'Peggy’s Cove tour'], ['/corporate-hotel-transportation/', 'Corporate & hotels'], ['/book-now/', 'Book now'], ['/my-reservation/', 'My reservation'],
     ],
   },
@@ -143,6 +144,8 @@ const footerCols = [
     links: [
       ['/service-areas/', 'All service areas'], ['/service-areas/dartmouth/', 'Dartmouth'], ['/service-areas/bedford/', 'Bedford'],
       ['/service-areas/truro/', 'Truro'], ['/service-areas/wolfville/', 'Wolfville & Acadia'],
+      ['/service-areas/kentville/', 'Kentville'], ['/service-areas/new-glasgow/', 'New Glasgow'], ['/service-areas/antigonish/', 'Antigonish & StFX'],
+      ['/service-areas/bridgewater/', 'Bridgewater'], ['/service-areas/lunenburg/', 'Lunenburg'],
     ],
   },
   {

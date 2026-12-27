@@ -21,7 +21,7 @@ count-up stats, marquees and smooth scrolling (all motion respects reduced-motio
 - **Park & Travel** (`/park-and-travel/`): park at the Sackville lot for $1 a day, ride to YHZ for $48 each way. Its request form (`src/components/ParkTravelForm.jsx`) goes to Netlify Forms and, when the admin app is connected, into the admin's bookings list as an airport ride (round trip if both ways), with the car, dates and extras in the notes. Nothing is charged online; the office confirms and sends a pay link. The old URLs (`/parkfly/`, `/park-and-fly/`, `/park-fly/`) 301-redirect to it.
 - **Never use another company's name for this service.** It was called Park & Fly until Park'N Fly objected; the site must only say Park & Travel. The parking guide compares the airport's own lots and our lot, not other companies'.
 - **Retired services:** truck/container parking and car lockout & battery boost were removed. `/truck-container-parking/` and `/slim-jim/` 301-redirect to `/`; the build fails if those redirects are ever removed.
-- **11 new keyword pages:** `/halifax-airport-taxi/`, `/halifax-limo-service/`, `/airport-shuttle-halifax/`, `/service-areas/` (+ Dartmouth, Bedford, Truro, Wolfville), `/tour/peggys-cove/`, `/corporate-hotel-transportation/`, `/faq/`.
+- **New keyword pages:** `/halifax-airport-taxi/`, `/halifax-limo-service/`, `/airport-shuttle-halifax/`, `/service-areas/` (+ Dartmouth, Bedford, Truro, Wolfville, Antigonish, New Glasgow, Kentville, Bridgewater, Lunenburg), `/halifax-airport-limo/`, `/tour/peggys-cove/`, `/corporate-hotel-transportation/`, `/faq/`.
 - **One clean set of SEO tags per page** (the old site printed two of everything): title, description, canonical, robots, Open Graph, plus JSON-LD for `LocalBusiness`, `WebSite`, `WebPage`, `BreadcrumbList`, `TaxiService` and `FAQPage`.
 - `sitemap.xml`, `robots.txt` and a `noindex` 404 page are generated at build time.
 - 301 redirects in `netlify.toml` for WordPress leftovers (`/feed/`, `/wp-content/…`, old fare PDFs, `/sitemap.rss`, …) and friendly aliases (`/prices/`, `/tours/`, …).
@@ -73,7 +73,9 @@ Every price on the site (distance fares, car surcharges, extras such as seats, p
 greet, waiting time, hourly rates, each tour, and Park & Travel) is set in the admin app's
 **Prices** tab. The site loads them through `/api/rates` (cached about a minute); the defaults in
 `src/lib/pricing.js` are used in the pre-rendered pages and if the admin can't be reached. Some
-sentences in the FAQs and guides have numbers written in; update those by hand if the rates change.
+sentences in the FAQs and guides have numbers written in; update those, and `DEFAULT_RATES` and the
+car surcharges in `src/lib/pricing.js`, by hand if the rates change. The airport fare tables take
+their distances from `src/data/routes.js` and their prices from the office's rates.
 
 **Tip:** when the booking is paid by card, the price box offers an optional tip for the driver
 (No tip, 10%, 15%, 20% or Other). It's added to the card hold; a promo code never comes off it.

@@ -6,6 +6,7 @@ import { mapsFailed, isYhzText } from '../lib/maps.js';
 import AddressInput, { isPicked, addrText } from './AddressInput.jsx';
 import { money } from '../data/fares.js';
 import { useRates } from '../lib/rates.js';
+import { airportRoutes, routeTo } from '../data/routes.js';
 
 /* Short promise shown above the calculator (no formula: customers just see their price). */
 export function PricePromise({ className = '' }) {
@@ -53,6 +54,56 @@ export function VehicleTable() {
         </tbody>
       </table>
       <p className="px-4 py-3 text-sm text-ink-3 sm:border-t sm:border-line">Example one-way fares. Passenger counts are typical seating; vehicle selection depends on availability. Use the fare calculator for your exact trip.</p>
+    </div>
+  );
+}
+
+const dollars = (n) => `$${Math.round(n)}`;
+
+/* One-way fares between YHZ and the places we serve. cars: [heading, model] columns. */
+export function RouteFares({ places, cars = [['Sedan', 'Toyota Camry'], ['Minivan', 'Honda Odyssey'], ['Escalade', 'Cadillac Escalade']] }) {
+  const rates = useRates();
+  const rows = places ? places.map(routeTo) : airportRoutes;
+  return (
+    <div>
+      <div className="overflow-x-auto rounded-xl border border-line">
+        <table className="table max-sm:text-sm max-sm:[&_td]:!px-2.5 max-sm:[&_th]:!px-2.5 max-sm:[&_th]:!tracking-normal">
+          <caption className="sr-only">One-way fares to or from Halifax Stanfield airport</caption>
+          <thead><tr><th>YHZ to or from</th>{cars.map(([h]) => <th key={h} className="text-right">{h}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.name}>
+                <td><Link to={r.to}>{r.name}</Link><span className="block text-xs text-ink-3">{Math.round(r.km)} km</span></td>
+                {cars.map(([h, m]) => <td key={h} className="text-right tabular-nums">{dollars(tripFare(r.km, m, rates))}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-sm text-ink-3">Typical one-way fares to the centre of each place, before gratuity and extras. Your exact price depends on your address, and you see it before you book.</p>
+    </div>
+  );
+}
+
+/* One town: the fare to or from YHZ in each kind of vehicle. */
+export function TownFares({ place }) {
+  const rates = useRates();
+  const r = routeTo(place);
+  const cars = [['Sedan', 'Toyota Camry'], ['Mid-size SUV', 'Toyota Highlander'], ['Minivan', 'Honda Odyssey'], ['Full-size SUV', 'Chevy Suburban'], ['Luxury SUV', 'Cadillac Escalade']];
+  return (
+    <div>
+      <div className="overflow-hidden rounded-xl border border-line">
+        <table className="table">
+          <caption className="sr-only">One-way fares between {place} and Halifax Stanfield airport</caption>
+          <thead><tr><th>Vehicle</th><th className="text-right">{place} to YHZ, one way</th></tr></thead>
+          <tbody>
+            {cars.map(([c, m]) => (
+              <tr key={m}><td><span className="text-white">{c}</span><span className="block text-sm text-ink-3">{m} · up to {VEHICLES.find((v) => v.model === m).pax}</span></td><td className="text-right font-semibold tabular-nums">{dollars(tripFare(r.km, m, rates))}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-sm text-ink-3">For the {Math.round(r.km)} km drive to central {place}, usually {r.time}, before gratuity and extras. The price is per vehicle, not per person. Your exact fare depends on your address.</p>
     </div>
   );
 }
@@ -174,10 +225,10 @@ export function VehicleSelect({ value, onChange, className = 'field', name, id }
 }
 
 /* ---------------- Fare estimator (Prices, airport and area pages) ---------------- */
-export function FareEstimator({ defaultFrom = null, defaultTo = null, fromPlaceholder = 'Address, hotel, or YHZ' }) {
+export function FareEstimator({ defaultFrom = null, defaultTo = null, defaultVehicle = DEFAULT_VEHICLE, fromPlaceholder = 'Address, hotel, or YHZ' }) {
   const [from, setFrom] = useState(defaultFrom);
   const [to, setTo] = useState(defaultTo);
-  const [vehicle, setVehicle] = useState(DEFAULT_VEHICLE);
+  const [vehicle, setVehicle] = useState(defaultVehicle);
   const [round, setRound] = useState(false);
   const [stops, setStops] = useState(0);
   const [kmInput, setKmInput] = useState('');

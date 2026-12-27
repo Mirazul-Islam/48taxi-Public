@@ -121,6 +121,10 @@
   to = "/book-now/"
   status = 301
 [[redirects]]
+  from = "/airport-limo/*"
+  to = "/halifax-airport-limo/"
+  status = 301
+[[redirects]]
   from = "/limo/*"
   to = "/halifax-limo-service/"
   status = 301
