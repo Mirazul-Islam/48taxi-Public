@@ -159,7 +159,7 @@ export function Footer() {
     <footer className="relative overflow-hidden border-t border-white/[0.06] bg-night text-ink-2">
       <div className="wrap grid gap-12 pb-12 pt-20 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div>
-          <p className="display text-4xl text-white">Comfort. Reliability. <em>48 Taxi.</em></p>
+          <p className="display text-4xl text-white">Comfort. Reliability. <em>48 Taxi &amp; Limo Service.</em></p>
           <address className="mt-8 space-y-3 text-[15px] not-italic">
             <a href={telHref} className="flex items-center gap-3 text-xl font-semibold text-white no-underline hover:text-brand-700"><Icon name="phone" className="h-5 w-5 text-brand-700" />{business.phone.display}</a>
             <a href={whatsappHref()} target="_blank" rel="noopener" className="flex items-center gap-3 text-ink-2 no-underline hover:text-white"><WhatsAppIcon className="h-5 w-5 text-[#25D366]" />WhatsApp {business.phone.display}</a>
