@@ -8,13 +8,15 @@
 // Source: "48 Taxi & Limo: Pricing Guide" (proposed November 2026).
 //
 //   Fare = the higher of $48 or ($2 × km), plus the vehicle surcharge.
-//   Over 100 km, the Chevy Suburban and Cadillac Escalade are $2.50/km instead of $2/km.
+//   Over 100 km, the Chevy Suburban and Cadillac Escalade use the office's long-trip rate.
+// The defaults below match the office's Prices tab as of December 2026. Search engines read them in
+// the pre-rendered pages, so update them when the office changes its prices.
 
 export const PRICING = {
   perKm: 2,
   minimumFare: 48,
   longDistanceKm: 100,
-  perStop: 5,
+  perStop: 20,
   longStopExtra: 10, // added when a stop runs over 5 minutes (charged after the ride)
   waiting: { perMinute: 0.75, perHour: 45, freeAirportMin: 30, freeOtherMin: 10 },
 };
@@ -24,13 +26,13 @@ export const VEHICLES = [
   // year: as listed on the current 48taxi.co booking form (blank where it shows none). img: picture in public/images.
   { model: 'Toyota Corolla', cls: 'Sedan', pax: 4, surcharge: 0, year: '', img: 'car-corolla' },
   { model: 'Toyota Camry', cls: 'Sedan', pax: 4, surcharge: 0, year: '2024', img: 'car-camry' },
-  { model: 'Lincoln MKS', cls: 'Sedan', pax: 4, surcharge: 15, year: '2009', img: 'car-mks' },
-  { model: 'Toyota Highlander', cls: 'Mid Size SUV', pax: 6, surcharge: 10, year: '2024', img: 'car-highlander' },
-  { model: 'Lincoln MKX', cls: 'Mid Size SUV', pax: 4, surcharge: 15, year: '', img: 'car-mkx' },
+  { model: 'Lincoln MKS', cls: 'Sedan', pax: 4, surcharge: 0, year: '2009', img: 'car-mks' },
+  { model: 'Toyota Highlander', cls: 'Mid Size SUV', pax: 6, surcharge: 5, year: '2024', img: 'car-highlander' },
+  { model: 'Lincoln MKX', cls: 'Mid Size SUV', pax: 4, surcharge: 5, year: '', img: 'car-mkx' },
   { model: 'Dodge Caravan', cls: 'Mini Van', pax: 6, surcharge: 10, year: '2020', img: 'car-caravan' },
   { model: 'Honda Odyssey', cls: 'Mini Van', pax: 7, surcharge: 10, year: '2018', img: 'car-odyssey' },
-  { model: 'Chevy Suburban', cls: 'Full Size SUV', pax: 7, surcharge: 25, longDistancePerKm: 2.5, year: '2018', img: 'car-suburban' },
-  { model: 'Cadillac Escalade', cls: 'Full Size SUV', pax: 6, surcharge: 40, longDistancePerKm: 2.5, year: '2019', img: 'car-escalade' },
+  { model: 'Chevy Suburban', cls: 'Full Size SUV', pax: 7, surcharge: 20, longDistancePerKm: 2.5, year: '2018', img: 'car-suburban' },
+  { model: 'Cadillac Escalade', cls: 'Full Size SUV', pax: 6, surcharge: 45, longDistancePerKm: 2.5, year: '2019', img: 'car-escalade' },
 ];
 export const DEFAULT_VEHICLE = 'Toyota Camry';
 
@@ -44,12 +46,12 @@ export const HOURLY_CLASSES = [
   { key: 'luxury_suv', label: 'Luxury SUV', cars: ['Cadillac Escalade'] },
 ];
 export const DEFAULT_RATES = {
-  distance: { per_km: PRICING.perKm, minimum: PRICING.minimumFare, long_km: PRICING.longDistanceKm, long_per_km: 2.5, per_stop: PRICING.perStop },
+  distance: { per_km: PRICING.perKm, minimum: PRICING.minimumFare, long_km: PRICING.longDistanceKm, long_per_km: 2, per_stop: PRICING.perStop },
   surcharges: Object.fromEntries(VEHICLES.map((v) => [v.model, v.surcharge])),
   // Extras, waiting time and Park & Travel: keys as in the admin's src/shared/rates.ts.
   extras: { meet_greet: 20, seat: 10, infant_seat: 15, wake_up: 2, assist_door: 10, assist_heavy: 20, pet: 10, oversize: 10, delivery: 15 },
   waiting: { per_minute: 0.75, free_airport_min: 30, free_other_min: 10 },
-  hourly: { sedan: 60, compact_suv: 70, suv: 90, luxury_suv: 150 },
+  hourly: { sedan: 60, compact_suv: 70, suv: 115, luxury_suv: 160 },
   tour_default: 200,
   tours: {},
   park: { per_day: 1, ride: 48, wash: 39, interior: 69, detail: 149, winter: 20, battery: 25, fuel: 15 },

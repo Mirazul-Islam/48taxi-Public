@@ -2,8 +2,8 @@
 // They render on the page AND feed FAQPage structured data, so keep both in sync here only.
 
 const airport = [
-  ['How much is a taxi from Halifax to the airport?', 'Halifax Stanfield (YHZ) to downtown Halifax is about $76 in a Toyota Corolla or Camry, $86 in a minivan or Highlander and $116 in a Cadillac Escalade. Enter your address in the booking form or fare calculator to see your exact price before you book.'],
-  ['Can I book a taxi to Halifax airport in advance?', 'Yes. Book online any time or call (902) 789-7777, 24/7. You see your price before you book, choose your vehicle, and lets you add child seats or a meet & greet.'],
+  ['How much is a taxi from Halifax to the airport?', 'Halifax Stanfield (YHZ) to downtown Halifax is about $76 in a Toyota Corolla or Camry, $81 in a Highlander, $86 in a minivan and $121 in a Cadillac Escalade. Enter your address in the booking form or fare calculator to see your exact price before you book.'],
+  ['Can I book a taxi to Halifax airport in advance?', 'Yes. Book online any time or call (902) 789-7777, 24/7. You see your price before you book, choose your vehicle, and can add child seats or a meet & greet.'],
   ['What happens if my flight is delayed?', 'When you give us your flight details, we monitor your arrival and adjust the pickup time. Waiting is free for 30 minutes after your flight actually lands; after that it is $0.75 per minute.'],
   ['Where do I meet my driver at Halifax Stanfield?', 'After baggage claim, go to the Ground Transportation desk in the arrivals area and check in with your name. Staff call your driver to the pre-arranged pickup zone. With meet & greet, your driver waits inside arrivals with a name sign.'],
   ['Do you have child and booster seats?', 'Yes. Highback boosters, backless boosters and infant car seats are available on request when you book. Booster seats are $10 each and an infant rear-facing seat is $15.'],
@@ -11,7 +11,19 @@ const airport = [
 ];
 
 export const faqs = {
-  '/halifax-airport-taxi/': airport,
+  '/halifax-airport-taxi/': [
+    ...airport,
+    ['Is a cab from Halifax airport metered?', 'Not with us. Your price is worked out from the driving distance and your vehicle and shown before you book. Extra stops and waiting beyond the free time are added.'],
+    ['Do airport taxis go to Truro, Wolfville or Lunenburg?', 'Yes. We drive from Halifax Stanfield to anywhere in Nova Scotia. The fare table on this page lists typical prices for the towns we’re asked about most.'],
+  ],
+  '/halifax-airport-limo/': [
+    ['How much does an airport limousine cost in Halifax?', 'Between Halifax Stanfield and downtown Halifax, a Cadillac Escalade is about $121 and a Chevy Suburban about $96, one way for the whole vehicle. An executive sedan is about $76. Gratuity and extras are not included, and you see the exact price before you book.'],
+    ['Are airport limousines worth the expense?', 'It depends on the trip. For one person with a carry-on, a sedan does the same job for less. A luxury SUV makes more sense when you are meeting a client, travelling as a group of up to six with luggage, or want a more special arrival.'],
+    ['Do you have stretch limousines?', 'No. Our limo service uses chauffeured luxury and executive vehicles: Cadillac Escalade, Chevy Suburban and Lincoln.'],
+    ['Will the driver meet me inside the airport?', 'Yes, if you add meet & greet for $20. Your driver waits inside arrivals with a name sign and helps with your bags.'],
+    ['What if my flight is late?', 'Give us your airline and flight number. We track the flight, adjust the pickup and wait free for 30 minutes after you land. After that, waiting is $0.75 per minute.'],
+    ['Can I book the limo by the hour instead?', 'Yes. Hourly charters are $60 in a sedan, $115 in a Suburban and $160 in an Escalade, which suits several meetings or a night out.'],
+  ],
   '/park-and-travel/': [
     ['Do I need to book ahead?', 'No. There is no contract and no reservation minimum, so you can drive in on the day. Sending the form ahead just means we have your plate and flight on file and a driver ready at the gate.'],
     ['Is $1 a day the rate for every vehicle?', 'It is the rate for a standard car or SUV in one spot. Pickup trucks, vans, trailers and oversized vehicles need more room, so they are priced above the standard rate. Tell us what you drive and we will quote it before you commit.'],
@@ -22,7 +34,7 @@ export const faqs = {
     ['How far is the lot from Halifax Stanfield?', 'About 25 km, roughly 20 minutes by road via Highway 102 and Exit 6.'],
   ],
   '/halifax-limo-service/': [
-    ['How much is a limo in Halifax?', 'Hourly chauffeured service is $60 per hour in a sedan, $70 in a compact SUV or minivan, $90 in a Chevy Suburban and $150 in a Cadillac Escalade. Point-to-point limo rides are priced by distance and vehicle; YHZ to downtown Halifax is about $116 in a Cadillac Escalade. Groups travelling outside HRM can save up to 20%.'],
+    ['How much is a limo in Halifax?', 'Hourly chauffeured service is $60 per hour in a sedan, $70 in a compact SUV or minivan, $115 in a Chevy Suburban and $160 in a Cadillac Escalade. Point-to-point limo rides are priced by distance and vehicle; YHZ to downtown Halifax is about $121 in a Cadillac Escalade. Groups travelling outside HRM can save up to 20%.'],
     ['What vehicles do you have?', 'Executive sedans (Lincoln MKS, Toyota Camry), mid-size SUVs (Lincoln MKX, Toyota Highlander), full-size SUVs (Cadillac Escalade, Chevy Suburban) and minivans (Honda Odyssey, Dodge Caravan). Vehicle selection depends on availability.'],
     ['Do you do weddings and proms?', 'Yes. Weddings, proms, galas and conferences are some of our most common bookings, and wedding and prom groups qualify for our group discount on trips outside HRM.'],
     ['Is gratuity included?', 'Gratuity is not included. A minimum 15% gratuity surcharge applies to prepaid and billed reservations.'],
@@ -79,7 +91,8 @@ export const faqs = {
   ],
 };
 
-export const areaFaqs = (area, fareLine) => [
+export const areaFaqs = (area, fareLine, own = []) => [
+  ...own,
   [`How much is a taxi from ${area} to Halifax airport?`, fareLine],
   [`Can I book a ${area} taxi in advance?`, 'Yes. Book online or call (902) 789-7777, 24/7. We confirm by text or email, and you can add child seats, extra stops or a return trip.'],
   ['What vehicles can I book?', 'Sedans, mid-size and full-size SUVs and minivans. Vehicle selection depends on availability.'],
