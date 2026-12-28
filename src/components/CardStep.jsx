@@ -11,8 +11,9 @@ import { Icon } from './ui.jsx';
    CardStep: the booking is saved but not paid yet (the charge failed, or the card box wasn't
      available in the form). Pays for that booking.
 
-   The admin app's /api/pay/<token> routes answer these calls (CORS); the token in the pay link
-   is the only key. Demo mode, or no publishable key in the admin app: the customer goes to the
+   This site's /api/pay/<token> (netlify/functions/pay.mjs) passes these calls to the admin app, so
+   the browser never needs the admin app's own address, which some networks block. The token in
+   the pay link is the only key. Demo mode, or no publishable key in the admin app: the customer goes to the
    admin app's payment page instead.
    ========================================================================== */
 
@@ -20,17 +21,21 @@ export const fmt = (cents, currency = 'cad') =>
   new Intl.NumberFormat('en-CA', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
 
 async function call(url, method = 'GET') {
-  const res = await fetch(url, method === 'POST' ? { method, headers: { 'content-type': 'application/json' }, body: '{}' } : undefined);
+  const send = () => fetch(url, method === 'POST' ? { method, headers: { 'content-type': 'application/json' }, body: '{}' } : undefined);
+  // A dropped connection: one more try (these calls are safe to repeat), then a message people can act on.
+  const res = await send()
+    .catch(() => new Promise((done) => { setTimeout(done, 1500); }).then(send))
+    .catch(() => { throw new Error('We couldn’t connect to our payment system. Check your internet connection and try again.'); });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status });
   return data;
 }
 
-/** The admin app's pay routes for a pay link. */
+/** The pay routes for a pay link, on this site. */
 function payApi(payUrl) {
   try {
     const u = new URL(payUrl);
-    return `${u.origin}/api/pay/${encodeURIComponent(u.pathname.split('/pay/')[1] || '')}`;
+    return `${window.location.origin}/api/pay/${encodeURIComponent(u.pathname.split('/pay/')[1] || '')}`;
   } catch {
     return '';
   }
@@ -225,6 +230,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
   const [broken, setBroken] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const api = payApi(payUrl);
 
   useEffect(() => {
@@ -253,7 +259,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
       }
     })();
     return () => { gone = true; box.current?.destroy(); box.current = null; };
-  }, [payUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [payUrl, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = async (e) => {
     e.preventDefault();
@@ -271,7 +277,8 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
     return (
       <div role="alert" className="rounded-xl border border-red-700/50 bg-red-950/60 p-5 text-red-100">
         <p className="font-semibold">{broken}</p>
-        <p className="mt-1">Your booking is saved. <a href={payUrl} className="font-semibold text-red-100 underline">Pay on our secure payment page</a>, or call <a href={telHref} className="font-semibold text-red-100">{business.phone.display}</a>.</p>
+        <button type="button" onClick={() => { setBroken(''); setError(''); setReady(false); setAttempt((n) => n + 1); }} className="btn-primary mt-3">Try again</button>
+        <p className="mt-3">Your booking is saved. You can also <a href={payUrl} className="font-semibold text-red-100 underline">pay on our secure payment page</a>, or call <a href={telHref} className="font-semibold text-red-100">{business.phone.display}</a>.</p>
       </div>
     );
   }
