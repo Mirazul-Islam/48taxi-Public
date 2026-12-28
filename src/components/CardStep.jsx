@@ -20,8 +20,8 @@ import { Icon } from './ui.jsx';
 export const fmt = (cents, currency = 'cad') =>
   new Intl.NumberFormat('en-CA', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
 
-async function call(url, method = 'GET') {
-  const send = () => fetch(url, method === 'POST' ? { method, headers: { 'content-type': 'application/json' }, body: '{}' } : undefined);
+export async function call(url, method = 'GET', body = {}) {
+  const send = () => fetch(url, method === 'POST' ? { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined);
   // A dropped connection: one more try (these calls are safe to repeat), then a message people can act on.
   const res = await send()
     .catch(() => new Promise((done) => { setTimeout(done, 1500); }).then(send))
@@ -35,7 +35,8 @@ async function call(url, method = 'GET') {
 function payApi(payUrl) {
   try {
     const u = new URL(payUrl);
-    return `${window.location.origin}/api/pay/${encodeURIComponent(u.pathname.split('/pay/')[1] || '')}`;
+    // https://48taxi.co/pay/?t=<token>, or the admin app's own /pay/<token>.
+    return `${window.location.origin}/api/pay/${encodeURIComponent(u.searchParams.get('t') || u.pathname.split('/pay/')[1] || '')}`;
   } catch {
     return '';
   }
@@ -241,7 +242,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
         if (gone) return;
         if (p.status === 'paid' || p.status === 'authorized') return onPaid(p.ref);
         // Demo checkout, or Stripe without the card box: the pay page handles it.
-        if (p.mode === 'demo' || !p.card_box) return window.location.assign(payUrl);
+        if (p.mode === 'demo' || !p.card_box) return window.location.assign(p.page || payUrl);
         setPay(p);
         const { clientSecret, publishableKey } = await call(`${api}/intent`, 'POST');
         if (gone) return;
@@ -278,7 +279,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
       <div role="alert" className="rounded-xl border border-red-700/50 bg-red-950/60 p-5 text-red-100">
         <p className="font-semibold">{broken}</p>
         <button type="button" onClick={() => { setBroken(''); setError(''); setReady(false); setAttempt((n) => n + 1); }} className="btn-primary mt-3">Try again</button>
-        <p className="mt-3">Your booking is saved. You can also <a href={payUrl} className="font-semibold text-red-100 underline">pay on our secure payment page</a>, or call <a href={telHref} className="font-semibold text-red-100">{business.phone.display}</a>.</p>
+        <p className="mt-3">{pay?.kind === 'tip' ? 'You haven’t been charged.' : 'Your booking is saved.'} You can also <a href={pay?.page || payUrl} className="font-semibold text-red-100 underline">pay on our secure payment page</a>, or call <a href={telHref} className="font-semibold text-red-100">{business.phone.display}</a>.</p>
       </div>
     );
   }
@@ -286,13 +287,13 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
   return (
     <form onSubmit={submit} className="card-step rounded-2xl border border-white/10 bg-black/20 p-5 sm:p-6" aria-labelledby="card-step-title">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 id="card-step-title" className="text-lg font-semibold text-ink">{pay?.hold ? 'Secure your booking' : 'Pay for your ride'}</h3>
+        <h3 id="card-step-title" className="text-lg font-semibold text-ink">{pay?.hold ? 'Secure your booking' : pay?.kind === 'tip' ? 'Tip your driver' : 'Pay by card'}</h3>
         {pay && <p className="text-2xl font-semibold tabular-nums text-ink">{fmt(pay.amount_cents, pay.currency)}</p>}
       </div>
       <p className="mt-1 text-sm text-ink-3">
         {!pay ? 'Getting the secure card box ready…' : pay.hold
           ? <>Booking <b className="text-ink-2">{pay.ref}</b> is saved. We hold {fmt(pay.amount_cents, pay.currency)} on your card and only charge it once we confirm your ride.</>
-          : <>Booking <b className="text-ink-2">{pay.ref}</b> is saved. It’s confirmed as soon as it’s paid.</>}
+          : pay.kind === 'tip' ? <>For your ride <b className="text-ink-2">{pay.ref}</b>. Thank you!</> : <>For booking <b className="text-ink-2">{pay.ref}</b>.</>}
       </p>
       {pay && pay.mode === 'test' && <div className="mt-3"><TestNote /></div>}
 
@@ -307,7 +308,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
       </button>
       <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-xs text-ink-3">
         <Icon name="lock" className="h-3.5 w-3.5 flex-none" />
-        <span>Secure payment by Stripe. Your card is kept on file for extras on this ride, like waiting time.</span>
+        <span>Secure payment by Stripe.{pay?.kind === 'tip' ? '' : ' Your card is kept on file for extras on this ride, like waiting time.'}</span>
       </p>
     </form>
   );

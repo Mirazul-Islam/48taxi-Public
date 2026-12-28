@@ -24,6 +24,8 @@ const warn = [];
 const count = (s, re) => (s.match(re) || []).length;
 const titles = new Map();
 
+// Pages reached only from links we send customers: not for search engines.
+const HIDDEN = new Set(['/pay/', '/tip/']);
 for (const f of files) {
   const u = urlOf(f);
   const s = readFileSync(f, 'utf8');
@@ -31,13 +33,15 @@ for (const f of files) {
   const e = (m) => errors.push(`${u}: ${m}`);
   if (count(head, /<title>/g) !== 1) e('needs exactly one <title>');
   if (count(head, /<meta name="description"/g) !== 1) e('needs exactly one meta description');
-  if (count(head, /<link rel="canonical"/g) !== 1) e('needs exactly one canonical');
+  const hidden = HIDDEN.has(u);
+  if (hidden && !/<meta name="robots" content="noindex/.test(head)) e('should be noindex');
+  if (!hidden && count(head, /<link rel="canonical"/g) !== 1) e('needs exactly one canonical');
   if (count(head, /<meta name="robots"/g) !== 1) e('needs exactly one robots meta');
   if (count(s, /<h1[\s>]/g) !== 1) e(`needs exactly one <h1> (found ${count(s, /<h1[\s>]/g)})`);
   const title = (head.match(/<title>(.*?)<\/title>/) || [])[1] || '';
   const desc = (head.match(/<meta name="description" content="(.*?)"/) || [])[1] || '';
   const canon = (head.match(/<link rel="canonical" href="(.*?)"/) || [])[1];
-  if (canon !== `${SITE}${u}`) e(`canonical ${canon} should be ${SITE}${u}`);
+  if (!hidden && canon !== `${SITE}${u}`) e(`canonical ${canon} should be ${SITE}${u}`);
   const tlen = title.replace(/&amp;/g, '&').length;
   if (tlen > 65) warn.push(`${u}: title is ${tlen} chars`);
   const dlen = desc.replace(/&amp;/g, '&').length;
@@ -65,7 +69,7 @@ for (const [from, to] of Object.entries(RETIRED)) {
 }
 for (const f of ['404.html', 'sitemap.xml', 'robots.txt', '__forms.html']) if (!existsSync(join(dist, f))) errors.push(`missing ${f}`);
 const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
-for (const u of urls) if (!sitemap.includes(`<loc>${SITE}${u}</loc>`)) errors.push(`sitemap missing ${u}`);
+for (const u of urls) if (!HIDDEN.has(u) && !sitemap.includes(`<loc>${SITE}${u}</loc>`)) errors.push(`sitemap missing ${u}`);
 if (!/noindex/.test(readFileSync(join(dist, '404.html'), 'utf8'))) errors.push('404.html should be noindex');
 
 // Form fields used in components must be registered (Netlify drops unregistered fields).
