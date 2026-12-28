@@ -30,7 +30,8 @@ export default async (req) => {
     if (step === 'return' && to) return new Response(null, { status: 303, headers: { location: new URL(to, admin).href, 'cache-control': 'no-store' } });
     const body = await res.json().catch(() => null);
     if (!body) throw new Error(`status ${res.status}`);
-    return json(res.status, body);
+    // The admin app's own page, for payments the card box can't take (demo mode).
+    return json(res.status, res.ok && !step ? { ...body, page: `${admin}/pay/${token}` } : body);
   } catch (e) {
     console.error('Could not reach the admin app for a payment:', step || 'details', e.message);
     return json(502, { error: DOWN });
