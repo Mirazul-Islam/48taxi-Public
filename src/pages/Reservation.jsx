@@ -4,7 +4,7 @@ import { PageHero, Icon } from '../components/ui.jsx';
 import { CREDIT_RULES } from '../data/credit.js';
 import { business, telHref } from '../data/site.js';
 
-const STEPS = ['Booking confirmed', 'Driver assigned', 'Driver on the way', 'On board', 'Ride completed'];
+const STEPS = ['Booking confirmed', 'Driver assigned', 'Driver on the way', 'Driver arrived', 'On board', 'Ride completed'];
 // How many steps are done, and what to say, for each stage the booking system reports.
 const STAGES = {
   waiting: { n: 0, title: 'Waiting for confirmation', text: 'We have your booking and will confirm it soon.' },
@@ -12,8 +12,9 @@ const STAGES = {
   confirmed: { n: 1, title: 'Booking confirmed', text: 'You’re booked. We’ll assign your driver before pickup.' },
   driver: { n: 2, title: 'Driver assigned', text: 'You’re booked and your driver has the details.' },
   on_the_way: { n: 3, title: 'Your driver is on the way', text: 'Please be ready at the pickup point.' },
-  on_board: { n: 4, title: 'You’re on your way', text: 'Enjoy the ride.' },
-  completed: { n: 5, title: 'Ride completed', text: 'Thank you for riding with us.' },
+  arrived: { n: 4, title: 'Your driver has arrived', text: 'Please meet your driver at the pickup point.' },
+  on_board: { n: 5, title: 'You’re on your way', text: 'Enjoy the ride.' },
+  completed: { n: 6, title: 'Ride completed', text: 'Thank you for riding with us.' },
   cancelled: { n: -1, title: 'Cancelled', text: 'This ride won’t go ahead.' },
 };
 const cash = (cents) => `$${(cents / 100).toFixed(2)}`;
@@ -137,7 +138,7 @@ function Ride({ r, many }) {
       <p className="mt-1 text-ink-2">{s.text}</p>
       <p className={`mt-3 font-semibold ${s.n < 0 ? 'line-through opacity-70' : ''}`}>{when(r.pickup_at)}</p>
       {s.n >= 0 && r.stage !== 'quote' && (
-        <ol className="mt-5 grid gap-3 sm:grid-cols-5 sm:gap-2">
+        <ol className="mt-5 grid gap-3 sm:grid-cols-6 sm:gap-2">
           {STEPS.map((label, i) => (
             <li key={label} aria-current={i === s.n - 1 ? 'step' : undefined} className={`flex items-center gap-3 text-sm sm:flex-col sm:items-start sm:gap-2 ${i < s.n ? 'font-semibold text-ink' : 'text-ink-3'}`}>
               <span className={`flex h-6 w-6 flex-none items-center justify-center rounded-full ${i < s.n ? 'bg-brand-700 text-onaccent' : 'border border-white/20'}`}>{i < s.n && <Icon name="check" className="h-3.5 w-3.5" />}</span>
