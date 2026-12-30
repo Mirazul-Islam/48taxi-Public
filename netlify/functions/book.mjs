@@ -1,8 +1,9 @@
-// POST /api/book: the booking form sends each request here, and this passes it straight to
+// POST /api/book: the booking form and the Park & Travel form send each request here, and this passes it straight to
 // the admin app (see netlify/lib/admin.mjs). The browser also posts the same request to Netlify
 // Forms as a backup copy, so nothing is lost if the admin app can't be reached.
 import { FORMS } from '../../src/lib/forms.js';
 import { adminBase, adminConfigured, sendToAdmin } from '../lib/admin.mjs';
+import { parkTravelToBooking } from '../lib/park.mjs';
 
 /** The admin's payment link for this booking, on the admin address this site is set up with. */
 export function payLinkOn(admin, payUrl) {
@@ -40,20 +41,22 @@ export default async (req) => {
   // Filled-in honeypot: a bot. Pretend all is well and drop it.
   if (input['bot-field']) return json(200, { ok: true });
 
+  const isPark = input.form === 'park-travel';
   const fields = {};
-  for (const k of FORMS.booking) {
+  for (const k of FORMS[isPark ? 'park-travel' : 'booking']) {
     const v = input[k];
     if (v === undefined || v === null || v === '' || v === false) continue;
     fields[k] = Array.isArray(v) ? v.slice(0, 6).map((x) => String(x).slice(0, 300)) : String(v).slice(0, 2000);
   }
   if (!fields.name || !(fields.phone || fields.email) || !fields.pickupDate) return json(400, { error: 'Name, phone and date are required' });
+  if (isPark && !(fields.dropoffDate && fields.dropoffDate <= fields.pickupDate)) return json(400, { error: 'Check the parking dates' });
   if (!/^[\w-]{8,64}$/.test(fields.submissionId || '')) return json(400, { error: 'Missing submission id' });
 
   if (!adminConfigured()) return json(503, { error: 'Admin link not configured' });
   try {
     // Where the payment page sends the customer back to when they've paid.
-    const returnUrl = `${new URL(req.url).origin}/book-now/`;
-    const { ref, payUrl, amountCents } = await sendToAdmin({ ...fields, returnUrl });
+    const returnUrl = `${new URL(req.url).origin}/${isPark ? 'park-and-travel' : 'book-now'}/`;
+    const { ref, payUrl, amountCents } = await sendToAdmin({ ...(isPark ? parkTravelToBooking(fields) : fields), returnUrl });
     const admin = adminBase();
     // Only ever send the customer on to the admin app's own payment page: take the link's token and
     // put it on the admin address we know (the admin may build links on another address of its own,

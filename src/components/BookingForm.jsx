@@ -54,7 +54,7 @@ function AirportLock({ label }) {
 }
 
 /** A row of pill buttons that behaves like radio buttons. options: [[value, label], …] */
-function Pills({ name, value, options, onChange, label, required, className = '' }) {
+export function Pills({ name, value, options, onChange, label, required, className = '' }) {
   return (
     <div className={className} role="radiogroup" aria-label={label}>
       {label && <p className="label">{label}{required && <span className="text-brand-700" aria-hidden="true"> *</span>}</p>}
@@ -74,7 +74,7 @@ function Pills({ name, value, options, onChange, label, required, className = ''
 }
 
 /** "Do you have X?" No / Yes. The details only appear after a yes. */
-function YesNo({ id, question, sub, value, onChange, children }) {
+export function YesNo({ id, question, sub, value, onChange, children }) {
   return (
     <div className={`rounded-xl border p-4 transition-colors ${value ? 'border-brand-700/50 bg-brand-700/[0.05]' : 'border-line bg-black/20'}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -99,7 +99,7 @@ function YesNo({ id, question, sub, value, onChange, children }) {
   );
 }
 
-function Counter({ label, value, onChange, min = 1, max = 8, format = String }) {
+export function Counter({ label, value, onChange, min = 1, max = 8, format = String }) {
   return (
     <div>
       <p className="label">{label}</p>
@@ -112,10 +112,10 @@ function Counter({ label, value, onChange, min = 1, max = 8, format = String }) 
   );
 }
 
-function Progress({ step, go }) {
+export function Progress({ step, go, steps = STEPS }) {
   return (
     <ol className="mb-8 grid grid-cols-3 gap-2" aria-label="Booking steps">
-      {STEPS.map((s, i) => {
+      {steps.map((s, i) => {
         const n = i + 1;
         const state = n === step ? 'now' : n < step ? 'done' : 'next';
         const can = n < step; // go back freely; forward only with Continue, so each step is checked
@@ -718,7 +718,7 @@ export default function BookingForm() {
 
 const TIP_CHOICES = [['0', 'No tip'], ['10', '10%'], ['15', '15%'], ['20', '20%'], ['other', 'Other']];
 
-function Tip({ choice, setChoice, other, setOther, baseCents, tipCents, payCents }) {
+export function Tip({ choice, setChoice, other, setOther, baseCents, tipCents, payCents }) {
   return (
     <fieldset className="mt-4 border-t border-line pt-4">
       <legend className="sr-only">Tip for your driver</legend>
@@ -753,7 +753,7 @@ function Tip({ choice, setChoice, other, setOther, baseCents, tipCents, payCents
 
 /* ---------- promo code ---------- */
 
-function PromoCode({ promo, setPromo, amountCents, discountCents, payCents, hideTotal }) {
+export function PromoCode({ promo, setPromo, amountCents, discountCents, payCents, hideTotal }) {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);

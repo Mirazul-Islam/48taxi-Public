@@ -31,7 +31,7 @@ export function ParkTravel() {
       <Section title="Four steps, start to finish" intro="No account to create and no contract to sign. Drive in on the day you fly." className="bg-band">
         <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ['Reserve or just drive in', 'Send the form below so we have your flight and plate on file, or call us on the day.'],
+            ['Book online or just drive in', 'Book below with your flights and plate, or call us on the day.'],
             ['Park and lock up', 'Leave your vehicle inside the fenced, gated lot. Cameras run around the clock while you’re away.'],
             ['Ride to YHZ', `Your 48 Taxi driver takes you straight to departures for a flat $${PARK_RIDE} plus tax.`],
             ['Come back to a clean car', 'Land at 2 AM and we bring you back. Add a wash or detail and it’s ready when you get here.'],
@@ -40,7 +40,7 @@ export function ParkTravel() {
           ))}
         </ol>
       </Section>
-      <Section id="reserve" title="Reserve your Park & Travel spot" intro="Two minutes to fill in, and your total updates as you go. This sends a request, not a charge: we call you to confirm.">
+      <Section id="reserve" title="Reserve your Park & Travel spot" intro="Parking and both airport rides in one booking. Your card is held when you book and only charged once we confirm.">
         <ParkTravelForm />
       </Section>
       <Section title="About 20 minutes from our gate to the terminal" className="bg-band">
@@ -70,13 +70,13 @@ export function ParkTravel() {
         </div>
         <p className="mt-3 text-sm text-ink-3">Totals assume a standard car and two rides at ${PARK_RIDE} each, before tax. Airport figures use Halifax Stanfield’s Terminal General rate ($32 a day, $192 a week, including HST) as listed in December 2026; airport rates can change, so check halifaxstanfield.ca.</p>
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <div className="card"><h3 className="font-semibold text-white">Airport ride</h3><p className="text-sm text-ink-3">Flat rate, no meter, no surge pricing.</p><dl className="mt-3 divide-y divide-line">{[['Our lot to YHZ, one way', `$${PARK_RIDE} + tax`], ['YHZ back to our lot, one way', `$${PARK_RIDE} + tax`], ['Larger vehicle or extra luggage', 'Priced on request'], ['Late-night and early-morning rides', 'Same flat rate']].map(([k, val]) => <div key={k} className="flex justify-between gap-3 py-2"><dt>{k}</dt><dd className="font-semibold text-white">{val}</dd></div>)}</dl></div>
+          <div className="card"><h3 className="font-semibold text-white">Airport ride</h3><p className="text-sm text-ink-3">Flat rate, no meter, no surge pricing.</p><dl className="mt-3 divide-y divide-line">{[['Our lot to YHZ, one way', `$${PARK_RIDE} + tax`], ['YHZ back to our lot, one way', `$${PARK_RIDE} + tax`], ['Larger vehicle or extra luggage', 'Small surcharge, shown when you book'], ['Late-night and early-morning rides', 'Same flat rate']].map(([k, val]) => <div key={k} className="flex justify-between gap-3 py-2"><dt>{k}</dt><dd className="font-semibold text-white">{val}</dd></div>)}</dl></div>
           <div className="card"><h3 className="font-semibold text-white">Extras while you’re away</h3><p className="text-sm text-ink-3">Add them when you reserve.</p><dl className="mt-3 divide-y divide-line">{PARK_ADDONS.map(([k, l, pr]) => <div key={k} className="flex justify-between gap-3 py-2"><dt>{l}</dt><dd className="font-semibold text-white">${pr}</dd></div>)}</dl></div>
         </div>
       </Section>
       <RelatedGuides links={[['/guides/halifax-airport-parking-vs-taxi/', 'Halifax airport parking vs a taxi'], ['/halifax-airport-taxi/', 'Halifax airport taxi']]} />
       <Faq items={faqsFor(path)} title="Questions before you park" />
-      <CtaBand title="Park for a dollar. Fly on time. Come back to your own car." text={`Send the form or call ${business.phone.display} and we’ll have a driver ready at the gate.`} />
+      <CtaBand title="Park for a dollar. Fly on time. Come back to your own car." text={`Book online or call ${business.phone.display} and we’ll have a driver ready at the gate.`} />
     </>
   );
 }

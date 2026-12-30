@@ -29,7 +29,7 @@ export default async () => {
     const pick0 = (o, keys) => Object.fromEntries(keys.map((k) => [k, num0(o?.[k])]));
     const extras = pick0(r.extras, ['meet_greet', 'seat', 'infant_seat', 'wake_up', 'assist_door', 'assist_heavy', 'pet', 'oversize', 'delivery']);
     const waiting = pick0(r.waiting, ['per_minute', 'free_airport_min', 'free_other_min']);
-    const park = pick0(r.park, ['per_day', 'ride', 'wash', 'interior', 'detail', 'winter', 'battery', 'fuel']);
+    const park = pick0(r.park, ['per_day', 'ride', 'tax', 'wash', 'interior', 'detail', 'winter', 'battery', 'fuel']);
     return json(200, { rates: { distance, surcharges, extras, waiting, hourly, tour_default: num(r.tour_default), tours, park } }, 60);
   } catch (e) {
     console.error('Could not reach the admin app for rates:', e.message);
