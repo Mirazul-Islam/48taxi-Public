@@ -69,7 +69,7 @@ export function parkTravelToBooking(d) {
     tripType: both ? 'Round trip' : 'One-way',
     ...(both ? { returnDate: d.pickupDate, returnTime: d.pickupTime || '', returnFlightNumber: d.returningFlight } : {}),
     passengers: d.passengers,
-    requestType: 'Park & Travel quote',
+    requestType: 'Park & Travel',
     notes,
   };
 }
