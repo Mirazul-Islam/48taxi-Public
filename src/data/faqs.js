@@ -46,7 +46,7 @@ export const faqs = {
     ['Can you take a large group with luggage?', 'Yes. Chevy Suburbans and minivans carry 6–7 passengers with luggage. For larger groups we send more than one vehicle.'],
   ],
   '/tour/peggys-cove/': [
-    ['How long is the Peggy’s Cove tour?', 'It is a half-day private tour. You can add stops along the South Shore or extend it to Lunenburg and Mahone Bay for a full day.'],
+    ['How long is the Peggy’s Cove tour?', 'Three hours for the Lighthouse Run or the Sundown Drive, four hours with Halifax highlights, and six hours with Lunenburg. All include time at the lighthouse.'],
     ['Can you pick us up from a hotel or cruise ship?', 'Yes. We pick up from any Halifax hotel, the cruise terminal or your home, and drop you back at the end.'],
     ['Is it a group bus tour?', 'No. Every tour is private: just your group, your driver and your own schedule.'],
   ],
@@ -78,17 +78,17 @@ export const faqs = {
   '/guides/halifax-cruise-port-guide/': [
     ['Where do cruise ships dock in Halifax?', 'At the Halifax Seaport, Piers 20 and 22, at the south end of the downtown waterfront next to the Canadian Museum of Immigration at Pier 21.'],
     ['How far is the Halifax cruise port from the airport?', 'About 38 km, usually 30 to 40 minutes by car. A pre-booked 48Taxi sedan is $76, or $86 in a minivan or SUV for groups with luggage.'],
-    ['Can I visit Peggy’s Cove from a cruise ship in Halifax?', 'Yes. Peggy’s Cove is about 44 km away, and a private half-day tour with pickup at the cruise terminal gets you there and back with time to spare before all-aboard.'],
+    ['Can I visit Peggy’s Cove from a cruise ship in Halifax?', 'Yes. Peggy’s Cove is about 44 km away, and a private three-hour tour with pickup at the cruise terminal gets you there and back with time to spare before all-aboard.'],
   ],
   '/guides/halifax-to-peggys-cove/': [
     ['How far is Peggy’s Cove from Halifax?', 'About 44 km southwest of downtown Halifax, a 45 to 60 minute drive along Route 333.'],
     ['Is there a bus from Halifax to Peggy’s Cove?', 'There is no public transit route to Peggy’s Cove. You can drive, join a bus tour, or book a private driver or tour.'],
-    ['How much is a private Peggy’s Cove tour from Halifax?', 'A private tour is $200 for your group, with pickup at your hotel or the cruise terminal. You see the price and book online.'],
+    ['How much is a private Peggy’s Cove tour from Halifax?', 'From $78 per person (at least two people), with pickup at your hotel or the cruise terminal. You see the price and book online.'],
   ],
   '/guides/halifax-to-lunenburg-mahone-bay/': [
     ['How far is Lunenburg from Halifax?', 'About 100 km, roughly 1 hour 15 minutes on Highway 103. Mahone Bay is about 10 km before Lunenburg.'],
     ['Can you do Lunenburg and Mahone Bay in one day from Halifax?', 'Yes. Leave Halifax by about 9:00 and you have time for both towns. Add Peggy’s Cove on the way back for a full South Shore loop, though it makes a long day.'],
-    ['How much is a taxi from Halifax to Lunenburg?', 'A one-way ride is about $200 in a sedan. For a day trip, the private Lunenburg + Mahone Bay tour ($200 for your group) lets your driver wait while you explore.'],
+    ['How much is a taxi from Halifax to Lunenburg?', 'A one-way ride is about $200 in a sedan. For a day trip, the private Lunenburg tour ($132 per person) lets your driver wait while you explore.'],
   ],
 };
 

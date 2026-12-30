@@ -53,7 +53,12 @@ export const DEFAULT_RATES = {
   waiting: { per_minute: 0.75, free_airport_min: 30, free_other_min: 10 },
   hourly: { sedan: 60, compact_suv: 70, suv: 115, luxury_suv: 160 },
   tour_default: 200,
-  tours: {},
+  // Keep in step with the admin's src/shared/rates.ts. Per person or per group: see src/data/tours.js.
+  tours: {
+    'peggys-cove-lighthouse-run': 78, 'peggys-cove-sundown-drive': 105, 'halifax-peggys-cove-highlights': 118,
+    'lunenburg-old-town-day-out': 132, 'halifax-waterfront-food-history': 82,
+    'peggys-cove-lunenburg-loop': 484, 'peggys-cove-lunenburg-loop-suv': 655, 'kejimkujik-forest-day': 1306, 'cabot-trail-long-day': 1846,
+  },
   park: { per_day: 1, ride: 48, wash: 39, interior: 69, detail: 149, winter: 20, battery: 25, fuel: 15 },
 };
 /** Extras (meet & greet, seats, pets…), waiting time and Park & Travel prices, from the office's rates. */
@@ -69,6 +74,15 @@ export const tourPrice = (rates, slug) => {
   const r = rates || DEFAULT_RATES;
   return r.tours?.[slug] ?? r.tour_default ?? DEFAULT_RATES.tour_default;
 };
+/** What a tour costs for this many people; null when the group is too big for the listed price. */
+export const tourTotal = (rates, tour, people) => {
+  const n = Math.max(1, people || 1);
+  if (tour.max && n > tour.max) return null;
+  if (tour.perPerson) return tourPrice(rates, tour.slug) * Math.max(n, tour.min || 1);
+  return tourPrice(rates, tour.big && n >= tour.bigFrom ? tour.big : tour.slug);
+};
+/** Its price in a few words: '$78 per person', 'from $484 per group'. */
+export const tourPriceText = (rates, tour) => `${tour.big ? 'from ' : ''}$${tourPrice(rates, tour.slug).toLocaleString('en-CA')} ${tour.perPerson ? 'per person' : 'per group'}`;
 export const HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const baseVehicle = (model) => VEHICLES.find((v) => v.model === model) || VEHICLES.find((v) => v.model === DEFAULT_VEHICLE);
 /** A car with the office's surcharge for it. */

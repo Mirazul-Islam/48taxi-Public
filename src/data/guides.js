@@ -217,12 +217,12 @@ export const guides = {
           { table: {
             head: ['Trip', 'Time needed', 'Details'],
             rows: [
-              ['Peggy’s Cove', 'Half day', 'About 44 km each way. [Peggy’s Cove tour](/tour/peggys-cove/)'],
+              ['Peggy’s Cove', '3 hours', 'About 44 km each way. [Peggy’s Cove tour](/tour/peggys-cove/)'],
               ['Halifax city highlights', '2 to 4 hours', 'Citadel Hill, the waterfront and the Public Gardens'],
               ['Lunenburg and Mahone Bay', 'Full day', 'About 100 km each way, only on a long port day'],
             ],
           } },
-          'A private tour is $200 for your group, or book by the hour from $60 an hour in a sedan. See [all tours](/tour/).',
+          'Private tours start at $78 per person, or book by the hour from $60 an hour in a sedan. See [all tours](/tour/).',
         ],
       },
       {
@@ -246,7 +246,7 @@ export const guides = {
     h1: 'How to get to Peggy’s Cove from Halifax',
     eyebrow: 'Day trip',
     intro: 'Peggy’s Cove is about 44 km southwest of downtown Halifax, a 45 to 60 minute drive along the coast on Route 333. There’s no public transit route there, so you drive yourself, join a bus tour, or take a private driver.',
-    book: { label: 'Book the Peggy’s Cove tour', to: '/book-now/?service=tours&package=peggys-cove-coastal-stops' },
+    book: { label: 'Book the Peggy’s Cove tour', to: '/book-now/?service=tours&package=peggys-cove-lighthouse-run' },
     sections: [
       {
         h: 'Your options',
@@ -259,7 +259,7 @@ export const guides = {
               ['Private driver or tour', 'Families, groups, cruise passengers', 'Your own pace, pickup at your hotel or the ship'],
             ],
           } },
-          `A one-way ride from downtown Halifax is about ${fare(44)} in a sedan. Most people book a private tour instead, so the driver waits and brings you back: $200 for your group. A half day covers the lighthouse, the village and photo stops along St. Margarets Bay.`,
+          `A one-way ride from downtown Halifax is about ${fare(44)} in a sedan. Most people book a private tour instead, so the driver waits and brings you back: from $78 per person for a [three-hour trip](/tour/peggys-cove-lighthouse-run/) with a full hour at the lighthouse.`,
         ],
       },
       {
@@ -283,7 +283,7 @@ export const guides = {
     h1: 'Halifax to Lunenburg and Mahone Bay: a day trip guide',
     eyebrow: 'Day trip',
     intro: 'Lunenburg is about 100 km from Halifax, roughly 1 hour 15 minutes on Highway 103, and Mahone Bay is on the way. Together they make one of the best day trips from the city: colourful harbours, the UNESCO-listed Old Town and plenty of places to eat.',
-    book: { label: 'Book the Lunenburg tour', to: '/book-now/?service=tours&package=lunenburg-mahone-bay' },
+    book: { label: 'Book the Lunenburg tour', to: '/book-now/?service=tours&package=lunenburg-old-town-day-out' },
     sections: [
       {
         h: 'Planning the day',
@@ -301,7 +301,7 @@ export const guides = {
           { table: {
             head: ['Option', 'Price', 'Good to know'],
             rows: [
-              ['Private tour', '$200 per group', 'Your driver waits and you choose the stops'],
+              ['Private tour', '$132 per person', 'Your driver waits and you choose the stops'],
               ['One-way ride to Lunenburg', `About ${fare(100)} sedan`, 'For staying over on the South Shore'],
               ['One-way ride to Mahone Bay', `About ${fare(90)} sedan`, 'Distance-based, shown before you book'],
             ],

@@ -14,7 +14,7 @@ const merge = (r) => ({
   waiting: { ...DEFAULT_RATES.waiting, ...nums(r?.waiting) },
   hourly: { ...DEFAULT_RATES.hourly, ...nums(r?.hourly) },
   tour_default: typeof r?.tour_default === 'number' ? r.tour_default : DEFAULT_RATES.tour_default,
-  tours: nums(r?.tours),
+  tours: { ...DEFAULT_RATES.tours, ...nums(r?.tours) },
   park: { ...DEFAULT_RATES.park, ...nums(r?.park) },
 });
 
