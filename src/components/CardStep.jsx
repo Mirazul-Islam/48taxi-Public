@@ -7,8 +7,9 @@ import { Icon } from './ui.jsx';
    Card details go straight to Stripe in its own secure frame.
 
    InlineCard: the card box inside the form, before the booking exists. One button books and
-     pays: the card is checked, the booking is saved in the admin app, then the card is charged.
-   CardStep: the booking is saved but not paid yet (the charge failed, or the card box wasn't
+     pays: the card is checked, the admin app keeps the details, then the card is held. Only then
+     does the office get the booking.
+   CardStep: the card isn't held yet, so it isn't booked (the charge failed, or the card box wasn't
      available in the form). Pays for that booking.
 
    This site's /api/pay/<token> (netlify/functions/pay.mjs) passes these calls to the admin app, so
@@ -194,13 +195,18 @@ export const InlineCard = forwardRef(function InlineCard({ amount, fallback }, r
       if (state !== 'ready' || !box.current) return { ok: false, skipped: true };
       try {
         // The booking system has the final say on the amount (say, a promo code changed it).
-        if (Number.isInteger(amountCents) && amountCents > 0 && amountCents !== cents) box.current.elements.update({ amount: amountCents });
+        if (Number.isInteger(amountCents) && amountCents > 0 && amountCents !== cents) {
+          box.current.elements.update({ amount: amountCents });
+          // Stripe wants the card box checked again after a change, or the payment is refused.
+          const { error } = await box.current.elements.submit();
+          if (error) return { ok: false, validation: error.type === 'validation_error', message: error.message };
+        }
         return await chargeBooking(box.current, payApi(payUrl));
       } catch (e) {
         return { ok: false, message: e.message || 'The payment didn’t go through.' };
       }
     },
-  }), [state]);
+  }), [state, cents]);
 
   if (state === 'off') return fallback;
   return (
@@ -279,7 +285,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
       <div role="alert" className="rounded-xl border border-red-700/50 bg-red-950/60 p-5 text-red-100">
         <p className="font-semibold">{broken}</p>
         <button type="button" onClick={() => { setBroken(''); setError(''); setReady(false); setAttempt((n) => n + 1); }} className="btn-primary mt-3">Try again</button>
-        <p className="mt-3">{pay?.kind === 'tip' ? 'You haven’t been charged.' : 'Your booking is saved.'} You can also <a href={pay?.page || payUrl} className="font-semibold text-red-100 underline">pay on our secure payment page</a>, or call <a href={telHref} className="font-semibold text-red-100">{business.phone.display}</a>.</p>
+        <p className="mt-3">{pay?.hold ? 'Your ride isn’t booked yet, and you haven’t been charged.' : 'You haven’t been charged.'} You can also <a href={pay?.page || payUrl} className="font-semibold text-red-100 underline">pay on our secure payment page</a>, or call <a href={telHref} className="font-semibold text-red-100">{business.phone.display}</a>.</p>
       </div>
     );
   }
@@ -292,7 +298,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
       </div>
       <p className="mt-1 text-sm text-ink-3">
         {!pay ? 'Getting the secure card box ready…' : pay.hold
-          ? <>Booking <b className="text-ink-2">{pay.ref}</b> is saved. We hold {fmt(pay.amount_cents, pay.currency)} on your card and only charge it once we confirm your ride.</>
+          ? <><b className="text-ink-2">Your ride isn’t booked until your card goes through.</b> We hold {fmt(pay.amount_cents, pay.currency)} on your card and only charge it once we confirm your ride.</>
           : pay.kind === 'tip' ? <>For your ride <b className="text-ink-2">{pay.ref}</b>. Thank you!</> : <>For booking <b className="text-ink-2">{pay.ref}</b>.</>}
       </p>
       {pay && pay.mode === 'test' && <div className="mt-3"><TestNote /></div>}
