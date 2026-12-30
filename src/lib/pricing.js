@@ -65,6 +65,14 @@ export const DEFAULT_RATES = {
 export const extrasRates = (rates) => ({ ...DEFAULT_RATES.extras, ...(rates?.extras || {}) });
 export const waitingRates = (rates) => ({ ...DEFAULT_RATES.waiting, ...(rates?.waiting || {}) });
 export const parkRates = (rates) => ({ ...DEFAULT_RATES.park, ...(rates?.park || {}) });
+/** Park & Travel total in cents: HST goes on the rides and extras; the daily parking price has none added.
+ * The admin app works it out again the same way (parkCents in its rates.ts). */
+export function parkTotal(rates, { days, rides, addons = [] }) {
+  const p = parkRates(rates);
+  const taxed = Math.round((rides * p.ride + addons.reduce((s, k) => s + p[k], 0)) * 100);
+  const hst = Math.round(taxed * 0.14);
+  return { hst, total: Math.round(days * p.per_day * 100) + taxed + hst };
+}
 /** Per km, minimum, long trips and stops, from the office's rates. */
 
 export const distanceRates = (rates) => ({ ...DEFAULT_RATES.distance, ...(rates?.distance || {}) });

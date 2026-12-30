@@ -26,7 +26,7 @@ export const faqs = {
   ],
   '/park-and-travel/': [
     ['Do I need to book ahead?', 'No. There is no contract and no reservation minimum, so you can drive in on the day. Sending the form ahead just means we have your plate and flight on file and a driver ready at the gate.'],
-    ['Is $1 a day the rate for every vehicle?', 'It is the rate for a standard car or SUV in one spot. Pickup trucks, vans, trailers and oversized vehicles need more room, so they are priced above the standard rate. Tell us what you drive and we will quote it before you commit.'],
+    ['Is $1 a day the rate for every vehicle?', 'It is the rate for a standard car or SUV in one spot. Pickup trucks, vans, trailers and oversized vehicles need more room, so they are priced above the standard rate. Book at the standard rate and we will tell you any difference before we confirm and charge your card.'],
     ['How do I get back to my car after I land?', 'Call (902) 789-7777 when you land and we bring you back to the lot. The yard is open 24 hours a day, so a late arrival is not a problem.'],
     ['What if my flight is delayed or my trip runs long?', 'Nothing breaks. Parking is charged on the actual days your car is with us, and if you give us your return flight number we track it and adjust your pickup.'],
     ['Can you clean my car while I am away?', 'Yes. An exterior wash, interior cleaning or a full detail can be added to your booking. In winter we can also clear the snow and start the car so it is warm when you arrive.'],
@@ -73,7 +73,7 @@ export const faqs = {
   ],
   '/guides/halifax-airport-parking-vs-taxi/': [
     ['How much is parking at Halifax airport?', 'Halifax Stanfield lists daily rates of $38 (Terminal Reserved), $32 (Terminal General) and $25 (Exterior Economy), including HST. Weekly rates are $192 (Terminal General) and $150 (Exterior Economy). Our Park & Travel lot in Sackville is $1 a day plus a $48 ride each way.'],
-    ['Is it cheaper to park at Halifax airport or take a taxi?', 'For a weekend, parking is usually cheaper if you live near the airport. For one week, a ride there and back from downtown Halifax ($152 in a sedan) costs about the same as the Exterior Economy lot ($150), and our Park & Travel lot in Sackville is about $117 with both rides and tax. For two weeks or more, the ride usually costs less than airport parking.'],
+    ['Is it cheaper to park at Halifax airport or take a taxi?', 'For a weekend, parking is usually cheaper if you live near the airport. For one week, a ride there and back from downtown Halifax ($152 in a sedan) costs about the same as the Exterior Economy lot ($150), and our Park & Travel lot in Sackville is about $116 with both rides and tax. For two weeks or more, the ride usually costs less than airport parking.'],
   ],
   '/guides/halifax-cruise-port-guide/': [
     ['Where do cruise ships dock in Halifax?', 'At the Halifax Seaport, Piers 20 and 22, at the south end of the downtown waterfront next to the Canadian Museum of Immigration at Pier 21.'],

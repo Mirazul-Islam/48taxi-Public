@@ -6,13 +6,12 @@
 // Fares come from the shared fare formula (src/lib/pricing.js), so they follow price changes.
 import { tripFare } from '../lib/pricing.js';
 
-// 48 Taxi Park & Travel (Sackville): $1 a day plus a $48 ride each way, before tax.
-const parkTravel = (days) => days * 1 + 48 * 2;
+// 48 Taxi Park & Travel (Sackville): $1 a day plus a $48 ride plus tax each way.
 
 const fare = (km, model = 'Toyota Camry') => `$${Math.round(tripFare(km, model))}`;
 const van = (km) => fare(km, 'Dodge Caravan');
-// Park & Travel prices are before tax; the airport's parking rates and our fares include HST.
-const parkTaxed = (days) => Math.round(parkTravel(days) * 1.14);
+// Tax goes on the Park & Travel rides, not the $1 a day; the airport's parking rates and our fares include HST.
+const parkTaxed = (days) => Math.round(days + 48 * 2 * 1.14);
 const yhzCity = 38; // Halifax Stanfield ↔ downtown Halifax, the distance used across the site
 
 export const guides = {
@@ -175,7 +174,7 @@ export const guides = {
             ],
           } },
           `The ride column is two sedan fares (${fare(yhzCity)} each way) before extras and gratuity. From Bedford or other places closer to the airport the fare is lower; enter your address in the [fare calculator](/schedule/) to see yours.`,
-          `[Park & Travel](/park-and-travel/) is our own gated lot at 344 Sackville Drive: $1 a day for a standard car, plus a flat $48 ride to the terminal and back (before tax). It’s about 20 minutes from the airport.`,
+          `[Park & Travel](/park-and-travel/) is our own gated lot at 344 Sackville Drive: $1 a day for a standard car, plus a flat $48 ride plus tax each way. It’s about 20 minutes from the airport.`,
           'Airport parking also leaves out the cost of driving 75 km or more there and back, and the time it takes to find a space and wait for a lot shuttle.',
         ],
       },

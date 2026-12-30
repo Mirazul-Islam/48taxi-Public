@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { telHref, business } from '../data/site.js';
 import { Icon } from './ui.jsx';
 
@@ -226,6 +227,18 @@ export const InlineCard = forwardRef(function InlineCard({ amount, fallback }, r
     </div>
   );
 });
+
+/** Shown once the card is held. `bookingRef` is 'received' when the booking number isn't known. */
+export function PaidNotice({ bookingRef }) {
+  return (
+    <div role="status" className="rounded-xl border border-green-700/50 bg-green-950/60 p-5">
+      <p className="font-semibold text-green-100">Booking request sent. Thank you!</p>
+      <p className="mt-1 text-green-100">{bookingRef !== 'received' && <>Your booking number is <b>{bookingRef}</b>. </>}Your card is held, not charged: we’ll confirm your ride shortly by your preferred contact method, and only charge your card once it’s confirmed. If we can’t take it, the hold is released.</p>
+      {bookingRef !== 'received' && <p className="mt-2 text-green-100"><Link to={`/my-reservation/?ref=${encodeURIComponent(bookingRef)}`} className="font-semibold text-green-100">Check, reschedule or cancel this ride</Link></p>}
+      <button type="button" className="mt-3 text-sm font-semibold text-green-100 underline" onClick={() => window.location.assign(window.location.pathname)}>Book another ride</button>
+    </div>
+  );
+}
 
 /* ---------- paying for a booking that's already saved ---------- */
 

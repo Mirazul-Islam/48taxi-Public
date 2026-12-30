@@ -40,7 +40,7 @@ export function ParkTravel() {
           ))}
         </ol>
       </Section>
-      <Section id="reserve" title="Reserve your Park & Travel spot" intro="Two minutes to fill in, and your total updates as you go. This sends a request, not a charge: we call you to confirm.">
+      <Section id="reserve" title="Reserve your Park & Travel spot" intro="Two minutes to fill in, and your total updates as you go. Your card is held for the total and only charged once we confirm.">
         <ParkTravelForm />
       </Section>
       <Section title="About 20 minutes from our gate to the terminal" className="bg-band">
@@ -68,7 +68,7 @@ export function ParkTravel() {
             </table>
           </div>
         </div>
-        <p className="mt-3 text-sm text-ink-3">Totals assume a standard car and two rides at ${PARK_RIDE} each, before tax. Airport figures use Halifax Stanfield’s Terminal General rate ($32 a day, $192 a week, including HST) as listed in December 2026; airport rates can change, so check halifaxstanfield.ca.</p>
+        <p className="mt-3 text-sm text-ink-3">Totals assume a standard car and two rides at ${PARK_RIDE} each, before tax on the rides. Airport figures use Halifax Stanfield’s Terminal General rate ($32 a day, $192 a week, including HST) as listed in December 2026; airport rates can change, so check halifaxstanfield.ca.</p>
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <div className="card"><h3 className="font-semibold text-white">Airport ride</h3><p className="text-sm text-ink-3">Flat rate, no meter, no surge pricing.</p><dl className="mt-3 divide-y divide-line">{[['Our lot to YHZ, one way', `$${PARK_RIDE} + tax`], ['YHZ back to our lot, one way', `$${PARK_RIDE} + tax`], ['Larger vehicle or extra luggage', 'Priced on request'], ['Late-night and early-morning rides', 'Same flat rate']].map(([k, val]) => <div key={k} className="flex justify-between gap-3 py-2"><dt>{k}</dt><dd className="font-semibold text-white">{val}</dd></div>)}</dl></div>
           <div className="card"><h3 className="font-semibold text-white">Extras while you’re away</h3><p className="text-sm text-ink-3">Add them when you reserve.</p><dl className="mt-3 divide-y divide-line">{PARK_ADDONS.map(([k, l, pr]) => <div key={k} className="flex justify-between gap-3 py-2"><dt>{l}</dt><dd className="font-semibold text-white">${pr}</dd></div>)}</dl></div>
