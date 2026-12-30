@@ -1,5 +1,6 @@
 // Free-licensed photos that need a visible credit (Creative Commons BY / BY-SA).
-// Shown in the site footer. Add one line per photo taken from Wikimedia Commons.
+// Shown at the bottom of the privacy policy page, which every page links to. The licence needs the
+// credit, so only remove a line once its photo is off the site. Add one line per photo taken from Wikimedia Commons.
 export const PHOTO_CREDITS = [
   {
     what: 'Honda Odyssey',

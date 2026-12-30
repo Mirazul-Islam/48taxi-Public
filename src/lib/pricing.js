@@ -8,13 +8,15 @@
 // Source: "48 Taxi & Limo: Pricing Guide" (proposed November 2026).
 //
 //   Fare = the higher of $48 or ($2 × km), plus the vehicle surcharge.
-//   Over 100 km, the Chevy Suburban and Cadillac Escalade are $2.50/km instead of $2/km.
+//   Over 100 km, the Chevy Suburban and Cadillac Escalade use the office's long-trip rate.
+// The defaults below match the office's Prices tab as of December 2026. Search engines read them in
+// the pre-rendered pages, so update them when the office changes its prices.
 
 export const PRICING = {
   perKm: 2,
   minimumFare: 48,
   longDistanceKm: 100,
-  perStop: 5,
+  perStop: 20,
   longStopExtra: 10, // added when a stop runs over 5 minutes (charged after the ride)
   waiting: { perMinute: 0.75, perHour: 45, freeAirportMin: 30, freeOtherMin: 10 },
 };
@@ -24,13 +26,13 @@ export const VEHICLES = [
   // year: as listed on the current 48taxi.co booking form (blank where it shows none). img: picture in public/images.
   { model: 'Toyota Corolla', cls: 'Sedan', pax: 4, surcharge: 0, year: '', img: 'car-corolla' },
   { model: 'Toyota Camry', cls: 'Sedan', pax: 4, surcharge: 0, year: '2024', img: 'car-camry' },
-  { model: 'Lincoln MKS', cls: 'Sedan', pax: 4, surcharge: 15, year: '2009', img: 'car-mks' },
-  { model: 'Toyota Highlander', cls: 'Mid Size SUV', pax: 6, surcharge: 10, year: '2024', img: 'car-highlander' },
-  { model: 'Lincoln MKX', cls: 'Mid Size SUV', pax: 4, surcharge: 15, year: '', img: 'car-mkx' },
+  { model: 'Lincoln MKS', cls: 'Sedan', pax: 4, surcharge: 0, year: '2009', img: 'car-mks' },
+  { model: 'Toyota Highlander', cls: 'Mid Size SUV', pax: 6, surcharge: 5, year: '2024', img: 'car-highlander' },
+  { model: 'Lincoln MKX', cls: 'Mid Size SUV', pax: 4, surcharge: 5, year: '', img: 'car-mkx' },
   { model: 'Dodge Caravan', cls: 'Mini Van', pax: 6, surcharge: 10, year: '2020', img: 'car-caravan' },
   { model: 'Honda Odyssey', cls: 'Mini Van', pax: 7, surcharge: 10, year: '2018', img: 'car-odyssey' },
-  { model: 'Chevy Suburban', cls: 'Full Size SUV', pax: 7, surcharge: 25, longDistancePerKm: 2.5, year: '2018', img: 'car-suburban' },
-  { model: 'Cadillac Escalade', cls: 'Full Size SUV', pax: 6, surcharge: 40, longDistancePerKm: 2.5, year: '2019', img: 'car-escalade' },
+  { model: 'Chevy Suburban', cls: 'Full Size SUV', pax: 7, surcharge: 20, longDistancePerKm: 2.5, year: '2018', img: 'car-suburban' },
+  { model: 'Cadillac Escalade', cls: 'Full Size SUV', pax: 6, surcharge: 45, longDistancePerKm: 2.5, year: '2019', img: 'car-escalade' },
 ];
 export const DEFAULT_VEHICLE = 'Toyota Camry';
 
@@ -44,16 +46,19 @@ export const HOURLY_CLASSES = [
   { key: 'luxury_suv', label: 'Luxury SUV', cars: ['Cadillac Escalade'] },
 ];
 export const DEFAULT_RATES = {
-  distance: { per_km: PRICING.perKm, minimum: PRICING.minimumFare, long_km: PRICING.longDistanceKm, long_per_km: 2.5, per_stop: PRICING.perStop },
-  // Distance from our base: km past free_km to the pickup (and back from the drop-off), at per_km.
-  base: { address: '169 Regency Park Drive, Halifax, NS', free_km: 20, per_km: 2, back: true, airport: false },
+  distance: { per_km: PRICING.perKm, minimum: PRICING.minimumFare, long_km: PRICING.longDistanceKm, long_per_km: 2, per_stop: PRICING.perStop },
   surcharges: Object.fromEntries(VEHICLES.map((v) => [v.model, v.surcharge])),
   // Extras, waiting time and Park & Travel: keys as in the admin's src/shared/rates.ts.
   extras: { meet_greet: 20, seat: 10, infant_seat: 15, wake_up: 2, assist_door: 10, assist_heavy: 20, pet: 10, oversize: 10, delivery: 15 },
   waiting: { per_minute: 0.75, free_airport_min: 30, free_other_min: 10 },
-  hourly: { sedan: 60, compact_suv: 70, suv: 90, luxury_suv: 150 },
+  hourly: { sedan: 60, compact_suv: 70, suv: 115, luxury_suv: 160 },
   tour_default: 200,
-  tours: {},
+  // Keep in step with the admin's src/shared/rates.ts. Per person or per group: see src/data/tours.js.
+  tours: {
+    'peggys-cove-lighthouse-run': 78, 'peggys-cove-sundown-drive': 105, 'halifax-peggys-cove-highlights': 118,
+    'lunenburg-old-town-day-out': 132, 'halifax-waterfront-food-history': 82,
+    'peggys-cove-lunenburg-loop': 484, 'peggys-cove-lunenburg-loop-suv': 655, 'kejimkujik-forest-day': 1306, 'cabot-trail-long-day': 1846,
+  },
   park: { per_day: 1, ride: 48, tax: 14, wash: 39, interior: 69, detail: 149, winter: 20, battery: 25, fuel: 15 },
 };
 /** Extras (meet & greet, seats, pets…), waiting time and Park & Travel prices, from the office's rates. */
@@ -83,20 +88,6 @@ export function parkQuote(rates, { days, rides, vehicle = DEFAULT_VEHICLE, addon
   return { lines, taxRate: p.tax, taxCents: tax, totalCents: before + tax };
 }
 /** Per km, minimum, long trips and stops, from the office's rates. */
-export const baseRates = (rates) => ({ ...DEFAULT_RATES.base, ...(rates?.base || {}) });
-
-/**
- * The distance-from-base line for a quote, or null when there's nothing to add. toKm: base to the
- * pickup; fromKm: drop-off back to base (only counted when the office charges the drive back).
- * Worked out the same way as travelCents() in the admin's src/shared/rates.ts.
- */
-export function travelLine(rates, toKm, fromKm, legs = 1) {
-  const b = baseRates(rates);
-  const over = (km) => (km && km > b.free_km ? km - b.free_km : 0);
-  const km = over(toKm) + (b.back ? over(fromKm) : 0);
-  if (!km || !b.per_km) return null;
-  return { label: `Distance from our base: ${(Math.round(km * 10) / 10).toFixed(1)} km past the free ${b.free_km} km × $${b.per_km}${legs > 1 ? ' × 2 rides' : ''}`, amount: km * b.per_km * legs };
-}
 
 export const distanceRates = (rates) => ({ ...DEFAULT_RATES.distance, ...(rates?.distance || {}) });
 export const hourlyClassFor = (model) => HOURLY_CLASSES.find((c) => c.cars.includes(model)) || HOURLY_CLASSES[0];
@@ -105,6 +96,15 @@ export const tourPrice = (rates, slug) => {
   const r = rates || DEFAULT_RATES;
   return r.tours?.[slug] ?? r.tour_default ?? DEFAULT_RATES.tour_default;
 };
+/** What a tour costs for this many people; null when the group is too big for the listed price. */
+export const tourTotal = (rates, tour, people) => {
+  const n = Math.max(1, people || 1);
+  if (tour.max && n > tour.max) return null;
+  if (tour.perPerson) return tourPrice(rates, tour.slug) * Math.max(n, tour.min || 1);
+  return tourPrice(rates, tour.big && n >= tour.bigFrom ? tour.big : tour.slug);
+};
+/** Its price in a few words: '$78 per person', 'from $484 per group'. */
+export const tourPriceText = (rates, tour) => `${tour.big ? 'from ' : ''}$${tourPrice(rates, tour.slug).toLocaleString('en-CA')} ${tour.perPerson ? 'per person' : 'per group'}`;
 export const HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const baseVehicle = (model) => VEHICLES.find((v) => v.model === model) || VEHICLES.find((v) => v.model === DEFAULT_VEHICLE);
 /** A car with the office's surcharge for it. */
@@ -174,7 +174,7 @@ export function tripFare(km, model, rates) {
  *   instead of by distance (the quote is then exact, with only the extras added).
  * Each line has a kind: 'distance' | 'vehicle' | 'stops' | 'base' | 'extra'.
  */
-export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTrip = false, extras = {}, extrasOnly = false, base = null, travel = null, rates = null }) {
+export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTrip = false, extras = {}, extrasOnly = false, base = null, rates = null }) {
   const v = vehicleFor(vehicle, rates);
   const d = distanceRates(rates);
   const legs = roundTrip ? 2 : 1;
@@ -208,8 +208,6 @@ export function quote({ km = null, vehicle = DEFAULT_VEHICLE, stops = 0, roundTr
   // Hourly and tours: the set price plus extras. Without a price (a custom tour) only the extras.
   const shown = base || extrasOnly ? lines.filter((l) => l.kind === 'extra') : lines;
   if (base) shown.unshift({ label: base.label, amount: cents(base.amount), kind: 'base' });
-  // Distance from our base, for every kind of ride (unless it's only the extras of an unpriced tour).
-  if (travel && (base || !extrasOnly)) shown.push({ label: travel.label, amount: cents(travel.amount), kind: 'travel' });
   const total = cents(shown.reduce((t, l) => t + l.amount, 0));
   return { lines: shown, total, exact: base ? true : known, km: known && !base ? km : null, extrasOnly: extrasOnly && !base };
 }

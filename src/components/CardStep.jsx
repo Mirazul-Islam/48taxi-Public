@@ -7,30 +7,37 @@ import { Icon } from './ui.jsx';
    Card details go straight to Stripe in its own secure frame.
 
    InlineCard: the card box inside the form, before the booking exists. One button books and
-     pays: the card is checked, the booking is saved in the admin app, then the card is charged.
-   CardStep: the booking is saved but not paid yet (the charge failed, or the card box wasn't
+     pays: the card is checked, the admin app keeps the details, then the card is held. Only then
+     does the office get the booking.
+   CardStep: the card isn't held yet, so it isn't booked (the charge failed, or the card box wasn't
      available in the form). Pays for that booking.
 
-   The admin app's /api/pay/<token> routes answer these calls (CORS); the token in the pay link
-   is the only key. Demo mode, or no publishable key in the admin app: the customer goes to the
+   This site's /api/pay/<token> (netlify/functions/pay.mjs) passes these calls to the admin app, so
+   the browser never needs the admin app's own address, which some networks block. The token in
+   the pay link is the only key. Demo mode, or no publishable key in the admin app: the customer goes to the
    admin app's payment page instead.
    ========================================================================== */
 
 export const fmt = (cents, currency = 'cad') =>
   new Intl.NumberFormat('en-CA', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
 
-async function call(url, method = 'GET') {
-  const res = await fetch(url, method === 'POST' ? { method, headers: { 'content-type': 'application/json' }, body: '{}' } : undefined);
+export async function call(url, method = 'GET', body = {}) {
+  const send = () => fetch(url, method === 'POST' ? { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  // A dropped connection: one more try (these calls are safe to repeat), then a message people can act on.
+  const res = await send()
+    .catch(() => new Promise((done) => { setTimeout(done, 1500); }).then(send))
+    .catch(() => { throw new Error('We couldn’t connect to our payment system. Check your internet connection and try again.'); });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status });
   return data;
 }
 
-/** The admin app's pay routes for a pay link. */
+/** The pay routes for a pay link, on this site. */
 function payApi(payUrl) {
   try {
     const u = new URL(payUrl);
-    return `${u.origin}/api/pay/${encodeURIComponent(u.pathname.split('/pay/')[1] || '')}`;
+    // https://48taxi.co/pay/?t=<token>, or the admin app's own /pay/<token>.
+    return `${window.location.origin}/api/pay/${encodeURIComponent(u.searchParams.get('t') || u.pathname.split('/pay/')[1] || '')}`;
   } catch {
     return '';
   }
@@ -188,7 +195,12 @@ export const InlineCard = forwardRef(function InlineCard({ amount, fallback }, r
       if (state !== 'ready' || !box.current) return { ok: false, skipped: true };
       try {
         // The booking system has the final say on the amount (say, a promo code changed it).
-        if (Number.isInteger(amountCents) && amountCents > 0 && amountCents !== cents) box.current.elements.update({ amount: amountCents });
+        if (Number.isInteger(amountCents) && amountCents > 0 && amountCents !== cents) {
+          box.current.elements.update({ amount: amountCents });
+          // Stripe wants the card box checked again after a change, or the payment is refused.
+          const { error } = await box.current.elements.submit();
+          if (error) return { ok: false, validation: error.type === 'validation_error', message: error.message };
+        }
         return await chargeBooking(box.current, payApi(payUrl));
       } catch (e) {
         return { ok: false, message: e.message || 'The payment didn’t go through.' };
@@ -225,6 +237,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
   const [broken, setBroken] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const api = payApi(payUrl);
 
   useEffect(() => {
@@ -235,7 +248,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
         if (gone) return;
         if (p.status === 'paid' || p.status === 'authorized') return onPaid(p.ref);
         // Demo checkout, or Stripe without the card box: the pay page handles it.
-        if (p.mode === 'demo' || !p.card_box) return window.location.assign(payUrl);
+        if (p.mode === 'demo' || !p.card_box) return window.location.assign(p.page || payUrl);
         setPay(p);
         const { clientSecret, publishableKey } = await call(`${api}/intent`, 'POST');
         if (gone) return;
@@ -253,7 +266,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
       }
     })();
     return () => { gone = true; box.current?.destroy(); box.current = null; };
-  }, [payUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [payUrl, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = async (e) => {
     e.preventDefault();
@@ -271,7 +284,8 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
     return (
       <div role="alert" className="rounded-xl border border-red-700/50 bg-red-950/60 p-5 text-red-100">
         <p className="font-semibold">{broken}</p>
-        <p className="mt-1">Your booking is saved. <a href={payUrl} className="font-semibold text-red-100 underline">Pay on our secure payment page</a>, or call <a href={telHref} className="font-semibold text-red-100">{business.phone.display}</a>.</p>
+        <button type="button" onClick={() => { setBroken(''); setError(''); setReady(false); setAttempt((n) => n + 1); }} className="btn-primary mt-3">Try again</button>
+        <p className="mt-3">{pay?.hold ? 'Your ride isn’t booked yet, and you haven’t been charged.' : 'You haven’t been charged.'} You can also <a href={pay?.page || payUrl} className="font-semibold text-red-100 underline">pay on our secure payment page</a>, or call <a href={telHref} className="font-semibold text-red-100">{business.phone.display}</a>.</p>
       </div>
     );
   }
@@ -279,13 +293,13 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
   return (
     <form onSubmit={submit} className="card-step rounded-2xl border border-white/10 bg-black/20 p-5 sm:p-6" aria-labelledby="card-step-title">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 id="card-step-title" className="text-lg font-semibold text-ink">{pay?.hold ? 'Secure your booking' : 'Pay for your ride'}</h3>
+        <h3 id="card-step-title" className="text-lg font-semibold text-ink">{pay?.hold ? 'Secure your booking' : pay?.kind === 'tip' ? 'Tip your driver' : 'Pay by card'}</h3>
         {pay && <p className="text-2xl font-semibold tabular-nums text-ink">{fmt(pay.amount_cents, pay.currency)}</p>}
       </div>
       <p className="mt-1 text-sm text-ink-3">
         {!pay ? 'Getting the secure card box ready…' : pay.hold
-          ? <>Booking <b className="text-ink-2">{pay.ref}</b> is saved. We hold {fmt(pay.amount_cents, pay.currency)} on your card and only charge it once we confirm your ride.</>
-          : <>Booking <b className="text-ink-2">{pay.ref}</b> is saved. It’s confirmed as soon as it’s paid.</>}
+          ? <><b className="text-ink-2">Your ride isn’t booked until your card goes through.</b> We hold {fmt(pay.amount_cents, pay.currency)} on your card and only charge it once we confirm your ride.</>
+          : pay.kind === 'tip' ? <>For your ride <b className="text-ink-2">{pay.ref}</b>. Thank you!</> : <>For booking <b className="text-ink-2">{pay.ref}</b>.</>}
       </p>
       {pay && pay.mode === 'test' && <div className="mt-3"><TestNote /></div>}
 
@@ -300,7 +314,7 @@ export default function CardStep({ payUrl, onPaid, initialError = '' }) {
       </button>
       <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-xs text-ink-3">
         <Icon name="lock" className="h-3.5 w-3.5 flex-none" />
-        <span>Secure payment by Stripe. Your card is kept on file for extras on this ride, like waiting time.</span>
+        <span>Secure payment by Stripe.{pay?.kind === 'tip' ? '' : ' Your card is kept on file for extras on this ride, like waiting time.'}</span>
       </p>
     </form>
   );

@@ -11,6 +11,8 @@ const parkTravel = (days) => days * 1 + 48 * 2;
 
 const fare = (km, model = 'Toyota Camry') => `$${Math.round(tripFare(km, model))}`;
 const van = (km) => fare(km, 'Dodge Caravan');
+// Park & Travel prices are before tax; the airport's parking rates and our fares include HST.
+const parkTaxed = (days) => Math.round(parkTravel(days) * 1.14);
 const yhzCity = 38; // Halifax Stanfield ↔ downtown Halifax, the distance used across the site
 
 export const guides = {
@@ -38,7 +40,7 @@ export const guides = {
               ['Downtown Halifax', 'about 45 km', fare(45), van(45)],
             ],
           } },
-          'These are our regular fares for one way, before any extras. Enter your pickup address in the [booking form](/book-now/) to see your exact price, then book and pay online. The same fares apply in the other direction on your return day.',
+          'These are our regular fares for one way, HST included, before any extras. Enter your pickup address in the [booking form](/book-now/) to see your exact price, then book and pay online. The same fares apply in the other direction on your return day.',
         ],
       },
       {
@@ -61,7 +63,7 @@ export const guides = {
           { list: [
             'RV trips mean more bags. A **minivan or SUV** (6 to 7 seats) fits a family and its luggage more comfortably than a sedan.',
             'Travelling with children? Book **child or booster seats** for the taxi ride ($10 each, infant seats $15); your RV seats are a separate matter with CanaDream.',
-            'Want to shop on the way? Ask for an **extra stop** when you book ($5 per stop). Longer stops add waiting time, so for a big grocery run it’s usually easier to shop in the RV after pickup.',
+            'Want to shop on the way? Ask for an **extra stop** when you book ($20 per stop). Longer stops add waiting time, so for a big grocery run it’s usually easier to shop in the RV after pickup.',
           ] },
         ],
       },
@@ -118,7 +120,7 @@ export const guides = {
               ['Halifax cruise port', `${yhzCity} km`, fare(yhzCity), van(yhzCity)],
             ],
           } },
-          'Distances are approximate. Your exact fare depends on the address and shows in the [fare calculator](/schedule/) before you book.',
+          'Fares include HST and distances are approximate. Your exact fare depends on the address and shows in the [fare calculator](/schedule/) before you book.',
         ],
       },
       {
@@ -165,11 +167,11 @@ export const guides = {
         h: 'Parking vs a ride there and back',
         body: [
           { table: {
-            head: ['Trip length', 'Airport Exterior Economy', '48 Taxi Park & Travel (rides included)', 'Ride from downtown Halifax, both ways'],
+            head: ['Trip length (all with tax)', 'Airport Exterior Economy', '48 Taxi Park & Travel (rides included)', 'Ride from downtown Halifax, both ways'],
             rows: [
-              ['3 days', '$75', `$${parkTravel(3)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
-              ['1 week', '$150', `$${parkTravel(7)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
-              ['2 weeks', '$300', `$${parkTravel(14)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
+              ['3 days', '$75', `$${parkTaxed(3)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
+              ['1 week', '$150', `$${parkTaxed(7)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
+              ['2 weeks', '$300', `$${parkTaxed(14)}`, `$${Math.round(tripFare(yhzCity) * 2)}`],
             ],
           } },
           `The ride column is two sedan fares (${fare(yhzCity)} each way) before extras and gratuity. From Bedford or other places closer to the airport the fare is lower; enter your address in the [fare calculator](/schedule/) to see yours.`,
@@ -182,7 +184,7 @@ export const guides = {
         body: [
           { list: [
             '**Weekend trip, travelling alone, living near the airport:** parking is usually cheaper.',
-            `**One week:** close. A ride both ways from downtown costs about the same as the Exterior Economy lot. If you’d rather drive part of the way, [Park & Travel](/park-and-travel/) in Sackville is about $${parkTravel(7)} for the week, rides included.`,
+            `**One week:** close. A ride both ways from downtown costs about the same as the Exterior Economy lot. If you’d rather drive part of the way, [Park & Travel](/park-and-travel/) in Sackville is about $${parkTaxed(7)} for the week, rides and tax included.`,
             '**Two weeks or longer:** a ride both ways usually costs less than parking, and you don’t come home to a snowed-in car in winter.',
             '**Family or group:** one minivan or SUV fare covers everyone and the luggage.',
             '**Late-night return:** your driver is waiting when you land, instead of a walk to the lot.',
@@ -215,12 +217,12 @@ export const guides = {
           { table: {
             head: ['Trip', 'Time needed', 'Details'],
             rows: [
-              ['Peggy’s Cove', 'Half day', 'About 44 km each way. [Peggy’s Cove tour](/tour/peggys-cove/)'],
+              ['Peggy’s Cove', '3 hours', 'About 44 km each way. [Peggy’s Cove tour](/tour/peggys-cove/)'],
               ['Halifax city highlights', '2 to 4 hours', 'Citadel Hill, the waterfront and the Public Gardens'],
               ['Lunenburg and Mahone Bay', 'Full day', 'About 100 km each way, only on a long port day'],
             ],
           } },
-          'A private tour is $200 for your group, or book by the hour from $60 an hour in a sedan. See [all tours](/tour/).',
+          'Private tours start at $78 per person, or book by the hour from $60 an hour in a sedan. See [all tours](/tour/).',
         ],
       },
       {
@@ -244,7 +246,7 @@ export const guides = {
     h1: 'How to get to Peggy’s Cove from Halifax',
     eyebrow: 'Day trip',
     intro: 'Peggy’s Cove is about 44 km southwest of downtown Halifax, a 45 to 60 minute drive along the coast on Route 333. There’s no public transit route there, so you drive yourself, join a bus tour, or take a private driver.',
-    book: { label: 'Book the Peggy’s Cove tour', to: '/book-now/?service=tours&package=peggys-cove-coastal-stops' },
+    book: { label: 'Book the Peggy’s Cove tour', to: '/book-now/?service=tours&package=peggys-cove-lighthouse-run' },
     sections: [
       {
         h: 'Your options',
@@ -257,7 +259,7 @@ export const guides = {
               ['Private driver or tour', 'Families, groups, cruise passengers', 'Your own pace, pickup at your hotel or the ship'],
             ],
           } },
-          `A one-way ride from downtown Halifax is about ${fare(44)} in a sedan. Most people book a private tour instead, so the driver waits and brings you back: $200 for your group. A half day covers the lighthouse, the village and photo stops along St. Margarets Bay.`,
+          `A one-way ride from downtown Halifax is about ${fare(44)} in a sedan. Most people book a private tour instead, so the driver waits and brings you back: from $78 per person for a [three-hour trip](/tour/peggys-cove-lighthouse-run/) with a full hour at the lighthouse.`,
         ],
       },
       {
@@ -281,7 +283,7 @@ export const guides = {
     h1: 'Halifax to Lunenburg and Mahone Bay: a day trip guide',
     eyebrow: 'Day trip',
     intro: 'Lunenburg is about 100 km from Halifax, roughly 1 hour 15 minutes on Highway 103, and Mahone Bay is on the way. Together they make one of the best day trips from the city: colourful harbours, the UNESCO-listed Old Town and plenty of places to eat.',
-    book: { label: 'Book the Lunenburg tour', to: '/book-now/?service=tours&package=lunenburg-mahone-bay' },
+    book: { label: 'Book the Lunenburg tour', to: '/book-now/?service=tours&package=lunenburg-old-town-day-out' },
     sections: [
       {
         h: 'Planning the day',
@@ -299,7 +301,7 @@ export const guides = {
           { table: {
             head: ['Option', 'Price', 'Good to know'],
             rows: [
-              ['Private tour', '$200 per group', 'Your driver waits and you choose the stops'],
+              ['Private tour', '$132 per person', 'Your driver waits and you choose the stops'],
               ['One-way ride to Lunenburg', `About ${fare(100)} sedan`, 'For staying over on the South Shore'],
               ['One-way ride to Mahone Bay', `About ${fare(90)} sedan`, 'Distance-based, shown before you book'],
             ],

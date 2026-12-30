@@ -1,3 +1,4 @@
+import { tours } from './data/tours.js';
 import { lazy } from 'react';
 import { pages } from './meta.js';
 
@@ -12,6 +13,7 @@ const mods = {
   areas: { src: 'src/pages/Areas.jsx', load: () => import('./pages/Areas.jsx') },
   info: { src: 'src/pages/Info.jsx', load: () => import('./pages/Info.jsx') },
   reservation: { src: 'src/pages/Reservation.jsx', load: () => import('./pages/Reservation.jsx') },
+  pay: { src: 'src/pages/Pay.jsx', load: () => import('./pages/Pay.jsx') },
   guides: { src: 'src/pages/Guides.jsx', load: () => import('./pages/Guides.jsx') },
 };
 
@@ -20,6 +22,8 @@ const table = {
   '/about/': ['info', 'About'],
   '/book-now/': ['info', 'BookNow'],
   '/my-reservation/': ['reservation', 'default'],
+  '/pay/': ['pay', 'PayPage'],
+  '/tip/': ['pay', 'TipPage'],
   '/careers/': ['info', 'Careers'],
   '/contact/': ['info', 'Contact'],
   '/affiliate/': ['info', 'Affiliate'],
@@ -31,6 +35,7 @@ const table = {
   '/refund-policy/': ['info', 'RefundPolicy'],
   '/return-policy-cancellation-policy/': ['info', 'CancellationPolicy'],
   '/halifax-airport-taxi/': ['airport', 'AirportTaxi'],
+  '/halifax-airport-limo/': ['airport', 'AirportLimo'],
   '/park-and-travel/': ['services', 'ParkTravel'],
   '/halifax-limo-service/': ['services', 'Limo'],
   '/airport-shuttle-halifax/': ['airport', 'AirportShuttle'],
@@ -39,7 +44,13 @@ const table = {
   '/service-areas/bedford/': ['areas', 'AreaPage'],
   '/service-areas/truro/': ['areas', 'AreaPage'],
   '/service-areas/wolfville/': ['areas', 'AreaPage'],
+  '/service-areas/antigonish/': ['areas', 'AreaPage'],
+  '/service-areas/new-glasgow/': ['areas', 'AreaPage'],
+  '/service-areas/kentville/': ['areas', 'AreaPage'],
+  '/service-areas/bridgewater/': ['areas', 'AreaPage'],
+  '/service-areas/lunenburg/': ['areas', 'AreaPage'],
   '/tour/peggys-cove/': ['tours', 'PeggysCove'],
+  ...Object.fromEntries(tours.filter((t) => t.page).map((t) => [t.page, ['tours', 'TourPage']])),
   '/corporate-hotel-transportation/': ['services', 'Corporate'],
   '/faq/': ['info', 'FaqPage'],
   '/guides/': ['guides', 'GuidesIndex'],

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { PHOTO_CREDITS } from '../data/credits.js';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { business, telHref, fullAddress, whatsappHref } from '../data/site.js';
 import { Icon, Arrow, WhatsAppIcon } from './ui.jsx';
@@ -11,6 +10,7 @@ const nav = [
   {
     label: 'Services',
     children: [
+      { to: '/halifax-airport-limo/', label: 'Airport limo', note: 'Chauffeured rides to and from YHZ' },
       { to: '/halifax-limo-service/', label: 'Limo service', note: 'Escalade, Suburban, Lincoln' },
       { to: '/airport-shuttle-halifax/', label: 'Airport shuttle', note: 'Door to door, groups welcome' },
       { to: '/park-and-travel/', label: 'Park & Travel', note: '$1/day in Sackville + ride to YHZ' },
@@ -127,7 +127,7 @@ const footerCols = [
   {
     title: 'Rides',
     links: [
-      ['/halifax-airport-taxi/', 'Halifax airport taxi'], ['/halifax-limo-service/', 'Limo service'], ['/airport-shuttle-halifax/', 'Airport shuttle alternative'], ['/park-and-travel/', 'Park & Travel, Sackville'],
+      ['/halifax-airport-taxi/', 'Halifax airport taxi'], ['/halifax-airport-limo/', 'Halifax airport limo'], ['/halifax-limo-service/', 'Limo service'], ['/airport-shuttle-halifax/', 'Airport shuttle alternative'], ['/park-and-travel/', 'Park & Travel, Sackville'],
       ['/tour/', 'Tours'], ['/tour/peggys-cove/', 'Peggy’s Cove tour'], ['/corporate-hotel-transportation/', 'Corporate & hotels'], ['/book-now/', 'Book now'], ['/my-reservation/', 'My reservation'],
     ],
   },
@@ -143,6 +143,8 @@ const footerCols = [
     links: [
       ['/service-areas/', 'All service areas'], ['/service-areas/dartmouth/', 'Dartmouth'], ['/service-areas/bedford/', 'Bedford'],
       ['/service-areas/truro/', 'Truro'], ['/service-areas/wolfville/', 'Wolfville & Acadia'],
+      ['/service-areas/kentville/', 'Kentville'], ['/service-areas/new-glasgow/', 'New Glasgow'], ['/service-areas/antigonish/', 'Antigonish & StFX'],
+      ['/service-areas/bridgewater/', 'Bridgewater'], ['/service-areas/lunenburg/', 'Lunenburg'],
     ],
   },
   {
@@ -159,7 +161,7 @@ export function Footer() {
     <footer className="relative overflow-hidden border-t border-white/[0.06] bg-night text-ink-2">
       <div className="wrap grid gap-12 pb-12 pt-20 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div>
-          <p className="display text-4xl text-white">Comfort. Reliability. <em>48 Taxi.</em></p>
+          <p className="display text-4xl text-white">Comfort. Reliability. <em>48 Taxi &amp; Limo Service.</em></p>
           <address className="mt-8 space-y-3 text-[15px] not-italic">
             <a href={telHref} className="flex items-center gap-3 text-xl font-semibold text-white no-underline hover:text-brand-700"><Icon name="phone" className="h-5 w-5 text-brand-700" />{business.phone.display}</a>
             <a href={whatsappHref()} target="_blank" rel="noopener" className="flex items-center gap-3 text-ink-2 no-underline hover:text-white"><WhatsAppIcon className="h-5 w-5 text-[#25D366]" />WhatsApp {business.phone.display}</a>
@@ -193,19 +195,6 @@ export function Footer() {
           <p>© {new Date().getFullYear()} {business.legalName}. All rights reserved.</p>
           <p>Halifax, Nova Scotia · Serving all of Nova Scotia, New Brunswick and PEI</p>
         </div>
-        {PHOTO_CREDITS.length > 0 && (
-          <p className="wrap pb-6 text-[11px] leading-relaxed text-ink-3/80">
-            Photo credits:{' '}
-            {PHOTO_CREDITS.map((c, i) => (
-              <span key={c.source}>
-                {i > 0 && ' · '}
-                <a href={c.source} rel="noopener" className="underline-offset-2 hover:underline">{c.what} by {c.author}</a>,{' '}
-                <a href={c.licenseUrl} rel="noopener license" className="underline-offset-2 hover:underline">{c.license}</a>
-                {c.edited !== false && ' (background removed)'}
-              </span>
-            ))}
-          </p>
-        )}
       </div>
     </footer>
   );

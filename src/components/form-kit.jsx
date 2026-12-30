@@ -14,7 +14,8 @@ export function useForm(formName, initial = {}) {
     setValues((s) => ({ ...s, [k]: v }));
   };
   const put = (k, v) => setValues((s) => ({ ...s, [k]: v }));
-  // `pay` (booking form): { check() before sending, charge(payUrl) once the booking is saved → true if paid }.
+  // `pay` (booking form): { check() before sending, charge(payUrl) → true if paid }. The office only
+  // gets the booking once the card is held.
   const onSubmit = async (e, extra = {}, pay = null) => {
     e.preventDefault();
     if (!e.currentTarget.reportValidity()) return;
@@ -22,14 +23,14 @@ export function useForm(formName, initial = {}) {
     if (pay && !(await pay.check())) return;
     setStatus('sending');
     try {
-      const sent = await submitForm(formName, { ...values, ...extra, submissionId });
+      const sent = await submitForm(formName, { ...values, ...extra, submissionId }, { prepaid: Boolean(pay) });
       if (sent?.payUrl) {
         setPayUrl(sent.payUrl);
         if (pay) {
           setStatus('paying');
           if (await pay.charge(sent.payUrl, sent.amountCents)) return;
         }
-        // Saved but not paid yet: the form shows the card step for this booking.
+        // The card didn't go through, so it isn't booked yet: the form shows the card step.
         setStatus('pay');
         return;
       }

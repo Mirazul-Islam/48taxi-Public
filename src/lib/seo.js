@@ -2,7 +2,16 @@ import { metaFor, pages } from '../meta.js';
 import { business, SITE_URL } from '../data/site.js';
 import { faqs, areaFaqs } from '../data/faqs.js';
 import { areaPages } from '../data/areas.js';
+import { routeTo } from '../data/routes.js';
+import { tripFare } from './pricing.js';
 import images from '../data/images.json';
+
+// Priced from the default rates, which match the office's (src/lib/pricing.js).
+const townFare = (area) => {
+  const { km } = routeTo(area.route);
+  const f = (model) => `$${Math.round(tripFare(km, model))}`;
+  return `About ${f('Toyota Camry')} one way in a sedan, ${f('Honda Odyssey')} in a minivan and ${f('Cadillac Escalade')} in a Cadillac Escalade, for the whole vehicle. HST is included; gratuity and extras are not. Enter your address in the fare calculator to see the exact price before you book.`;
+};
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const OG_IMAGE = `${SITE_URL}/images/og-48taxi.jpg`;
@@ -10,7 +19,7 @@ const OG_IMAGE = `${SITE_URL}/images/og-48taxi.jpg`;
 export function faqsFor(path) {
   if (faqs[path]) return faqs[path];
   const area = areaPages[path];
-  return area ? areaFaqs(area.name, area.faqFare) : null;
+  return area ? areaFaqs(area.name, area.faqFare || townFare(area), area.faq) : null;
 }
 
 function breadcrumbTrail(path) {

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { VEHICLES, DEFAULT_VEHICLE, addonList, waitingList, EXAMPLE_TRIPS, tripFare, quote, baseRates } from '../lib/pricing.js';
+import { VEHICLES, DEFAULT_VEHICLE, addonList, waitingList, EXAMPLE_TRIPS, tripFare, quote } from '../lib/pricing.js';
 import { requestRoute } from '../lib/estimate.js';
 import { mapsFailed, isYhzText } from '../lib/maps.js';
 import AddressInput, { isPicked, addrText } from './AddressInput.jsx';
 import { money } from '../data/fares.js';
 import { useRates } from '../lib/rates.js';
+import { airportRoutes, routeTo } from '../data/routes.js';
 
 /* Short promise shown above the calculator (no formula: customers just see their price). */
 export function PricePromise({ className = '' }) {
@@ -52,7 +53,57 @@ export function VehicleTable() {
           ))}
         </tbody>
       </table>
-      <p className="px-4 py-3 text-sm text-ink-3 sm:border-t sm:border-line">Example one-way fares. Passenger counts are typical seating; vehicle selection depends on availability. Use the fare calculator for your exact trip.</p>
+      <p className="px-4 py-3 text-sm text-ink-3 sm:border-t sm:border-line">Example one-way fares, HST included. Passenger counts are typical seating; vehicle selection depends on availability. Use the fare calculator for your exact trip.</p>
+    </div>
+  );
+}
+
+const dollars = (n) => `$${Math.round(n)}`;
+
+/* One-way fares between YHZ and the places we serve. cars: [heading, model] columns. */
+export function RouteFares({ places, cars = [['Sedan', 'Toyota Camry'], ['Minivan', 'Honda Odyssey'], ['Escalade', 'Cadillac Escalade']] }) {
+  const rates = useRates();
+  const rows = places ? places.map(routeTo) : airportRoutes;
+  return (
+    <div>
+      <div className="overflow-x-auto rounded-xl border border-line">
+        <table className="table max-sm:text-sm max-sm:[&_td]:!px-2.5 max-sm:[&_th]:!px-2.5 max-sm:[&_th]:!tracking-normal">
+          <caption className="sr-only">One-way fares to or from Halifax Stanfield airport</caption>
+          <thead><tr><th>YHZ to or from</th>{cars.map(([h]) => <th key={h} className="text-right">{h}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.name}>
+                <td><Link to={r.to}>{r.name}</Link><span className="block text-xs text-ink-3">{Math.round(r.km)} km</span></td>
+                {cars.map(([h, m]) => <td key={h} className="text-right tabular-nums">{dollars(tripFare(r.km, m, rates))}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-sm text-ink-3">Typical one-way fares to the centre of each place, HST included, before gratuity and extras. Your exact price depends on your address, and you see it before you book.</p>
+    </div>
+  );
+}
+
+/* One town: the fare to or from YHZ in each kind of vehicle. */
+export function TownFares({ place }) {
+  const rates = useRates();
+  const r = routeTo(place);
+  const cars = [['Sedan', 'Toyota Camry'], ['Mid-size SUV', 'Toyota Highlander'], ['Minivan', 'Honda Odyssey'], ['Full-size SUV', 'Chevy Suburban'], ['Luxury SUV', 'Cadillac Escalade']];
+  return (
+    <div>
+      <div className="overflow-hidden rounded-xl border border-line">
+        <table className="table">
+          <caption className="sr-only">One-way fares between {place} and Halifax Stanfield airport</caption>
+          <thead><tr><th>Vehicle</th><th className="text-right">{place} to YHZ, one way</th></tr></thead>
+          <tbody>
+            {cars.map(([c, m]) => (
+              <tr key={m}><td><span className="text-white">{c}</span><span className="block text-sm text-ink-3">{m} · up to {VEHICLES.find((v) => v.model === m).pax}</span></td><td className="text-right font-semibold tabular-nums">{dollars(tripFare(r.km, m, rates))}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-sm text-ink-3">For the {Math.round(r.km)} km drive to central {place}, usually {r.time}, HST included, before gratuity and extras. The price is per vehicle, not per person. Your exact fare depends on your address.</p>
     </div>
   );
 }
@@ -63,7 +114,7 @@ export function AddonTable() {
     <div className="overflow-hidden rounded-xl border border-line">
       <table className="table">
         <caption className="sr-only">Additional services</caption>
-        <thead><tr><th>Service</th><th className="text-right">Price</th></tr></thead>
+        <thead><tr><th>Service</th><th className="text-right">Price, HST included</th></tr></thead>
         <tbody>
           {addonList(rates).map(([k, v, note]) => (
             <tr key={k}><td><span className="text-white">{k}</span>{note && <span className="block text-sm text-ink-3">{note}</span>}</td><td className="whitespace-nowrap text-right font-semibold tabular-nums">{v}</td></tr>
@@ -107,7 +158,7 @@ export function QuoteBreakdown({ q, minutes, note, vehicle, roundTrip }) {
       </dl>
       <div className="mt-3 flex items-baseline justify-between gap-4 border-t border-white/15 pt-3">
         <p className="font-semibold text-white">{q.exact ? 'Estimated total' : 'From'}</p>
-        <p className="display text-4xl text-white">{money(q.total)} <span className="font-sans text-sm text-ink-3">CAD</span></p>
+        <p className="display text-4xl text-white">{money(q.total)} <span className="font-sans text-sm text-ink-3">CAD, HST included</span></p>
       </div>
       <p className="mt-2 text-sm text-ink-3">
         {q.km ? `For your ${q.km} km route${minutes ? ` (about ${minutes} min drive)` : ''}.` : q.exact ? '' : 'Pick both addresses from the list to see your exact fare.'}
@@ -138,33 +189,6 @@ export function useRoute({ pickup, dropoff, stops = [], vehicle, roundTrip, enab
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return route;
-}
-
-/**
- * Distance from our base: the drive from the office to the pickup and from the drop-off back.
- * Returns { status: 'idle' | 'loading' | 'ok' | 'unavailable', toKm, fromKm }.
- */
-export function useBaseTravel({ pickup, end, rates, enabled = true }) {
-  const b = baseRates(rates);
-  const [state, setState] = useState({ status: 'idle', toKm: null, fromKm: null });
-  const last = end && addrText(end).trim() ? end : pickup;
-  const counted = (a) => b.airport || !isYhzText(addrText(a));
-  const ready = enabled && b.per_km > 0 && routable(pickup) && routable(last);
-  const key = ready ? [b.address, b.back, b.airport, pointKey(pickup), pointKey(last)].join('|') : '';
-  useEffect(() => {
-    if (!key) { setState({ status: 'idle', toKm: null, fromKm: null }); return undefined; }
-    let live = true;
-    setState((x) => ({ ...x, status: 'loading' }));
-    const t = setTimeout(async () => {
-      const to = counted(pickup) ? await requestRoute({ pickup: b.address, dropoff: pickup }) : { km: 0 };
-      const from = b.back && counted(last) ? await requestRoute({ pickup: last, dropoff: b.address }) : { km: 0 };
-      if (!live) return;
-      setState(to && from ? { status: 'ok', toKm: to.km, fromKm: from.km } : { status: 'unavailable', toKm: null, fromKm: null });
-    }, 300);
-    return () => { live = false; clearTimeout(t); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return state;
 }
 
 /** Link into the booking form with the trip already filled in (addresses keep their map position). */
@@ -201,10 +225,10 @@ export function VehicleSelect({ value, onChange, className = 'field', name, id }
 }
 
 /* ---------------- Fare estimator (Prices, airport and area pages) ---------------- */
-export function FareEstimator({ defaultFrom = null, defaultTo = null, fromPlaceholder = 'Address, hotel, or YHZ' }) {
+export function FareEstimator({ defaultFrom = null, defaultTo = null, defaultVehicle = DEFAULT_VEHICLE, fromPlaceholder = 'Address, hotel, or YHZ' }) {
   const [from, setFrom] = useState(defaultFrom);
   const [to, setTo] = useState(defaultTo);
-  const [vehicle, setVehicle] = useState(DEFAULT_VEHICLE);
+  const [vehicle, setVehicle] = useState(defaultVehicle);
   const [round, setRound] = useState(false);
   const [stops, setStops] = useState(0);
   const [kmInput, setKmInput] = useState('');
@@ -233,7 +257,7 @@ export function FareEstimator({ defaultFrom = null, defaultTo = null, fromPlaceh
         <div className="mt-5 flex flex-wrap gap-3">
           <Link to={bookingLink({ pickup: from, dropoff: to, vehicle, roundTrip: round })} className="btn-primary">Book this ride</Link>
         </div>
-        <p className="mt-4 text-xs text-ink-3">Add child seats, meet &amp; greet and other extras when you book. Waiting time beyond the free period is $0.75/min. Gratuity not included.</p>
+        <p className="mt-4 text-xs text-ink-3">Add child seats, meet &amp; greet and other extras when you book. Waiting time beyond the free period is $0.75/min. HST is included; gratuity isn’t.</p>
       </div>
     </div>
   );

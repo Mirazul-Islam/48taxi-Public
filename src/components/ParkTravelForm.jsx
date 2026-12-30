@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm, Input, Select, Textarea, Check, Honeypot, FormStatus, SubmitButton } from './form-kit.jsx';
-import { Pills, YesNo, Counter, Progress, PromoCode } from './BookingForm.jsx';
+import { Pills, YesNo, Counter, Progress, PromoCode, Tip } from './BookingForm.jsx';
 import CardStep, { InlineCard } from './CardStep.jsx';
 import { Cutout } from './Visuals.jsx';
 import { Icon } from './ui.jsx';
@@ -66,6 +66,8 @@ export function ParkTravelForm() {
   const [wantExtras, setWantExtras] = useState(false);
   const [picked, setPicked] = useState([]);
   const [promo, setPromo] = useState(null);
+  const [tipChoice, setTipChoice] = useState('0');
+  const [tipOther, setTipOther] = useState('');
   const [today, setToday] = useState('');
   useEffect(() => { const d = new Date(); setToday(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)); }, []);
 
@@ -98,8 +100,13 @@ export function ParkTravelForm() {
 
   const q = parkQuote(rates, { days, rides: v.rides === 'both' ? 2 : 1, vehicle: v.vehicle, addons });
   const discount = promo ? Math.min(q.totalCents, promo.percentOff ? Math.round((q.totalCents * promo.percentOff) / 100) : promo.amountOffCents || 0) : 0;
-  const payCents = q.totalCents - discount;
-  const payNow = days > 0 && payCents >= 50;
+  const fareCents = q.totalCents - discount;
+  // An optional tip for the driver, on the price before any promo code; held and charged with the booking.
+  const tipCents = tipChoice === 'other'
+    ? Math.min(Math.round((Number(tipOther) || 0) * 100), 50000, q.totalCents)
+    : Math.round((q.totalCents * Number(tipChoice)) / 100);
+  const payCents = fareCents + tipCents;
+  const payNow = days > 0 && fareCents >= 50;
 
   const paid = (ref) => {
     setPaidRef(ref || 'received');
@@ -154,6 +161,7 @@ export function ParkTravelForm() {
       addonKeys: addons.join(','),
       estimate: `Estimated total ${money(q.totalCents / 100)} CAD: ${q.lines.map((l) => `${l.label} ${money(l.amount)}`).join('; ')}; HST ${money(q.taxCents / 100)}`,
       coupon: promo?.code || '',
+      tip: payNow && tipCents > 0 ? (tipCents / 100).toFixed(2) : '',
     }, payNow ? card : null);
   };
 
@@ -293,7 +301,8 @@ export function ParkTravelForm() {
               <p className="font-semibold text-white">Total</p>
               <p className="display text-4xl text-white">{money(q.totalCents / 100)} <span className="font-sans text-sm text-ink-3">CAD</span></p>
             </div>
-            <PromoCode promo={promo} setPromo={setPromo} amountCents={q.totalCents} discountCents={discount} payCents={payCents} />
+            <PromoCode promo={promo} setPromo={setPromo} amountCents={q.totalCents} discountCents={discount} payCents={fareCents} hideTotal={payNow && tipCents > 0} />
+            {payNow && <Tip choice={tipChoice} setChoice={setTipChoice} other={tipOther} setOther={setTipOther} baseCents={q.totalCents} tipCents={tipCents} payCents={payCents} />}
             {payNow && (
               <InlineCard ref={cardRef} amount={payCents} fallback={
                 <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm">

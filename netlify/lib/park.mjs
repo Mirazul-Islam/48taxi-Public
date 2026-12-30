@@ -28,6 +28,7 @@ export function parkTravelToBooking(d) {
     requestType: 'Book now',
     estimate: d.estimate,
     coupon: d.coupon,
+    tip: d.tip,
     notes: d.notes,
     park: {
       from: d.dropoffDate, to: d.pickupDate, rides,
