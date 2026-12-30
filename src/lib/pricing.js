@@ -54,12 +54,34 @@ export const DEFAULT_RATES = {
   hourly: { sedan: 60, compact_suv: 70, suv: 90, luxury_suv: 150 },
   tour_default: 200,
   tours: {},
-  park: { per_day: 1, ride: 48, wash: 39, interior: 69, detail: 149, winter: 20, battery: 25, fuel: 15 },
+  park: { per_day: 1, ride: 48, tax: 14, wash: 39, interior: 69, detail: 149, winter: 20, battery: 25, fuel: 15 },
 };
 /** Extras (meet & greet, seats, pets…), waiting time and Park & Travel prices, from the office's rates. */
 export const extrasRates = (rates) => ({ ...DEFAULT_RATES.extras, ...(rates?.extras || {}) });
 export const waitingRates = (rates) => ({ ...DEFAULT_RATES.waiting, ...(rates?.waiting || {}) });
 export const parkRates = (rates) => ({ ...DEFAULT_RATES.park, ...(rates?.park || {}) });
+export const PARK_ADDONS = [
+  ['wash', 'Exterior hand wash'], ['interior', 'Interior cleaning'], ['detail', 'Full detail, inside and out'],
+  ['winter', 'Winter ready pickup'], ['battery', 'Battery check and boost'], ['fuel', 'Fuel top up on return'],
+];
+/**
+ * Park & Travel price: days × the daily rate, each ride at the flat rate plus the car's surcharge,
+ * the car extras, then tax (HST). addons: keys of PARK_ADDONS. Whole amounts are in cents.
+ * The admin works it out again the same way (parkCents in its src/shared/rates.ts) and has the final say.
+ */
+export function parkQuote(rates, { days, rides, vehicle = DEFAULT_VEHICLE, addons = [] }) {
+  const p = parkRates(rates);
+  const v = vehicleFor(vehicle, rates);
+  const lines = [
+    { label: `Parking · ${days} day${days === 1 ? '' : 's'} × ${usd(p.per_day)}`, amount: days * p.per_day },
+    { label: `${rides === 2 ? '2 airport rides' : '1 airport ride'} × ${usd(p.ride)}`, amount: rides * p.ride },
+    ...(v.surcharge ? [{ label: `${v.model}${rides === 2 ? ' × 2 rides' : ''}`, amount: rides * v.surcharge }] : []),
+    ...PARK_ADDONS.filter(([k]) => addons.includes(k)).map(([k, label]) => ({ label, amount: p[k] })),
+  ];
+  const before = Math.round(lines.reduce((t, l) => t + l.amount, 0) * 100);
+  const tax = Math.round((before * p.tax) / 100);
+  return { lines, taxRate: p.tax, taxCents: tax, totalCents: before + tax };
+}
 /** Per km, minimum, long trips and stops, from the office's rates. */
 export const baseRates = (rates) => ({ ...DEFAULT_RATES.base, ...(rates?.base || {}) });
 

@@ -12,8 +12,8 @@ export const FORMS = {
     'estimate', 'priceInput', 'notes', 'coupon', 'agreeTerms', 'submissionId',
   ],
   'park-travel': [
-    'name', 'phone', 'email', 'dropoffDate', 'dropoffTime', 'pickupDate', 'pickupTime', 'departingFlight', 'returningFlight',
-    'plate', 'make', 'model', 'colour', 'vehicleType', 'rides', 'passengers', 'bags', 'addons', 'estimate', 'notes', 'submissionId',
+    'name', 'phone', 'email', 'contactPreference', 'dropoffDate', 'dropoffTime', 'pickupDate', 'pickupTime', 'departingFlight', 'returningFlight',
+    'plate', 'car', 'vehicleType', 'rides', 'vehicle', 'passengers', 'bags', 'addons', 'addonKeys', 'estimate', 'notes', 'coupon', 'agreeTerms', 'submissionId',
   ],
   contact: ['name', 'email', 'phone', 'message'],
   affiliate: ['company', 'phone', 'tollFree', 'fax', 'mailingAddress', 'suite', 'city', 'province', 'postalCode', 'website', 'email', 'contactPerson', 'yearsInBusiness'],
@@ -52,26 +52,26 @@ async function postNetlifyForm(formName, values) {
   return true;
 }
 
-/** Booking requests go straight into the admin app's bookings list. */
-async function postToAdmin(values) {
+/** Booking requests (rides and Park & Travel) go straight into the admin app's bookings list. */
+async function postToAdmin(formName, values) {
   const res = await fetch('/api/book', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(values),
+    body: JSON.stringify({ ...values, form: formName }),
   });
   if (!res.ok) throw new Error(`Booking failed: ${res.status}`);
   return res.json();
 }
 
 /**
- * Sends a form. Bookings go to the admin app and to Netlify Forms at the same time; the request
+ * Sends a form. Bookings (Park & Travel too) go to the admin app and to Netlify Forms at the same time; the request
  * counts as sent if either one gets it (the Netlify copy also forwards to the admin app, and the
  * admin app drops the duplicate). Other forms go to Netlify Forms only.
  * For bookings with an exact price the answer carries payUrl, the card payment page (bookings are prepaid).
  */
 export async function submitForm(formName, values) {
-  if (formName !== 'booking') return postNetlifyForm(formName, values);
-  const sent = await Promise.allSettled([postToAdmin(values), postNetlifyForm(formName, values)]);
+  if (formName !== 'booking' && formName !== 'park-travel') return postNetlifyForm(formName, values);
+  const sent = await Promise.allSettled([postToAdmin(formName, values), postNetlifyForm(formName, values)]);
   if (sent.every((r) => r.status === 'rejected')) throw sent[0].reason;
   return sent[0].status === 'fulfilled' ? sent[0].value : {};
 }

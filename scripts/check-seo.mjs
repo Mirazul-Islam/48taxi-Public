@@ -71,7 +71,7 @@ if (!/noindex/.test(readFileSync(join(dist, '404.html'), 'utf8'))) errors.push('
 // Form fields used in components must be registered (Netlify drops unregistered fields).
 const { FORMS } = await import(new URL('../src/lib/forms.js', import.meta.url).href);
 const all = new Set(Object.values(FORMS).flat());
-for (const comp of ['src/components/Forms.jsx', 'src/components/BookingForm.jsx']) {
+for (const comp of ['src/components/Forms.jsx', 'src/components/BookingForm.jsx', 'src/components/ParkTravelForm.jsx']) {
   const src = readFileSync(join(root, comp), 'utf8');
   for (const m of src.matchAll(/name="([a-zA-Z]+)"/g)) if (!all.has(m[1]) && !(m[1] in FORMS)) errors.push(`${comp}: field "${m[1]}" not in FORMS registry`);
 }

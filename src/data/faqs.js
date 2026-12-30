@@ -13,9 +13,10 @@ const airport = [
 export const faqs = {
   '/halifax-airport-taxi/': airport,
   '/park-and-travel/': [
-    ['Do I need to book ahead?', 'No. There is no contract and no reservation minimum, so you can drive in on the day. Sending the form ahead just means we have your plate and flight on file and a driver ready at the gate.'],
-    ['Is $1 a day the rate for every vehicle?', 'It is the rate for a standard car or SUV in one spot. Pickup trucks, vans, trailers and oversized vehicles need more room, so they are priced above the standard rate. Tell us what you drive and we will quote it before you commit.'],
-    ['How do I get back to my car after I land?', 'Call (902) 789-7777 when you land and we bring you back to the lot. The yard is open 24 hours a day, so a late arrival is not a problem.'],
+    ['Do I need to book ahead?', 'No. There is no contract and no reservation minimum, so you can drive in on the day. Booking ahead just means we have your plate and flight on file and a driver ready at the gate.'],
+    ['Is $1 a day the rate for every vehicle?', 'It is the rate for a standard car or SUV in one spot. Pickup trucks, vans, trailers and oversized vehicles need more room, so they are priced above the standard rate. Tell us what you drive when you book and we will agree the rate with you before we charge your card.'],
+    ['How do I pay?', 'By card when you book. We place a hold for the total and only charge it once we confirm your booking. If we can’t take it, the hold is released.'],
+    ['How do I get back to my car after I land?', 'If you booked the ride back, we track your flight and a driver brings you to your car. If you didn’t, call (902) 789-7777 when you land and we bring you back to the lot. The yard is open 24 hours a day, so a late arrival is not a problem.'],
     ['What if my flight is delayed or my trip runs long?', 'Nothing breaks. Parking is charged on the actual days your car is with us, and if you give us your return flight number we track it and adjust your pickup.'],
     ['Can you clean my car while I am away?', 'Yes. An exterior wash, interior cleaning or a full detail can be added to your booking. In winter we can also clear the snow and start the car so it is warm when you arrive.'],
     ['Is the lot secure?', 'It is a private, fully fenced yard at 344 Sackville Drive with a controlled access gate and security cameras running around the clock. It is not a public lot.'],

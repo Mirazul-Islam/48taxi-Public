@@ -194,7 +194,7 @@ export const InlineCard = forwardRef(function InlineCard({ amount, fallback }, r
         return { ok: false, message: e.message || 'The payment didn’t go through.' };
       }
     },
-  }), [state]);
+  }), [state, cents]);
 
   if (state === 'off') return fallback;
   return (
