@@ -14,6 +14,7 @@
 // email notifications can be switched on in the dashboard.
 
 import { adminConfigured, sendToAdmin } from '../lib/admin.mjs';
+import { parkTravelToBooking } from '../lib/park.mjs';
 
 const LABELS = {
   'park-travel': 'Park & Travel request',
@@ -40,40 +41,6 @@ async function send({ to, subject, text, replyTo }) {
   if (!res.ok) console.error('Resend error', res.status, await res.text());
 }
 
-const LOT = '344 Sackville Drive, Lower Sackville, NS';
-const YHZ = 'Halifax Stanfield International Airport';
-
-/** A Park & Travel request as the airport ride(s) the office needs to dispatch. */
-export function parkTravelToBooking(d) {
-  const both = /both/i.test(d.rides || '');
-  const fromOnly = /^from/i.test(d.rides || '');
-  const notes = [
-    'PARK & TRAVEL request (Sackville lot). Price not charged yet: confirm and send a pay link.',
-    `Parking: ${d.dropoffDate || '?'}${d.dropoffTime ? ` ${d.dropoffTime}` : ''} to ${d.pickupDate || '?'}${d.pickupTime ? ` ${d.pickupTime}` : ''}`,
-    `Car: ${[d.colour, d.make, d.model].filter(Boolean).join(' ') || d.vehicleType || '?'}, plate ${d.plate || '?'} (${d.vehicleType || 'type not given'})`,
-    d.bags ? `Bags: ${d.bags}` : '',
-    d.addons ? `Extras: ${d.addons}` : '',
-    d.estimate ? `Website estimate: ${d.estimate}` : '',
-    d.notes ? `Customer notes: ${d.notes}` : '',
-  ].filter(Boolean).join('\n');
-  return {
-    submissionId: d.submissionId,
-    name: d.name, phone: d.phone, email: d.email,
-    serviceType: 'airport',
-    airportDirection: fromOnly ? 'from' : 'to',
-    pickupAddress: fromOnly ? YHZ : LOT,
-    dropoffAddress: fromOnly ? LOT : YHZ,
-    pickupDate: fromOnly ? d.pickupDate : d.dropoffDate,
-    pickupTime: (fromOnly ? d.pickupTime : d.dropoffTime) || '',
-    flightNumber: fromOnly ? d.returningFlight : d.departingFlight,
-    tripType: both ? 'Round trip' : 'One-way',
-    ...(both ? { returnDate: d.pickupDate, returnTime: d.pickupTime || '', returnFlightNumber: d.returningFlight } : {}),
-    passengers: d.passengers,
-    requestType: 'Park & Travel',
-    notes,
-  };
-}
-
 export const handler = async (event) => {
   const { RESEND_API_KEY, NOTIFY_EMAIL, FROM_EMAIL, SEND_CONFIRMATION } = process.env;
   let payload;
@@ -93,7 +60,8 @@ export const handler = async (event) => {
     }
   }
 
-  // Park & Travel with a ride: into the admin's bookings list as an airport ride. (No ride wanted:
+  // Park & Travel with a ride is booked and paid through /api/book; this is for a page opened before
+  // that change. Into the admin's bookings list as an airport ride. (No ride wanted:
   // it stays in Netlify Forms and the email below.)
   if (form === 'park-travel' && adminConfigured() && data.submissionId && !/^no/i.test(data.rides || '')) {
     try {

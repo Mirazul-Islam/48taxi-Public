@@ -3,6 +3,7 @@
 // Forms as a backup copy, so nothing is lost if the admin app can't be reached.
 import { FORMS } from '../../src/lib/forms.js';
 import { adminBase, adminConfigured, sendToAdmin } from '../lib/admin.mjs';
+import { parkTravelToBooking } from '../lib/park.mjs';
 
 /** The admin's payment link for this booking, on the admin address this site is set up with. */
 export function payLinkOn(admin, payUrl) {
@@ -40,14 +41,22 @@ export default async (req) => {
   // Filled-in honeypot: a bot. Pretend all is well and drop it.
   if (input['bot-field']) return json(200, { ok: true });
 
-  const fields = {};
-  for (const k of FORMS.booking) {
+  const isPark = input.form === 'park-travel';
+  let fields = {};
+  for (const k of isPark ? FORMS['park-travel'] : FORMS.booking) {
     const v = input[k];
     if (v === undefined || v === null || v === '' || v === false) continue;
     fields[k] = Array.isArray(v) ? v.slice(0, 6).map((x) => String(x).slice(0, 300)) : String(v).slice(0, 2000);
   }
   if (!fields.name || !(fields.phone || fields.email) || !fields.pickupDate) return json(400, { error: 'Name, phone and date are required' });
   if (!/^[\w-]{8,64}$/.test(fields.submissionId || '')) return json(400, { error: 'Missing submission id' });
+
+  if (isPark) {
+    if (!/^(both|to|from)\b/i.test(fields.rides || '')) return json(400, { error: 'Pick a ride' });
+    const days = (Date.parse(fields.pickupDate) - Date.parse(fields.dropoffDate)) / 86400000 + 1;
+    if (!(days >= 1 && days <= 366)) return json(400, { error: 'Check the parking dates' });
+    fields = parkTravelToBooking(fields, { prepaid: true });
+  }
 
   if (!adminConfigured()) return json(503, { error: 'Admin link not configured' });
   try {
