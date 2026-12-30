@@ -56,7 +56,7 @@ export const DEFAULT_RATES = {
   // Keep in step with the admin's src/shared/rates.ts. Per person or per group: see src/data/tours.js.
   tours: {
     'peggys-cove-lighthouse-run': 78, 'peggys-cove-sundown-drive': 105, 'halifax-peggys-cove-highlights': 118,
-    'lunenburg-old-town-day-out': 132, 'halifax-waterfront-food-history': 82, 'fundy-tides-digby': 82,
+    'lunenburg-old-town-day-out': 132, 'halifax-waterfront-food-history': 82,
     'peggys-cove-lunenburg-loop': 484, 'peggys-cove-lunenburg-loop-suv': 655, 'kejimkujik-forest-day': 1306, 'cabot-trail-long-day': 1846,
   },
   park: { per_day: 1, ride: 48, wash: 39, interior: 69, detail: 149, winter: 20, battery: 25, fuel: 15 },

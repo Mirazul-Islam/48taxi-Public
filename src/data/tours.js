@@ -42,13 +42,6 @@ export const tours = [
     know: ['Food, drinks and museum tickets are paid for separately.', 'The boardwalk is flat and works well for strollers and wheelchairs.'],
   },
   {
-    slug: 'fundy-tides-digby', name: 'Fundy Tides & Digby', length: '8 hours', perPerson: true, min: 1, max: 7, img: 'golf-digby-pines', imgAlt: 'The Digby Pines resort above flower gardens in Digby',
-    text: 'Cross the province to the bay with the world’s highest tides, and the town famous for its scallops.',
-    tags: ['Full day', 'Bay of Fundy', 'Scallops'], when: 'Leaves in the morning',
-    route: [['Your door in Halifax', '', 'An early start makes the most of the day'], ['Across the province', '', 'About 3 hours, with comfort stops'], ['Digby', '1 hour', 'The harbour, the scallop boats and the Bay of Fundy shore'], ['Back in Halifax', '', 'Home by evening']],
-    know: ['This is a long drive for a shorter stop. Want more time there? Tell us and we’ll quote it.', 'How dramatic the shore looks depends on the tide when you arrive.'],
-  },
-  {
     slug: 'peggys-cove-lunenburg-loop', name: 'Peggy’s Cove & Lunenburg Loop', length: '6 hours', max: 6, big: 'peggys-cove-lunenburg-loop-suv', bigFrom: 4, img: 'lunenburg-harbour', imgAlt: 'Colourful waterfront buildings in Lunenburg harbour',
     text: 'Both of the South Shore’s big names in one day, joined by the slow coastal road between them.',
     tags: ['Best of both', 'Lighthouse Route', 'UNESCO'], when: 'Leaves in the morning',
