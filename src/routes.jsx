@@ -1,3 +1,4 @@
+import { tours } from './data/tours.js';
 import { lazy } from 'react';
 import { pages } from './meta.js';
 
@@ -49,6 +50,7 @@ const table = {
   '/service-areas/bridgewater/': ['areas', 'AreaPage'],
   '/service-areas/lunenburg/': ['areas', 'AreaPage'],
   '/tour/peggys-cove/': ['tours', 'PeggysCove'],
+  ...Object.fromEntries(tours.filter((t) => t.page).map((t) => [t.page, ['tours', 'TourPage']])),
   '/corporate-hotel-transportation/': ['services', 'Corporate'],
   '/faq/': ['info', 'FaqPage'],
   '/guides/': ['guides', 'GuidesIndex'],

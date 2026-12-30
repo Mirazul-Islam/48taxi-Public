@@ -1,19 +1,6 @@
 // Content carried over from the current 48taxi.co pages (same wording where possible).
 
-export const tours = [
-  { slug: 'peggys-cove-coastal-stops', name: 'Peggy’s Cove + Coastal Stops', length: 'Half-day', text: 'Iconic lighthouse views, fishing villages, and classic South Shore photo stops.', tags: ['Lighthouse', 'Coast', 'Photos'], page: '/tour/peggys-cove/', img: 'peggys-cove-lighthouse' },
-  { slug: 'halifax-city-citadel-waterfront', name: 'Halifax City + Citadel + Waterfront', length: '2–4 hours', text: 'Top city highlights, historic Citadel views, plus the waterfront boardwalk vibe.', tags: ['City', 'History', 'Waterfront'] },
-  { slug: 'lunenburg-mahone-bay', name: 'Lunenburg + Mahone Bay', length: 'Full-day', text: 'Colorful coastal towns, scenic harbours, and postcard-perfect streets.', tags: ['South Shore', 'Coastal', 'Relaxed'], img: 'lunenburg-harbour' },
-  { slug: 'cabot-trail-scenic-day', name: 'Cabot Trail Scenic Day', length: 'Full-day', text: 'Ocean cliffs, lookoffs, winding coast roads — Cape Breton’s most famous drive.', tags: ['Scenic', 'Lookouts', 'Cape Breton'] },
-  { slug: 'cape-breton-highlands-viewpoints-short-hikes', name: 'Cape Breton Highlands Viewpoints + Short Hikes', length: 'Full-day', text: 'Big views and fresh air — pick the best lookouts and easy trails for your group.', tags: ['Highlands', 'Hikes', 'Nature'] },
-  { slug: 'fortress-of-louisbourg-historic-experience', name: 'Fortress of Louisbourg Historic Experience', length: 'Half / Full-day', text: 'Step back into an 18th-century fortified town with immersive history stops.', tags: ['History', 'Cape Breton', 'Family'] },
-  { slug: 'whale-watching-bay-of-fundy', name: 'Whale Watching (Bay of Fundy)', length: '2–4 hours', text: 'Seasonal cruises for whales, seabirds, and incredible coastal scenery.', tags: ['Wildlife', 'Ocean', 'Seasonal'] },
-  { slug: 'shubenacadie-tidal-bore-rafting', name: 'Shubenacadie Tidal Bore Rafting', length: '2–4 hours', text: 'High-energy rafting on the tidal river — one of Nova Scotia’s most unique adventures.', tags: ['Adventure', 'Bay of Fundy', 'Adrenaline'] },
-  { slug: 'annapolis-royal-fort-anne', name: 'Annapolis Royal + Fort Anne', length: 'Full-day', text: 'Historic Annapolis Royal with a classic fort visit and beautiful riverside views.', tags: ['History', 'Scenic', 'Southwest NS'] },
-  { slug: 'kejimkujik-keji-paddling-day', name: 'Kejimkujik (Keji) Paddling Day', length: 'Half / Full-day', text: 'Peaceful lakes and waterways — canoe/kayak time in one of Nova Scotia’s top parks.', tags: ['Paddling', 'Nature', 'Relaxed'] },
-  { slug: 'bluenose-ii-sailing-harbour-cruise', name: 'Bluenose II Sailing / Harbour Cruise', length: '2 hours', text: 'A true Nova Scotia icon — a memorable harbour sail (seasonal schedule).', tags: ['Sailing', 'Maritime', 'Seasonal'] },
-  { slug: 'joggins-fossil-cliffs-guided-beach-tour', name: 'Joggins Fossil Cliffs Guided Beach Tour', length: '1–2 hours', text: 'Explore dramatic sea cliffs and fossil beds with a guided beach experience.', tags: ['UNESCO', 'Fossils', 'Family'] },
-];
+export { tours } from './tours.js';
 
 export const reviews = [
   { name: 'Tom Howard', meta: 'Local Guide · Google', text: 'Second Sunday in a row I used this great service to move from Truro to the airport. Clean, modern vehicles and impeccable customer service. This morning I reserved my ride in advance. A half hour before the pick up time I got a text confirming and my ride was there 15 minutes early. Highly recommend.' },

@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { useForm, Input, Select, Textarea, Check, Honeypot, FormStatus, SubmitButton, Field } from './form-kit.jsx';
 import AddressInput, { addrText } from './AddressInput.jsx';
 import { YHZ, isYhzText } from '../lib/maps.js';
-import { tours, airlines, luggageTypes } from '../data/content.js';
+import { airlines, luggageTypes } from '../data/content.js';
+import { tours, tourFor, sunsetPickup } from '../data/tours.js';
 import { business } from '../data/site.js';
-import { VEHICLES, DEFAULT_VEHICLE, HOURS, hourlyRate, hourlyClassFor, tourPrice, quote, vehiclesWith, extrasRates, waitingRates, waitingTerms } from '../lib/pricing.js';
+import { VEHICLES, DEFAULT_VEHICLE, HOURS, hourlyRate, hourlyClassFor, tourPrice, tourTotal, tourPriceText, quote, vehiclesWith, extrasRates, waitingRates, waitingTerms } from '../lib/pricing.js';
 import { useRates } from '../lib/rates.js';
 import { QuoteBreakdown, useRoute, displayLines } from './Pricing.jsx';
 import { money } from '../data/fares.js';
@@ -170,14 +171,14 @@ export default function BookingForm() {
   const [diffReturn, setDiffReturn] = useState(false);
   const [returnOther, setReturnOther] = useState(''); // return airline typed in when it's not on the list
 
-  // Pre-fill from links like /book-now/?service=tours&package=peggys-cove-coastal-stops (kept from the old site).
+  // Pre-fill from links like /book-now/?service=tours&package=peggys-cove-lighthouse-run (kept from the old site).
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const s = q.get('service');
     const map = { tours: 'tours', airport: 'airport', hourly: 'hourly', p2p: 'p2p' };
     if (map[s]) f.put('serviceType', map[s]);
     const pkg = q.get('package');
-    if (pkg && tours.some((t) => t.slug === pkg)) f.put('tourPackage', pkg);
+    if (pkg && tourFor(pkg)) f.put('tourPackage', tourFor(pkg).slug);
     const dir = q.get('direction');
     if (dir === 'from' || dir === 'to') f.put('airportDirection', dir);
     // Values handed over from the homepage booking bar, the fare calculator or a guide.
@@ -211,6 +212,7 @@ export default function BookingForm() {
   const pickup = isAirport && v.airportDirection === 'from' ? YHZ : addr.pickup;
   const dropoff = isAirport && v.airportDirection === 'to' ? YHZ : addr.dropoff;
   const pax = paxNumber(v.passengers);
+  const setPax = (n) => f.put('passengers', n >= 8 ? '8+' : String(n));
   // Flight details go with airport rides only (they may be left over from a service picked earlier).
   const otherAirline = isAirport && v.airline === 'Other' ? (v.otherAirline || '').trim() : '';
   const flightNumber = isAirport ? (v.flightNumber || '').trim() : '';
@@ -243,10 +245,14 @@ export default function BookingForm() {
   const luggagePrice = (k) => (PET_KEYS.includes(k) ? ex.pet : OVERSIZE_KEYS.includes(k) ? ex.oversize : 0);
   const byDistance = !isHourly && !isTour;
   const hours = Math.round(Number(v.hours)) || 0;
-  const tourName = isTour ? tours.find((t) => t.slug === v.tourPackage)?.name : '';
+  const tour = isTour ? tours.find((t) => t.slug === v.tourPackage) : null;
+  const tourName = tour?.name || '';
+  // Null when the group is too big for the listed price: the office quotes it.
+  const tourAmount = tour ? tourTotal(rates, tour, pax) : null;
+  const tourPax = tour?.perPerson ? Math.max(pax, tour.min || 1) : 0;
   const base = isHourly && hours
     ? { label: `${hours} hour${hours > 1 ? 's' : ''} × ${money(hourlyRate(rates, v.vehicle))} · ${hourlyClassFor(v.vehicle).label}`, amount: hours * hourlyRate(rates, v.vehicle) }
-    : isTour && tourName ? { label: `Tour · ${tourName}`, amount: tourPrice(rates, v.tourPackage) } : null;
+    : tourAmount !== null ? { label: `Tour · ${tourName}${tourPax ? ` · ${tourPax} × ${money(tourPrice(rates, tour.slug))}` : ''}`, amount: tourAmount } : null;
   const priced = byDistance || Boolean(base);
   const stopList = stops.filter((x) => addrText(x).trim());
   const route = useRoute({ pickup, dropoff, stops: stopList, vehicle: v.vehicle, roundTrip, enabled: byDistance });
@@ -261,6 +267,12 @@ export default function BookingForm() {
     extras: { meetGreet: isAirport && v.meetGreet, seats: seatsUsed, wakeUpCall: v.wakeUpCall, assistBags, pets: petCount, oversize: sum(bags, OVERSIZE_KEYS) },
   });
   const estimateText = `${q.exact ? 'Estimated total' : 'From'} ${money(q.total)} CAD${q.km ? ` (${q.km} km)` : ''}: ${displayLines(q, v.vehicle, roundTrip).map((l) => `${l.label} ${money(l.amount)}`).join('; ')}`;
+
+  // The sunset tour leaves 1.5 hours before sunset, so its pickup time follows the date (they can change it).
+  useEffect(() => {
+    if (tour?.sunset && v.pickupDate) f.put('pickupTime', sunsetPickup(v.pickupDate));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tour?.sunset, v.pickupDate]);
 
   // Vehicles that fit the group; if the chosen one no longer fits, pick the first that does.
   const fits = VEHICLES.filter((x) => x.pax >= pax);
@@ -372,16 +384,16 @@ export default function BookingForm() {
   }
 
   const priceNote = isTour && !base
-    ? 'We’ll price your custom tour and email you a secure link to pay; these extras are added.'
+    ? `We’ll price your ${tour ? 'group’s' : 'custom'} tour and email you a secure link to pay; these extras are added.`
     : isHourly ? 'Time over what you booked is billed at the same hourly rate.'
-      : isTour ? 'Private tour for your group, with pickup and drop-off included.'
+      : isTour ? `Private tour for your group, with pickup and drop-off included.${tourPax > pax ? ` This tour is priced for at least ${tourPax} people.` : ''}`
     : route.status === 'unavailable' ? 'We couldn’t measure this route automatically. You pay the price shown now; if the exact fare is higher, we add the difference to your card after the ride.'
       : roundTrip && diffReturn ? 'The return leg is priced as the same distance; we’ll adjust if your return addresses differ.' : undefined;
 
   // A one-line price shown under steps 1 and 2.
   const pricePeek = !v.serviceType ? null
     : isHourly ? `${money(hourlyRate(rates, v.vehicle))}/hour${hours ? ` · ${money(q.total)} for ${hours} h` : ''}`
-      : isTour ? (base ? money(q.total) : v.tourPackage === 'custom' ? 'Custom tour priced by our team' : `From ${money(rates.tour_default)}`)
+      : isTour ? (base ? `${money(q.total)}${tourPax ? ` for ${tourPax} people`.replace('1 people', '1 person') : ''}` : tour ? 'We’ll price this for your group' : v.tourPackage === 'custom' ? 'Custom tour priced by our team' : 'Pick a tour to see your price')
       : route.status === 'ok' ? `${money(q.total)}${q.km ? ` · ${q.km} km` : ''}${route.minutes ? ` · about ${route.minutes} min` : ''}`
         : route.status === 'loading' ? 'Measuring your route…'
           : route.status === 'unavailable' ? `From ${money(q.total)}`
@@ -426,7 +438,13 @@ export default function BookingForm() {
                 <Pills name="airportDirection" label="Which way?" required value={v.airportDirection} onChange={(x) => f.put('airportDirection', x)} options={[['from', 'From the airport'], ['to', 'To the airport']]} className="sm:col-span-2" />
               )}
               {isTour && (
-                <Select f={f} name="tourPackage" label="Which tour?" required options={[...tours.map((t) => [t.slug, t.name]), ['custom', 'Custom tour (tell us what you want)']]} className="sm:col-span-2" />
+                <Select f={f} name="tourPackage" label="Which tour?" required options={[...tours.map((t) => [t.slug, `${t.name} · ${tourPriceText(rates, t)}`]), ['custom', 'Custom tour (tell us what you want)']]} className="sm:col-span-2" />
+              )}
+              {tour && (
+                <div className="sm:col-span-2">
+                  <Counter label="People on the tour" value={pax} onChange={setPax} format={(n) => (n >= 8 ? '8+' : n)} />
+                  <p className="hint">{tourAmount === null ? `This price covers up to ${tour.max} people. Send your request and we’ll quote your group.` : tour.perPerson ? `${money(tourPrice(rates, tour.slug))} per person${tour.min > 1 ? `, for at least ${tour.min} people` : ''}.` : tour.big ? `${money(tourPrice(rates, tour.slug))} for up to ${tour.bigFrom - 1} people, ${money(tourPrice(rates, tour.big))} for ${tour.bigFrom} to ${tour.max}.` : 'One price for your whole group.'}{tour.when ? ` ${tour.when}.` : ''}</p>
+                </div>
               )}
               {isTour && v.tourPackage === 'custom' && <Textarea f={f} name="customTour" label="What would you like to see?" required rows={3} className="sm:col-span-2" />}
 
@@ -459,7 +477,7 @@ export default function BookingForm() {
                   )}
 
                   <Input f={f} name="pickupDate" type="date" label="Date" required min={today || undefined} />
-                  <Input f={f} name="pickupTime" type="time" label={isAirport && v.airportDirection === 'from' ? 'Flight lands at' : 'Pickup time'} required />
+                  <Input f={f} name="pickupTime" type="time" label={isAirport && v.airportDirection === 'from' ? 'Flight lands at' : 'Pickup time'} required hint={tour?.sunset && v.pickupDate ? '1.5 hours before sunset that day' : undefined} />
                   {isHourly && (
                     <Select f={f} name="hours" label="How many hours?" required placeholder="Choose hours" options={HOURS.map((h) => [String(h), `${h} hour${h > 1 ? 's' : ''}`])} hint={`From ${money(rates.hourly.sedan)}/hour in a sedan. Pick your car in the next step.`} className="sm:col-span-2" />
                   )}
@@ -522,7 +540,7 @@ export default function BookingForm() {
       {/* ---------------- Step 2: the ride ---------------- */}
       {step === 2 && (
         <div className="mt-6 space-y-6">
-          <Counter label="Passengers" value={pax} onChange={(n) => f.put('passengers', n >= 8 ? '8+' : String(n))} format={(n) => (n >= 8 ? '8+' : n)} />
+          <Counter label="Passengers" value={pax} onChange={setPax} format={(n) => (n >= 8 ? '8+' : n)} />
           {pax >= 8 && <p className="-mt-3 text-sm text-ink-3">For 8 or more we send two vehicles. Book one here and tell us in the notes, or call <a href={`tel:${business.phone.tel}`}>{business.phone.display}</a>.</p>}
 
           <div>
@@ -643,7 +661,7 @@ export default function BookingForm() {
             {q.lines.length ? (
               <QuoteBreakdown q={q} vehicle={byDistance ? v.vehicle : undefined} roundTrip={roundTrip} minutes={route.status === 'ok' ? route.minutes : null} note={priceNote} />
             ) : (
-              <p className="text-[15px] text-ink-3">{isTour ? 'We’ll price your custom tour and email you a secure link to pay.' : 'Choose how many hours to see your price.'} Any extras you add will appear here.</p>
+              <p className="text-[15px] text-ink-3">{isTour ? `We’ll price your ${tour ? 'group’s' : 'custom'} tour and email you a secure link to pay.` : 'Choose how many hours to see your price.'} Any extras you add will appear here.</p>
             )}
             <PromoCode promo={promo} setPromo={setPromo} amountCents={priced ? totalCents : 0} discountCents={discountCents} payCents={fareCents} hideTotal={payNow && tipCents > 0} />
             {payNow && <Tip choice={tipChoice} setChoice={setTipChoice} other={tipOther} setOther={setTipOther} baseCents={totalCents} tipCents={tipCents} payCents={payCents} />}
