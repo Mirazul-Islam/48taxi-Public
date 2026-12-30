@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:client && npm run build:server && node scripts/prerender.mjs && node scripts/check-seo.mjs",
+    "build": "node scripts/check-pay-links.mjs && npm run build:client && npm run build:server && node scripts/prerender.mjs && node scripts/check-seo.mjs",
     "build:client": "vite build --outDir dist",
     "build:server": "vite build --ssr src/entry-server.jsx --outDir .ssr",
     "preview": "node scripts/serve.mjs",

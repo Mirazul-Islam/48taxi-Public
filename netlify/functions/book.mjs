@@ -8,8 +8,11 @@ import { adminBase, adminConfigured, sendToAdmin } from '../lib/admin.mjs';
 export function payLinkOn(admin, payUrl) {
   if (!admin || typeof payUrl !== 'string') return null;
   try {
-    const m = /^\/pay\/([\w-]{20,64})\/?$/.exec(new URL(payUrl).pathname);
-    return m ? `${admin}/pay/${m[1]}` : null;
+    // The admin app gives /pay/?t=<token> on this site, or /pay/<token> on its own address.
+    const { pathname, searchParams } = new URL(payUrl);
+    const m = /^\/pay(?:\/([\w-]{20,64}))?\/?$/.exec(pathname);
+    const token = m && (m[1] || searchParams.get('t') || '');
+    return token && /^[\w-]{20,64}$/.test(token) ? `${admin}/pay/${token}` : null;
   } catch {
     return null;
   }
@@ -56,6 +59,8 @@ export default async (req) => {
     // put it on the admin address we know (the admin may build links on another address of its own,
     // such as its Netlify URL or a custom domain).
     const safePay = payLinkOn(admin, payUrl);
+    // There is something to pay but we can't open it. Never say "received": the office doesn't see it until the card is held.
+    if (payUrl && !safePay) throw new Error('unknown payment link format');
     return json(200, { ok: true, ref, payUrl: safePay, amountCents: Number.isInteger(amountCents) ? amountCents : null });
   } catch (e) {
     console.error('Could not reach the admin app:', e.message);
