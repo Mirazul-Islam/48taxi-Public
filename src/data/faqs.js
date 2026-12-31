@@ -35,6 +35,7 @@ export const faqs = {
     ['How far is the lot from Halifax Stanfield?', 'About 25 km, roughly 20 minutes by road via Highway 102 and Exit 6.'],
   ],
   '/halifax-limo-service/': [
+    ['Do you have stretch limousines?', 'No. Our limousine service uses chauffeured luxury and executive vehicles: Cadillac Escalade, Chevy Suburban and Lincoln.'],
     ['How much is a limo in Halifax?', 'Hourly chauffeured service is $60 per hour in a sedan, $70 in a compact SUV or minivan, $115 in a Chevy Suburban and $160 in a Cadillac Escalade. Point-to-point limo rides are priced by distance and vehicle; YHZ to downtown Halifax is about $121 in a Cadillac Escalade. Groups travelling outside HRM can save up to 20%.'],
     ['What vehicles do you have?', 'Executive sedans (Lincoln MKS, Toyota Camry), mid-size SUVs (Lincoln MKX, Toyota Highlander), full-size SUVs (Cadillac Escalade, Chevy Suburban) and minivans (Honda Odyssey, Dodge Caravan). Vehicle selection depends on availability.'],
     ['Do you do weddings and proms?', 'Yes. Weddings, proms, galas and conferences are some of our most common bookings, and wedding and prom groups qualify for our group discount on trips outside HRM.'],
@@ -42,6 +43,8 @@ export const faqs = {
     ['Is gratuity included?', 'Gratuity is not included. A minimum 15% gratuity surcharge applies to prepaid and billed reservations.'],
   ],
   '/airport-shuttle-halifax/': [
+    ['Is there a shuttle from Halifax airport to downtown?', 'Yes. You can book a private door-to-door shuttle with us, or take the Halifax Transit Route 320 bus, which Halifax Stanfield lists at $4.75 cash for an adult.'],
+    ['How much is a private airport shuttle in Halifax?', 'Between Halifax Stanfield and downtown Halifax, a sedan is about $76 and a minivan about $86, one way for the whole vehicle with HST included. Split between six people, the minivan is about $14 each. You see your exact price before you book.'],
     ['What is the best option for a group going to YHZ?', 'Book one minivan or Chevy Suburban for the whole group (up to 7 passengers with luggage) instead of separate cars. Groups travelling outside HRM can save up to 20%.'],
     ['Is this a shared shuttle with other passengers?', 'We typically provide private transportation. In rare cases, and only when operationally needed, passengers departing from the same area may share a ride.'],
     ['Can you take a large group with luggage?', 'Yes. Chevy Suburbans and minivans carry 6–7 passengers with luggage. For larger groups we send more than one vehicle.'],

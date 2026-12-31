@@ -109,6 +109,13 @@ export const guides = {
         ],
       },
       {
+        h: 'Taxi from Halifax airport to downtown: what it costs',
+        body: [
+          `A pre-booked [Halifax airport taxi](/halifax-airport-taxi/) to downtown is about **${fare(yhzCity)} in a sedan**, **${van(yhzCity)} in a minivan** and **${fare(yhzCity, 'Cadillac Escalade')} in a Cadillac Escalade**, one way. That is the price for the whole vehicle, with HST included. Gratuity and extras such as child seats are added.`,
+          'Travelling with a family or group? See our [private Halifax airport shuttle](/airport-shuttle-halifax/) for minivans and SUVs that take up to 7 people.',
+        ],
+      },
+      {
         h: 'Fares to popular areas',
         body: [
           { table: {

@@ -4,7 +4,7 @@ import { business, telHref, fullAddress, whatsappHref } from '../data/site.js';
 import { Icon, Arrow, WhatsAppIcon } from './ui.jsx';
 
 const nav = [
-  { to: '/halifax-airport-taxi/', label: 'Airport' },
+  { to: '/halifax-airport-taxi/', label: 'Airport taxi' },
   { to: '/schedule/', label: 'Prices' },
   { to: '/tour/', label: 'Tours' },
   {
@@ -127,7 +127,7 @@ const footerCols = [
   {
     title: 'Rides',
     links: [
-      ['/halifax-airport-taxi/', 'Halifax airport taxi'], ['/halifax-airport-limo/', 'Halifax airport limo'], ['/halifax-limo-service/', 'Limo service'], ['/airport-shuttle-halifax/', 'Airport shuttle alternative'], ['/park-and-travel/', 'Park & Travel, Sackville'],
+      ['/halifax-airport-taxi/', 'Halifax airport taxi'], ['/halifax-airport-limo/', 'Halifax airport limo'], ['/halifax-limo-service/', 'Halifax limo service'], ['/airport-shuttle-halifax/', 'Halifax airport shuttle'], ['/park-and-travel/', 'Park & Travel, Sackville'],
       ['/tour/', 'Tours'], ['/tour/peggys-cove/', 'Peggy’s Cove tour'], ['/corporate-hotel-transportation/', 'Corporate & hotels'], ['/book-now/', 'Book now'], ['/my-reservation/', 'My reservation'],
     ],
   },

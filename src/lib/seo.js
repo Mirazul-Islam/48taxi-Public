@@ -99,7 +99,9 @@ export function jsonLd(path) {
   const kinds = m.schema || [];
   if (kinds.includes('service')) {
     graph.push({
-      '@type': 'TaxiService',
+      // schema.org has no limousine type, so those pages use Service with a serviceType (src/meta.js).
+      '@type': m.serviceType ? 'Service' : 'TaxiService',
+      ...(m.serviceType && { serviceType: m.serviceType }),
       '@id': `${url}#service`,
       name: m.name === 'Home' ? 'Taxi and airport transfers in Halifax' : m.name,
       provider: { '@id': `${SITE_URL}/#business` },
