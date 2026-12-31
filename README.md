@@ -159,9 +159,9 @@ npm run preview    # serves dist/ like Netlify (gzip, pretty URLs, 404) on :4173
 ## Launch-day SEO checklist
 
 - [ ] In WordPress, note any pages that aren't in the sitemap (drafts, landing pages). Add a redirect for each one in `netlify.toml`.
-- [ ] Switch DNS. Then in Google Search Console, submit `https://48taxi.co/sitemap.xml` and use URL Inspection → Request indexing on `/`, `/halifax-airport-taxi/`, `/schedule/` and `/tour/`.
+- [ ] Switch DNS. Then in Google Search Console, submit `https://48taxi.co/sitemap.xml` and use URL Inspection → Request indexing on `/`, `/halifax-airport-taxi/`, `/airport-shuttle-halifax/`, `/guides/halifax-airport-to-downtown/`, `/halifax-limo-service/`, `/halifax-airport-limo/`, `/schedule/` and `/tour/`.
 - [ ] Check that `https://www.48taxi.co/` and `http://48taxi.co/` both 301 to `https://48taxi.co/`.
-- [ ] Update Google Business Profile: website URL, hours (24/7), category "Taxi service", address and phone matching the footer.
+- [ ] Update Google Business Profile: website URL, hours (24/7), primary category kept as "Limousine service" (it ranks in the map results for "limo"; add taxi and airport shuttle as extra categories, don't switch the primary), address and phone matching the footer.
 - [ ] Keep WordPress available (not deleted) for 30 days in case anything was missed.
 - [ ] Don't buy backlink packages. The old profile is about 97% spam links. Build real citations instead (BBB, Birdeye, Yelp, TripAdvisor, hotel partners).
 

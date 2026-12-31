@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { PageHero, Section, Pic, Checklist, Faq, CtaBand, CallButton, Reviews, RelatedGuides } from '../components/ui.jsx';
+import { PageHero, Section, Pic, Checklist, Faq, CtaBand, CallButton, Reviews, RelatedGuides, Icon } from '../components/ui.jsx';
 import { faqsFor } from '../lib/seo.js';
 import { vehicles, hotels } from '../data/content.js';
 import { groupDiscount, fareNotes } from '../data/fares.js';
@@ -87,14 +87,25 @@ export function Limo() {
   return (
     <>
       <PageHero path={path} eyebrow="Chauffeured limousine service" title="Halifax limo service" img="chauffeur-door" imgAlt="Chauffeur opening the rear door of a black car">
-        Luxury, reliability and professionalism. Book a chauffeured Cadillac Escalade, Chevy Suburban or Lincoln for airport transfers, weddings, proms, corporate travel or an hourly charter anywhere in Nova Scotia.
+        Book a chauffeured Cadillac Escalade, Chevy Suburban or Lincoln for a wedding, a prom, corporate travel, an airport transfer or an hourly charter anywhere in Nova Scotia.
       </PageHero>
       <Section title="Limo rates" intro="Point-to-point limo rides are priced by distance and vehicle, and you see the exact fare before you book. Hourly charters, HST included:">
         <HourlyTiles />
         <p className="mt-4 text-sm text-ink-3">{fareNotes.general}</p>
         <p className="mt-4 text-ink-2">Flying in or out? See prices for our <Link to="/halifax-airport-limo/">Halifax airport limo service</Link>.</p>
       </Section>
-      <Section title="Our fleet" className="bg-band">
+      <Section title="Limousine service for your occasion" className="bg-band">
+        <div className="grid gap-5 md:grid-cols-3">
+          {[
+            ['Wedding limo service', 'Cars for the couple, the wedding party and out-of-town guests. Book by the hour to keep a car and driver with you between the ceremony, photos and reception, or book single trips for guests.', ['Several vehicles can be booked together', 'Up to 20% off for wedding groups travelling outside HRM'], '/book-now/?service=hourly', 'Book a wedding car'],
+            ['Prom and graduation limo', 'Arrive together in an Escalade for up to 6 or a Suburban for up to 7. Your driver can stay with the group for photos, dinner and the dance.', ['Hourly price shown before you book', 'Up to 20% off for prom groups travelling outside HRM'], '/book-now/?service=hourly', 'Book a prom car'],
+            ['Corporate limo service', 'Executive sedans and SUVs for clients, speakers, roadshows and conferences, by the trip or by the hour.', ['Billed accounts with a receipt for every trip', 'Flight tracking and name-sign greeting at YHZ'], '/corporate-hotel-transportation/', 'See corporate accounts'],
+          ].map(([t, d, points, to, l]) => (
+            <div key={t} className="card flex flex-col"><h3 className="text-lg font-semibold">{t}</h3><p className="mt-3 text-ink-2">{d}</p><Checklist className="mt-4 flex-1 text-[15px]" items={points} /><Link to={to} className="mt-5 font-semibold">{l} <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link></div>
+          ))}
+        </div>
+      </Section>
+      <Section title="Our fleet" intro="Every vehicle comes with a driver. We don’t have stretch limousines.">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {['Sedan', 'Mid Size SUV', 'Full Size SUV', 'Mini Van'].map((c) => (
             <div key={c} className="card"><h3 className="font-semibold">{c}</h3><ul className="mt-2 text-[15px] text-ink-2">{vehicles.filter((v) => v.cls === c).map((v) => <li key={v.model}>{v.model}</li>)}</ul></div>
@@ -102,16 +113,17 @@ export function Limo() {
         </div>
         <p className="mt-3 text-sm text-ink-3">Vehicle selection depends on availability.</p>
       </Section>
-      <Section title="Popular limo bookings">
+      <Section title="More ways to use our limo service" className="bg-band">
         <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-          <Checklist className="text-[17px]" items={['Airport limo with meet & greet at Halifax Stanfield', 'Weddings: bride, groom and wedding-party transfers', 'Proms and graduations', 'Corporate roadshows, conferences and executive travel', 'Private jet and FBO pickups', 'Golf trips to Cabot, Fox Harb’r and The Links at Brunello', 'Wine tours and night-out charters by the hour']} />
+          <Checklist className="text-[17px]" items={['Airport limo with meet & greet at Halifax Stanfield', 'Private jet and FBO pickups', 'Golf trips to Cabot, Fox Harb’r and The Links at Brunello', 'Wine tours and night-out charters by the hour']} />
           <Pic name="chauffeur-driving" alt="Chauffeur driving a luxury vehicle" sizes="(min-width: 1024px) 420px, 100vw" imgClass="mx-auto h-auto w-full max-w-sm rounded-2xl object-cover" />
         </div>
       </Section>
-      <Section title="Group savings" className="bg-band" tight>
+      <Section title="Group savings" tight>
         <p className="text-ink-2">{groupDiscount.text}</p>
         <ul className="mt-3 flex flex-wrap gap-2">{groupDiscount.groups.map((g) => <li key={g} className="chip">{g}</li>)}</ul>
       </Section>
+      <Reviews only={['Sbeii Ahlem', 'barb c', 'Dania Dabbas']} title="What our customers say" />
       <Faq items={faqsFor(path)} />
       <CtaBand title="Book your limo" text="Tell us the date, the plan and how many passengers. We’ll match the right vehicle." />
     </>

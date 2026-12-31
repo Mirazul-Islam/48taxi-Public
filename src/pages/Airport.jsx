@@ -3,7 +3,9 @@ import { PageHero, Section, Pic, Checklist, Faq, CtaBand, Reviews, Icon, Related
 import { FareEstimator, PricePromise, VehicleTable, AddonTable, WaitingTable, RouteFares } from '../components/Pricing.jsx';
 import { YHZ } from '../lib/maps.js';
 import { fareNotes, groupDiscount } from '../data/fares.js';
-import { useHourlyList } from '../lib/rates.js';
+import { useHourlyList, useRates } from '../lib/rates.js';
+import { tripFare } from '../lib/pricing.js';
+import { routeTo } from '../data/routes.js';
 import { getaways, vehicles } from '../data/content.js';
 import { faqsFor } from '../lib/seo.js';
 import { business, telHref } from '../data/site.js';
@@ -28,6 +30,29 @@ export function PickupSteps() {
   );
 }
 
+/* Taxi from the airport and taxi to the airport: the two trips people search for. */
+function ToAndFromAirport() {
+  const rates = useRates();
+  const downtown = routeTo('Downtown Halifax');
+  const fare = (model) => `$${Math.round(tripFare(downtown.km, model, rates))}`;
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      <div className="card flex flex-col">
+        <h3 className="text-lg font-semibold">Taxi from Halifax airport to downtown</h3>
+        <p className="mt-3 text-ink-2">The drive is about {downtown.km} km and usually takes {downtown.time} on Highway 102. A sedan is about <b className="text-white">{fare('Toyota Camry')}</b> and a minivan about <b className="text-white">{fare('Honda Odyssey')}</b>, for the whole vehicle with HST included.</p>
+        <p className="mt-3 flex-1 text-ink-2">Give us your flight number when you book. We track it, move your pickup if you land early or late, and the first 30 minutes of waiting after landing are free.</p>
+        <Link to="/book-now/?service=airport&direction=from" className="mt-5 font-semibold">Book a taxi from the airport <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link>
+      </div>
+      <div className="card flex flex-col">
+        <h3 className="text-lg font-semibold">Taxi to Halifax airport</h3>
+        <p className="mt-3 text-ink-2">Halifax Stanfield suggests arriving at least 2 hours before a domestic flight and 3 hours before an international one. Add your drive time to that.</p>
+        <p className="mt-3 flex-1 text-ink-2">For example, for a 9:00 a.m. domestic flight from downtown Halifax, book your pickup for 6:20 a.m. or earlier. Leave more time in snow or rush hour. We’re open 24/7, so early flights are no problem.</p>
+        <Link to="/book-now/?service=airport&direction=to" className="mt-5 font-semibold">Book a taxi to the airport <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link>
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- /halifax-airport-taxi/ (new) ---------------- */
 export function AirportTaxi() {
   const path = '/halifax-airport-taxi/';
@@ -46,7 +71,11 @@ export function AirportTaxi() {
         <RouteFares />
         <p className="mt-5 text-ink-2">Going downtown? Compare the taxi, bus and rideshare in our <Link to="/guides/halifax-airport-to-downtown/">airport to downtown guide</Link>. Want an Escalade or a driver with a name sign? See <Link to="/halifax-airport-limo/">Halifax airport limo service</Link>.</p>
       </Section>
-      <Section title="Why travellers book 48Taxi for YHZ" className="bg-band">
+      <Section title="Taxi to and from Halifax airport" className="bg-band">
+        <ToAndFromAirport />
+        <p className="mt-5 text-ink-2">Travelling as a family or group? One minivan or Suburban takes up to 7 people. See our <Link to="/airport-shuttle-halifax/">private Halifax airport shuttle</Link>.</p>
+      </Section>
+      <Section title="Why travellers book 48Taxi for YHZ">
         <div className="grid gap-8 lg:grid-cols-2">
           <Checklist className="text-[17px]" items={[
             'Your exact price is shown before you book: no meter, no surge',
@@ -60,11 +89,11 @@ export function AirportTaxi() {
           <Pic name="name-sign-yhz" alt="Driver holding a passenger name sign at Halifax Stanfield arrivals" sizes="(min-width: 1024px) 420px, 100vw" imgClass="mx-auto h-auto w-full max-w-sm rounded-2xl object-cover" />
         </div>
       </Section>
-      <Section title="How airport pickup works at Halifax Stanfield" intro="After you land, here is how to find your 48Taxi driver.">
+      <Section title="How airport pickup works at Halifax Stanfield" intro="After you land, here is how to find your 48Taxi driver." className="bg-band">
         <PickupSteps />
         <p className="mt-5 text-[15px]">Need help at the airport? Call <a href={telHref}>{business.phone.display}</a> or <a href={`tel:${business.phone2.tel}`}>{business.phone2.display}</a>. Keep your phone on after landing so we can coordinate quickly. <Link to="/gti/">Full pickup instructions <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link></p>
       </Section>
-      <Section title="Our airport vehicles" className="bg-band" tight>
+      <Section title="Our airport vehicles" tight>
         <ul className="flex flex-wrap gap-2">{vehicles.map((v) => <li key={v.model} className="chip text-[13px]">{v.model} · {v.cls}</li>)}</ul>
         <p className="mt-3 text-sm text-ink-3">Vehicle selection depends on availability.</p>
       </Section>
@@ -123,14 +152,38 @@ export function AirportLimo() {
 }
 
 /* ---------------- /airport-shuttle-halifax/ (new) ---------------- */
+const SHUTTLE_CARS = [['Sedan', 'Toyota Camry'], ['Minivan', 'Honda Odyssey'], ['Suburban', 'Chevy Suburban']];
 export function AirportShuttle() {
   const path = '/airport-shuttle-halifax/';
   return (
     <>
-      <PageHero path={path} eyebrow="Halifax airport shuttle alternatives" title="Halifax airport shuttle, door to door" img="chauffeur-door" imgAlt="Chauffeur opening a car door for a passenger">
-        Skip the shuttle stops and bus schedules. Ride door to door to Halifax Stanfield in a private car, or a family SUV or minivan with room for everyone’s luggage.
+      <PageHero path={path} eyebrow="Private airport shuttle service" title="Halifax airport shuttle, door to door" img="chauffeur-door" imgAlt="Chauffeur opening a car door for a passenger">
+        A private shuttle between Halifax Stanfield (YHZ) and your home, hotel or cruise terminal. No shuttle stops and no timetable: you choose the pickup time, and one price covers the whole vehicle.
       </PageHero>
-      <Section title="Three ways to get to YHZ">
+      <Section title="Halifax airport shuttle prices" intro="Typical one-way prices for the whole vehicle, not per person.">
+        <RouteFares places={['Downtown Halifax', 'Dartmouth', 'Bedford', 'Truro', 'Wolfville', 'Lunenburg']} cars={SHUTTLE_CARS} />
+        <div className="mt-6 flex flex-wrap gap-3"><Link to="/book-now/?service=airport&vehicle=Honda%20Odyssey" className="btn-primary">Book an airport shuttle</Link><a href={telHref} className="btn-ghost">Call {business.phone.display}</a></div>
+      </Section>
+      <Section title="Private shuttle or airport bus?" intro="It depends on how many of you are travelling and how much you’re carrying." className="bg-band">
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="card"><h3 className="text-lg font-semibold">Book a private shuttle when</h3><Checklist className="mt-4" items={['Several people are splitting one fare', 'You have checked bags, a stroller, golf clubs or car seats', 'Your flight is very early or very late', 'You want to be dropped at the door, not at a bus stop']} /></div>
+          <div className="card"><h3 className="text-lg font-semibold">Take the Route 320 bus when</h3><Checklist className="mt-4" items={['You’re travelling light, on your own', 'Your flight fits the Halifax Transit schedule', 'You’re staying close to a stop', 'The lowest price matters most']} /><Link to="/guides/halifax-airport-to-downtown/" className="mt-5 inline-block font-semibold">Compare every way downtown <Icon name="arrow" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /></Link></div>
+        </div>
+      </Section>
+      <Section title="Shuttles for families and groups">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <Checklist className="text-[17px]" items={[
+            'Honda Odyssey or Chevy Suburban: up to 7 passengers',
+            'Dodge Caravan, Toyota Highlander or Cadillac Escalade: up to 6 passengers',
+            'Infant seats and booster seats on request',
+            'More than one vehicle for larger groups',
+            'Flight tracking, and 30 minutes of free waiting after you land',
+            'Hotel, home and cruise terminal pickups, 24/7',
+          ]} />
+          <Pic name="car-odyssey" alt="Honda Odyssey minivan" sizes="(min-width: 1024px) 420px, 100vw" imgClass="mx-auto h-auto w-full max-w-md object-contain" />
+        </div>
+      </Section>
+      <Section title="Three ways to book your airport ride" className="bg-band">
         <div className="grid gap-5 md:grid-cols-3">
           {[
             ['Private airport taxi', 'Your exact price before you book. Your car, your schedule.', '/halifax-airport-taxi/', 'Airport taxi fares'],
@@ -141,8 +194,13 @@ export function AirportShuttle() {
           ))}
         </div>
       </Section>
+      <Section title="Meeting your shuttle at Halifax Stanfield">
+        <PickupSteps />
+      </Section>
+      <Reviews only={['barb c', 'Tom Howard', 'Dania Dabbas']} title="What airport passengers say" />
+      <RelatedGuides links={[['/guides/halifax-airport-to-downtown/', 'Halifax airport to downtown'], ['/guides/halifax-airport-parking-vs-taxi/', 'Airport parking vs a taxi']]} />
       <Faq items={faqsFor(path)} />
-      <CtaBand />
+      <CtaBand title="Book your Halifax airport shuttle." />
     </>
   );
 }
