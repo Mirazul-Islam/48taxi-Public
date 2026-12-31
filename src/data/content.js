@@ -34,7 +34,7 @@ export const hotels = [
 export const popularServices = [
   { title: 'Halifax airport taxi', text: 'Rides to and from Halifax Stanfield (YHZ), priced upfront, with flight tracking and meet & greet.', to: '/halifax-airport-taxi/', img: 'airport-traveller' },
   { title: 'Airport limo', text: 'A chauffeured Escalade, Suburban or Lincoln to and from YHZ, with an optional name-sign greeting.', to: '/halifax-airport-limo/', img: 'airport-meet-greet' },
-  { title: 'Long distance & holiday trips', text: 'Anywhere in Nova Scotia, plus New Brunswick and PEI. Up to 20% off for groups.', to: '/schedule/', img: 'nova-scotia-service-map' },
+  { title: 'Long distance & holiday trips', text: 'Anywhere in Nova Scotia, plus New Brunswick and PEI. Up to 20% off for groups.', to: '/schedule/', img: 'maritimes-routes-tall' },
   { title: 'Halifax limo service', text: 'Chauffeured cars for weddings, proms, corporate travel, private jet pickups and hourly charters.', to: '/halifax-limo-service/', img: 'chauffeur-door' },
   { title: 'Boat trips', text: 'Rides to harbour cruises, ferries and the Bluenose II.', to: '/tour/', img: 'boat-trip' },
   { title: 'Courier service', text: 'Same-day parcel and document delivery across HRM.', to: '/contact/', img: 'courier-delivery' },

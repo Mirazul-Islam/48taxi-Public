@@ -11,7 +11,7 @@ export function AreasHub() {
   const featured = ['Lunenburg', 'Wolfville', 'Kentville', 'Truro', 'Antigonish', 'New Glasgow', 'Bridgewater', 'Yarmouth', 'Sydney', 'Moncton, NB', 'Charlottetown, PEI'];
   return (
     <>
-      <PageHero path={path} eyebrow="Where we drive" title="Taxi service areas across Nova Scotia" img="nova-scotia-service-map" imgAlt="Map of Nova Scotia showing Halifax, Truro, Wolfville, New Glasgow, Antigonish, Bridgewater and Sydney">
+      <PageHero path={path} eyebrow="Where we drive" title="Taxi service areas across Nova Scotia" img="maritimes-routes-wide" imgAlt="Map of the highway routes 48Taxi drives from Halifax Stanfield airport to Halifax, Truro, Wolfville, Bridgewater, Yarmouth, New Glasgow, Antigonish, Sydney, Moncton and Charlottetown">
         Based in Halifax and open 24/7, we cover the whole Halifax Regional Municipality and drive anywhere in Nova Scotia, New Brunswick and PEI. You see your exact fare before you book.
       </PageHero>
       <Section title="Local area pages">
