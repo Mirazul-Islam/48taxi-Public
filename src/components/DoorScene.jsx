@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pic, BookButton, CallButton, WhatsAppButton, Icon } from './ui.jsx';
 import sequence from '../data/door-sequence.json';
 import { scrollToY } from '../lib/motion.js';
+import { createDoorEdge } from '../lib/doorEdge.js';
 
 /* ==========================================================================
    Scroll-driven "chauffeur opens the door" scene.
@@ -10,36 +11,46 @@ import { scrollToY } from '../lib/motion.js';
    scrolling scrubs a timeline instead of moving the page:
 
      1. the camera eases in on the chauffeur's hand on the handle
-     2. the door swings open towards you in 3D and warm light spills out
-     3. the camera flies into the open door and the booking call-to-action lands
+     2. the door unlatches and swings open towards you in 3D, showing the rear cabin
+     3. the camera flies through the opening and settles in the back seat, where the
+        booking call-to-action lands
 
    Two renderers share the same timeline and captions:
    - Frame sequence (Apple-style): if `src/data/door-sequence.json` lists frames
      (made from an AI video with `npm run frames -- clip.mp4`), they are painted
      on a <canvas>, one frame per scroll position.
-   - Built-in 3D door: otherwise, the existing photo is cut along the door seam
-     and the door panel is rotated in CSS 3D. No extra downloads.
+   - Built-in 3D door: otherwise, layered cut-outs of the chauffeur-door photo, back to front:
+       rear-cabin   the back seat (moves less than the car, so the opening has depth)
+       door-frame   the car with the door removed: painted frame, rubber seal, see-through opening
+       door edge    latch, bolts, seals and trim, drawn in WebGL (lib/doorEdge.js)
+       door-panel   the door skin and the hand, cut along the real shut line
+     The untouched photo sits underneath and is what shows until the door starts to move.
 
    Reduced motion: no pinning, just the photo and the call to action.
    ========================================================================== */
 
 const AR = 1279 / 854; // chauffeur-door photo
 const FOCUS_X = 0.64; // keep the hand on the handle in view on narrow screens
-// Door panel outline on the photo (percent of width / height), traced along the seam and window chrome.
-const DOOR = 'polygon(67.4% 100%, 61.8% 91.3%, 54.7% 82%, 48.5% 73.8%, 43.2% 65%, 39.5% 56.2%, 37.4% 48%, 37.5% 44.3%, 41.3% 37.7%, 46.9% 30.7%, 54.7% 24.1%, 64.1% 18.7%, 74.3% 14.2%, 81.7% 11.7%, 80.5% 0%, 100% 0%, 100% 100%)';
-const OPENING = { x: 0.6, y: 0.56 }; // where the camera flies in (centre of the door opening)
+const OPENING = { x: 0.53, y: 0.45 }; // where the camera flies in (clear of the open door on the right)
+const HOLE = { x: 0.39, y: 0.07 }; // left and top limits of the see-through opening
+const CABIN = { x: 0.35, y: 0.075, w: 0.93, fx: 0.55 }; // cabin's place on the photo; fx: focus once we are inside
+const CABIN_AR = 1600 / 1067;
+const SWING = 64; // degrees
+const LENS = { x: 0.62, y: 0.48, depth: 1.35 }; // viewpoint for the swing, as shares of the photo (matches .door-pivot)
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (p, a, b) => clamp((p - a) / (b - a));
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeSoft = (t) => t * t * (3 - 2 * t);
 const easeIn = (t) => t * t * t;
+const easeOut = (t) => 1 - (1 - t) * (1 - t);
 const mix = (a, b, t) => a + (b - a) * t;
 
 // Caption windows on the 0..1 timeline: [fade in start, fully in, start out, fully out]
 const CAPS = [
   [-1, 0, 0.16, 0.24],
-  [0.3, 0.38, 0.56, 0.64],
-  [0.8, 0.9, 2, 2],
+  [0.29, 0.36, 0.54, 0.62],
+  [0.82, 0.92, 2, 2],
 ];
 const capAmount = (p, [a, b, c, d]) => (p < b ? seg(p, a, b) : 1 - seg(p, c, d));
 
@@ -70,7 +81,11 @@ export default function DoorScene() {
     let last = -1;
     let shown = -1; // eased progress: follows the scroll position a touch behind so wheel steps glide
     let then = 0;
-    let insideOn = false;
+    let edge = null;
+    let turned = -1;
+    let turnedW = 0;
+    let openOn = false;
+    let ready = false; // the door stays shut until every layer has been decoded
 
     /* ---------- optional frame sequence ---------- */
     const imgs = [];
@@ -120,6 +135,8 @@ export default function DoorScene() {
       vh = h;
       box = coverBox(vw, vh, AR, FOCUS_X);
       if (e.stage) Object.assign(e.stage.style, { width: `${box.w}px`, height: `${box.h}px`, left: `${box.left}px`, top: `${box.top}px` });
+      if (e.pivot) e.pivot.style.perspective = `${(box.w * LENS.depth).toFixed(1)}px`; // same lens on every screen size
+      if (e.cabin) Object.assign(e.cabin.style, { width: `${box.w}px`, height: `${box.w / CABIN_AR}px` });
       if (frames && e.canvas) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         e.canvas.width = Math.round(vw * dpr);
@@ -132,33 +149,55 @@ export default function DoorScene() {
 
     const render = (p) => {
       /* camera: slow push on the handle, then a fast dolly through the open door */
-      const push = ease(seg(p, 0, 0.42));
-      const fly = easeIn(seg(p, 0.62, 0.95));
-      const scale = mix(1, 1.12, push) * mix(1, 2.6, fly);
-      if (e.cam && box) {
-        // Zoom about a moving point, written as one transform (no per-frame transform-origin change).
-        const ox = box.left + box.w * mix(FOCUS_X, OPENING.x, seg(p, 0.3, 0.7));
-        const oy = box.top + box.h * mix(0.52, OPENING.y, seg(p, 0.3, 0.7));
-        const k = 1 - scale;
-        e.cam.style.transform = `translate3d(${(ox * k).toFixed(1)}px, ${(oy * k).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
-      }
+      const push = mix(1, 1.1, ease(seg(p, 0, 0.4)));
+      const fly = easeIn(seg(p, 0.5, 0.9));
+      const scale = push * mix(1, frames ? 2.6 : 5.5, fly);
+      if (!box) return;
+      // Zoom about a moving point, written as one transform (no per-frame transform-origin change).
+      const aim = ease(seg(p, 0.2, 0.62));
+      const ox = box.left + box.w * mix(FOCUS_X, OPENING.x, aim);
+      const oy = box.top + box.h * mix(0.52, OPENING.y, aim);
+      const place = (el, s) => { el.style.transform = `translate3d(${(ox * (1 - s)).toFixed(1)}px, ${(oy * (1 - s)).toFixed(1)}px, 0) scale(${s.toFixed(4)})`; };
+      place(e.cam, scale);
 
       if (frames) {
         paint(Math.round(seg(p, 0, 0.82) * (sequence.frames - 1)));
       } else {
-        /* door swings towards the viewer on its front hinge */
-        const open = ease(seg(p, 0.26, 0.7));
-        if (e.door) {
-          e.door.style.transform = `rotateY(${(open * 58).toFixed(2)}deg)`;
-          e.shade.style.opacity = (open * 0.75).toFixed(3);
+        /* the latch lets go, then the door swings towards the viewer on its front hinge */
+        const open = ready ? 0.05 * easeOut(seg(p, 0.17, 0.23)) + 0.95 * easeSoft(seg(p, 0.2, 0.62)) : 0;
+        e.door.style.transform = `rotateY(${(open * SWING).toFixed(2)}deg)`;
+        const turn = Math.round(open * SWING * 100) / 100;
+        if (edge && open > 0 && (turn !== turned || box.w !== turnedW)) {
+          turned = turn;
+          turnedW = box.w;
+          edge.draw((turn * Math.PI) / 180, box.w, box.h);
         }
-        // The cabin sits exactly behind the closed door: switch it on once (one repaint), never fade it per frame.
-        if (e.inside && (open > 0.004) !== insideOn) { insideOn = !insideOn; e.inside.style.visibility = insideOn ? 'visible' : 'hidden'; }
-        if (e.spill) e.spill.style.opacity = (open * 0.85).toFixed(3);
+        e.shade.style.opacity = (open * 0.5).toFixed(3);
+        e.spill.style.opacity = (open * 0.8).toFixed(3);
+        // Swap the plain photo for the cut-out layers once, when the door starts to move.
+        if ((open > 0) !== openOn) { openOn = !openOn; sec.classList.toggle('door-open', openOn); }
+        // The car dissolves as we pass through it.
+        e.cam.style.opacity = (1 - seg(p, 0.76, 0.88)).toFixed(3);
+
+        /* cabin: sits behind the opening, moves less than the car, and ends up filling the screen */
+        const s = push * mix(1, 1.5, fly);
+        const t = ease(seg(p, 0.6, 0.9));
+        const settle = mix(1.2, 1.12, seg(p, 0.6, 1));
+        const inside = coverBox(vw, vh, CABIN_AR, CABIN.fx);
+        const cw = mix(box.w * CABIN.w * s, inside.w * settle, t);
+        const ch = cw / CABIN_AR;
+        let cx = mix(ox * (1 - s) + s * (box.left + CABIN.x * box.w), inside.left - inside.w * (settle - 1) * CABIN.fx, t);
+        let cy = mix(oy * (1 - s) + s * (box.top + CABIN.y * box.h), inside.top - inside.h * (settle - 1) * 0.3, t);
+        // Never let an edge of the cabin show through the opening, or anywhere once the car starts to dissolve.
+        const whole = 1 - seg(p, 0.62, 0.76);
+        cx = Math.min(cx, whole * Math.max(0, ox * (1 - scale) + scale * (box.left + HOLE.x * box.w)));
+        cy = Math.min(cy, whole * Math.max(0, oy * (1 - scale) + scale * (box.top + HOLE.y * box.h)));
+        const grow = Math.max(1, (vw - cx) / cw, (vh - cy) / ch);
+        e.cabin.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) scale(${((cw * grow) / box.w).toFixed(4)})`;
       }
 
-      /* light floods the frame as we pass through the door */
-      if (e.flood) e.flood.style.opacity = seg(p, 0.7, 0.92).toFixed(3);
+      /* the cabin dims behind the call to action */
+      if (e.flood) e.flood.style.opacity = seg(p, 0.72, 0.92).toFixed(3);
       /* top fade continues the hero above; vignette lifts as the scene starts */
       if (e.veil) e.veil.style.opacity = (1 - seg(p, 0, 0.1)).toFixed(3);
 
@@ -199,18 +238,28 @@ export default function DoorScene() {
     const stop = () => { running = false; cancelAnimationFrame(raf); };
 
     e.cam.style.transformOrigin = '0 0';
+    let gone = false;
+    let asked = false;
+    const loadLayers = () => {
+      if (frames || asked) return;
+      asked = true;
+      const imgs = [...e.sticky.querySelectorAll('.door-layer img')];
+      imgs.forEach((im) => { im.loading = 'eager'; });
+      edge = createDoorEdge(e.edge, AR, LENS);
+      Promise.all([edge?.ready, ...imgs.map((im) => im.decode())]).then(() => { if (!gone) { ready = true; last = -1; } }, () => {});
+    };
     layout(true);
     shown = progress();
     render(shown);
     sec.classList.add('door-live');
     // Only animate (and only download frames) while the scene is on or near the screen.
     const io = new IntersectionObserver(([en]) => {
-      if (en.isIntersecting) { loadFrames(); start(); } else stop();
+      if (en.isIntersecting) { loadFrames(); loadLayers(); start(); } else stop();
     }, { rootMargin: '50% 0px 50% 0px' });
     io.observe(sec);
     const onResize = () => { layout(); last = -1; };
     window.addEventListener('resize', onResize);
-    return () => { io.disconnect(); stop(); window.removeEventListener('resize', onResize); };
+    return () => { gone = true; edge?.destroy(); io.disconnect(); stop(); window.removeEventListener('resize', onResize); };
   }, [frames]);
 
   // Jump straight to the end of the scene, where the booking buttons are.
@@ -238,30 +287,32 @@ export default function DoorScene() {
   return (
     <section ref={root} className="door-scene relative h-[165vh] sm:h-[290vh]" aria-labelledby="door-title">
       <div ref={$('sticky')} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
+        {/* the back seat, seen through the opening and then all around us */}
+        {!frames && (
+          <div ref={$('cabin')} className="door-layer absolute left-0 top-0 origin-top-left will-change-transform" aria-hidden="true">
+            <Pic name="rear-cabin" alt="" sizes="100vw" className="block h-full w-full" imgClass="h-full w-full max-w-none" />
+          </div>
+        )}
         {/* camera */}
         <div ref={$('cam')} className="absolute inset-0 will-change-transform">
           {frames ? (
             <canvas ref={$('canvas')} className="absolute inset-0 h-full w-full" aria-hidden="true" />
           ) : (
             <div ref={$('stage')} className="door-stage absolute" aria-hidden="true">
-              <Pic name="chauffeur-door" alt="" sizes="100vw" className="absolute inset-0 block h-full w-full" imgClass="h-full w-full object-cover" />
-              {/* what you see through the opening: warm cabin light */}
-              <div ref={$('inside')} className="door-inside invisible absolute inset-0 overflow-hidden" style={{ clipPath: DOOR }}>
-                <Pic name="door-cabin" alt="" sizes="60vw" className="absolute inset-y-0 left-[30%] right-0 block" imgClass="door-cabin h-full w-full object-cover" />
-                <div className="door-glow absolute inset-0" />
-              </div>
-              {/* the door panel itself, hinged on its front (right) edge */}
-              <div className="door-pivot absolute inset-0">
-                <div ref={$('door')} className="door-panel absolute inset-0" style={{ clipPath: DOOR }}>
-                  <Pic name="chauffeur-door" alt="" sizes="100vw" className="absolute inset-0 block h-full w-full" imgClass="h-full w-full object-cover" />
-                  <div ref={$('shade')} className="door-shade absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/10 opacity-0" />
+              <div className="door-photo absolute inset-0"><Layer name="chauffeur-door" /></div>
+              <div className="door-layer absolute inset-0"><Layer name="door-frame" /></div>
+              <div ref={$('spill')} className="door-layer door-spill pointer-events-none absolute inset-0 opacity-0" />
+              <div ref={$('pivot')} className="door-layer door-pivot absolute inset-0">
+                <canvas ref={$('edge')} className="absolute inset-0 h-full w-full" />
+                <div ref={$('door')} className="door-panel absolute inset-0">
+                  <Layer name="door-panel" />
+                  <div ref={$('shade')} className="door-shade absolute inset-0 opacity-0"><Layer name="door-shade" sizes="640px" /></div>
                 </div>
               </div>
-              <div ref={$('spill')} className="door-spill pointer-events-none absolute inset-0 opacity-0" />
             </div>
           )}
-          <div ref={$('flood')} className="door-flood pointer-events-none absolute inset-0 opacity-0" />
         </div>
+        <div ref={$('flood')} className="door-flood pointer-events-none absolute inset-0 opacity-0" />
 
         {/* readability gradients (not scaled with the camera) */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/30" />
@@ -296,6 +347,10 @@ export default function DoorScene() {
       </div>
     </section>
   );
+}
+
+function Layer({ name, sizes = '(max-aspect-ratio: 3/2) 150vh, 100vw' }) {
+  return <Pic name={name} alt="" sizes={sizes} className="absolute inset-0 block h-full w-full" imgClass="h-full w-full max-w-none object-fill" />;
 }
 
 function Final() {
