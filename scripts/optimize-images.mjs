@@ -12,7 +12,6 @@ const MAP = {
   'airport-meet-greet': ['838cea01-42ec-4e0b-90f7-b6a4c21b47f1.png', [640, 1024, 1536], 3 / 2],
   'airport-traveller': ['2149272095.jpg', [640, 1024, 1600], 3 / 2],
   'name-sign-yhz': ['ChatGPT-Image-Feb-7-2026-03_51_02-PM.png', [480, 800], 2 / 3],
-  'nova-scotia-service-map': ['ChatGPT-Image-Mar-28-2026-06_51_23-PM.png', [640, 1024, 1536]],
   'private-jet-pickup': ['Avionco-blog-June-21-640x427-1.jpg', [640]],
   'yhz-baggage-claim': ['WhatsApp-Image-2026-02-01-at-7.41.18-PM.jpeg', [480, 960], 4 / 3],
   'yhz-information-desk': ['WhatsApp-Image-2026-02-01-at-7.48.19-PM.jpeg', [480, 960], 4 / 3],

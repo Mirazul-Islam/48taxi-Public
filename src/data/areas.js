@@ -55,7 +55,7 @@ export const areaPages = {
     ],
     neighbourhoods: ['Wolfville', 'Acadia University', 'Grand Pré', 'New Minas', 'Kentville', 'Port Williams', 'Canning', 'Windsor'],
     points: ['Acadia move-in and move-out rides', 'Student and university team group discounts', 'Wine country and Valley day trips', 'Upfront fares to and from YHZ'],
-    img: 'nova-scotia-service-map',
+    img: 'maritimes-routes-wide',
   },
   '/service-areas/antigonish/': {
     name: 'Antigonish',

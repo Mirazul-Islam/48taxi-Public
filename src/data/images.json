@@ -24,15 +24,6 @@
   "w": 800,
   "h": 1200
  },
- "nova-scotia-service-map": {
-  "widths": [
-   640,
-   1024,
-   1536
-  ],
-  "w": 1536,
-  "h": 1024
- },
  "private-jet-pickup": {
   "widths": [
    640
@@ -455,5 +446,23 @@
   ],
   "w": 640,
   "h": 427
+ },
+ "maritimes-routes-tall": {
+  "widths": [
+   640,
+   1120
+  ],
+  "w": 1120,
+  "h": 1400
+ },
+ "maritimes-routes-wide": {
+  "widths": [
+   640,
+   1024,
+   1536,
+   1920
+  ],
+  "w": 1920,
+  "h": 1080
  }
 }
